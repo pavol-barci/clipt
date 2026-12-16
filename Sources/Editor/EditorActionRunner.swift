@@ -31,7 +31,10 @@ final class EditorActionRunner {
     }
 
     func begin(_ id: String) -> Bool {
-        running.insert(id).inserted
+        if id == actions.share.id {
+            return true
+        }
+        return running.insert(id).inserted
     }
 
     func end(_ id: String) {

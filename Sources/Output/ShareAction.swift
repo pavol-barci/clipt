@@ -12,6 +12,7 @@ public final class ShareAction: NSObject, EditorAction {
     private let present: @MainActor (NSSharingServicePicker, NSView) -> Void
     private var pending: CheckedContinuation<ActionResult, Never>?
     private var picker: NSSharingServicePicker?
+    private weak var window: NSWindow?
     private let log = Log.logger("output")
 
     public init(present: @escaping @MainActor (NSSharingServicePicker, NSView) -> Void = ShareAction.showPicker) {
@@ -31,7 +32,11 @@ public final class ShareAction: NSObject, EditorAction {
     }
 
     public func perform(image: CGImage, context: ActionContext) async -> ActionResult {
-        guard pending == nil, let anchor = context.anchor else { return .stay }
+        guard let anchor = context.anchor else { return .stay }
+        if pending != nil {
+            log.info("Share replaced an unfinished share")
+            finish(.stay)
+        }
         guard let item = Self.item(for: image, pixelsPerPoint: context.pixelsPerPoint) else {
             log.error("Share failed: PNG encoding")
             return .stay
@@ -39,6 +44,7 @@ public final class ShareAction: NSObject, EditorAction {
         let picker = NSSharingServicePicker(items: [item])
         picker.delegate = self
         self.picker = picker
+        window = context.window
         log.info("Share menu opened for \(image.width, privacy: .public)×\(image.height, privacy: .public) px")
         return await withCheckedContinuation { continuation in
             pending = continuation
@@ -80,5 +86,9 @@ extension ShareAction: @preconcurrency NSSharingServiceDelegate {
     public func sharingService(_ sharingService: NSSharingService, didFailToShareItems items: [Any], error: any Error) {
         log.info("Share failed or cancelled")
         finish(.stay)
+    }
+
+    public func sharingService(_ sharingService: NSSharingService, sourceWindowForShareItems items: [Any], sharingContentScope: UnsafeMutablePointer<NSSharingService.SharingContentScope>) -> NSWindow? {
+        window
     }
 }

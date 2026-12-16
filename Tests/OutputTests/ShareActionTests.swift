@@ -61,7 +61,7 @@ final class PickerRecorder {
         let (action, recorder) = make()
         let task = start(action)
         let picker = await recorder.waitForPicker()
-        let service = service()
+        let service = self.service()
         action.sharingServicePicker(picker, didChoose: service)
         #expect(action.sharingServicePicker(picker, delegateFor: service) === action)
         action.sharingService(service, didShareItems: [])
@@ -72,7 +72,7 @@ final class PickerRecorder {
         let (action, recorder) = make()
         let task = start(action)
         let picker = await recorder.waitForPicker()
-        let service = service()
+        let service = self.service()
         action.sharingServicePicker(picker, didChoose: service)
         action.sharingService(service, didFailToShareItems: [], error: CocoaError(.userCancelled))
         #expect(await task.value == .stay)
@@ -87,16 +87,39 @@ final class PickerRecorder {
         action.sharingService(service(), didShareItems: [])
     }
 
-    @Test @MainActor func secondPerformWhilePendingStays() async {
+    @Test @MainActor func secondPerformReplacesAStuckShare() async {
         let (action, recorder) = make()
-        let task = start(action)
-        let picker = await recorder.waitForPicker()
-        let second = await action.perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil, anchor: NSView()))
-        #expect(second == .stay)
-        let service = service()
-        action.sharingServicePicker(picker, didChoose: service)
+        let first = start(action)
+        let stuck = await recorder.waitForPicker()
+        action.sharingServicePicker(stuck, didChoose: service())
+        let second = start(action)
+        #expect(await first.value == .stay)
+        while recorder.picker === stuck {
+            await Task.yield()
+        }
+        let service = self.service()
+        action.sharingServicePicker(recorder.picker!, didChoose: service)
         action.sharingService(service, didShareItems: [])
-        #expect(await task.value == .close)
+        #expect(await second.value == .close)
+    }
+
+    @Test @MainActor func serviceWindowIsTheEditor() async {
+        let (action, recorder) = make()
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 50, height: 50), styleMask: [.borderless], backing: .buffered, defer: true)
+        let context = ActionContext(window: window, anchor: NSView(), pixelsPerPoint: 1)
+        let task = Task { @MainActor in
+            await action.perform(image: TestImage.solid(width: 6, height: 3), context: context)
+        }
+        let picker = await recorder.waitForPicker()
+        let service = self.service()
+        action.sharingServicePicker(picker, didChoose: service)
+        var scope = NSSharingService.SharingContentScope.item
+        let source = withUnsafeMutablePointer(to: &scope) { pointer in
+            action.sharingService(service, sourceWindowForShareItems: [], sharingContentScope: pointer)
+        }
+        #expect(source === window)
+        action.cancel()
+        #expect(await task.value == .stay)
     }
 
     @Test @MainActor func imageHasPointSize() throws {

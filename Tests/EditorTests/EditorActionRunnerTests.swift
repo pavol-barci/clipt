@@ -50,9 +50,14 @@ final class FakeAction: EditorAction {
         let (runner, _, _, _) = make()
         #expect(runner.begin("save"))
         #expect(!runner.begin("save"))
-        #expect(runner.begin("share"))
         runner.end("save")
         #expect(runner.begin("save"))
+    }
+
+    @Test @MainActor func shareIsNeverBlocked() {
+        let (runner, _, _, _) = make()
+        #expect(runner.begin("share"))
+        #expect(runner.begin("share"))
     }
 
     @Test @MainActor func closeCancelsAPendingShare() {
