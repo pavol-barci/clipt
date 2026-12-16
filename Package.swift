@@ -17,7 +17,8 @@ let package = Package(
         .target(name: "Annotation", dependencies: ["Imaging"]),
         .target(name: "ToolAPI", dependencies: ["Annotation", "CliptCore"]),
         .target(name: "StandardTools", dependencies: ["ToolAPI", "Annotation", "Imaging"]),
-        .target(name: "Output", dependencies: ["Imaging"]),
+        .target(name: "ActionAPI", dependencies: ["Imaging"]),
+        .target(name: "Output", dependencies: ["ActionAPI", "Imaging", "CliptCore"]),
         .target(name: "PreviewAPI", dependencies: ["CliptCore"]),
         .target(name: "NotchPreview", dependencies: ["PreviewAPI", "CliptCore"]),
         .executableTarget(
