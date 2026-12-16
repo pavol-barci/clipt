@@ -24,6 +24,11 @@ All notable changes to this project are documented here. The format follows
 - Arrows look softer: the head has rounded corners and a swept-back base.
 - Editor preferences moved to schema 2; saved 0.5.0 preferences carry over.
 
+### Fixed
+
+- The crosshair cursor now shows over every app when the selection starts;
+  over some apps (for example browsers) it stayed an arrow.
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

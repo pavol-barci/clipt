@@ -58,6 +58,8 @@ final class OverlayView: NSView {
         hint.addSublayer(hintText)
         root.addSublayer(hint)
 
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.activeAlways, .mouseMoved, .cursorUpdate, .inVisibleRect], owner: self))
+
         flashLayer.backgroundColor = NSColor.white.cgColor
         flashLayer.opacity = 0
         root.addSublayer(flashLayer)
@@ -97,7 +99,20 @@ final class OverlayView: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
 
+    func claimCursor() {
+        NSCursor.crosshair.set()
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        claimCursor()
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        claimCursor()
+    }
+
     override func mouseDown(with event: NSEvent) {
+        claimCursor()
         guard !locked else { return }
         start = convert(event.locationInWindow, from: nil)
         selection = .zero
@@ -105,6 +120,7 @@ final class OverlayView: NSView {
     }
 
     override func mouseDragged(with event: NSEvent) {
+        claimCursor()
         guard !locked, let start else { return }
         selection = SelectionGeometry.rect(from: start, to: convert(event.locationInWindow, from: nil), in: bounds)
         update()

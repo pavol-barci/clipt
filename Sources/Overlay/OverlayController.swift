@@ -38,9 +38,19 @@ public final class OverlayController {
     }
 
     public func show() {
+        panel.acceptsMouseMovedEvents = true
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(view)
+        panel.invalidateCursorRects(for: view)
+        view.claimCursor()
         view.fadeIn(duration: fadeDuration)
+        Task { @MainActor [weak self] in
+            for delay in [0, 60, 200] {
+                try? await Task.sleep(for: .milliseconds(delay))
+                guard let self, !self.finished else { return }
+                self.view.claimCursor()
+            }
+        }
     }
 
     public func close() {
