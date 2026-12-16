@@ -6,6 +6,7 @@ import Imaging
 @MainActor
 public protocol SaveDestination: AnyObject {
     func choose(suggestedName: String, format: ImageFormat, window: NSWindow?) async -> (url: URL, format: ImageFormat)?
+    func cancel()
 }
 
 @MainActor
@@ -21,6 +22,10 @@ public final class SaveAction: EditorAction {
     public init(destination: any SaveDestination = SavePanelDestination(), now: @escaping @MainActor () -> Date = Date.init) {
         self.destination = destination
         self.now = now
+    }
+
+    public func cancel() {
+        destination.cancel()
     }
 
     public func perform(image: CGImage, context: ActionContext) async -> ActionResult {

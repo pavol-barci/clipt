@@ -4,6 +4,8 @@ import Imaging
 @MainActor
 public final class SavePanelDestination: SaveDestination {
     private var picker: FormatPicker?
+    private var panel: NSSavePanel?
+    private weak var parent: NSWindow?
 
     public init() {}
 
@@ -16,7 +18,13 @@ public final class SavePanelDestination: SaveDestination {
         let picker = FormatPicker(panel: panel, selected: format)
         self.picker = picker
         panel.accessoryView = picker.view
-        defer { self.picker = nil }
+        self.panel = panel
+        parent = window
+        defer {
+            self.picker = nil
+            self.panel = nil
+            parent = nil
+        }
         let response: NSApplication.ModalResponse = await withCheckedContinuation { continuation in
             if let window {
                 panel.beginSheetModal(for: window) { continuation.resume(returning: $0) }
@@ -26,6 +34,15 @@ public final class SavePanelDestination: SaveDestination {
         }
         guard response == .OK, let url = panel.url else { return nil }
         return (url, picker.selected)
+    }
+
+    public func cancel() {
+        guard let panel else { return }
+        if let parent, parent.attachedSheet === panel {
+            parent.endSheet(panel, returnCode: .cancel)
+        } else {
+            panel.cancel(nil)
+        }
     }
 }
 

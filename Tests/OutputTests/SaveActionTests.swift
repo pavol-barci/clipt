@@ -9,6 +9,7 @@ final class FakeDestination: SaveDestination {
     let answer: (url: URL, format: ImageFormat)?
     private(set) var suggestedName: String?
     private(set) var suggestedFormat: ImageFormat?
+    private(set) var cancels = 0
 
     init(_ answer: (url: URL, format: ImageFormat)?) {
         self.answer = answer
@@ -18,6 +19,10 @@ final class FakeDestination: SaveDestination {
         self.suggestedName = suggestedName
         suggestedFormat = format
         return answer
+    }
+
+    func cancel() {
+        cancels += 1
     }
 }
 
@@ -63,5 +68,11 @@ final class FakeDestination: SaveDestination {
         let result = await SaveAction(destination: FakeDestination((file, .png))).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
         #expect(result == .stay)
         #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
+    @Test @MainActor func cancelForwardsToTheDestination() {
+        let destination = FakeDestination(nil)
+        SaveAction(destination: destination).cancel()
+        #expect(destination.cancels == 1)
     }
 }
