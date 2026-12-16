@@ -120,6 +120,13 @@ public final class EditorController {
             model.document.redo()
             canvas.needsDisplay = true
         case .escape:
+            if model.dismissMenu() {
+                return true
+            }
+            if colorPanel.isVisible {
+                colorPanel.close()
+                return true
+            }
             return handle(EditorKeys.resolveEscape(escapeAction))
         case .selectTool(let key):
             guard let tool = model.tools.tool(forKey: key) else { return false }

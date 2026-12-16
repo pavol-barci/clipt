@@ -25,6 +25,10 @@ final class ColorPanelBridge: NSObject {
         onPick?(StyleColor(hex: picked.hex) ?? picked)
     }
 
+    var isVisible: Bool {
+        onPick != nil && NSColorPanel.shared.isVisible
+    }
+
     func close() {
         guard onPick != nil else { return }
         let panel = NSColorPanel.shared

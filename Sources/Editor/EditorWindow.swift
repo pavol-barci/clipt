@@ -14,6 +14,7 @@ final class EditorWindow: NSWindow {
         collectionBehavior = [.fullScreenAuxiliary, .moveToActiveSpace]
         animationBehavior = .none
         isReleasedWhenClosed = false
+        appearance = NSAppearance(named: .darkAqua)
     }
 
     override var canBecomeKey: Bool { true }

@@ -1,6 +1,7 @@
 import Annotation
 import CliptCore
 import CoreGraphics
+import Foundation
 import Observation
 import ToolAPI
 
@@ -23,12 +24,15 @@ final class EditorModel {
     var openMenu: ToolbarMenu?
     var draft: (any Annotation)?
     @ObservationIgnored private var draftTool: (any Tool)?
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private var lastDismissal: (menu: ToolbarMenu, at: Date)?
     @ObservationIgnored var onCommand: (@MainActor (EditorCommand) -> Void)?
     @ObservationIgnored var onToolbarInteraction: (@MainActor () -> Void)?
     @ObservationIgnored var onMoreColors: (@MainActor () -> Void)?
 
-    init(tools: ToolRegistry, pixelsPerPoint: CGFloat, preferences: EditorPreferences = .defaults) {
+    init(tools: ToolRegistry, pixelsPerPoint: CGFloat, preferences: EditorPreferences = .defaults, now: @escaping () -> Date = Date.init) {
         self.tools = tools
+        self.now = now
         let defaults = EditorPreferences.defaults
         let shapes = tools.descriptors.filter { $0.group == .shapes }
         let fallbackShape = shapes.first(where: { $0.id.rawValue == defaults.shapeToolID })?.id ?? shapes.first?.id ?? tools.first.descriptor.id
@@ -108,6 +112,27 @@ final class EditorModel {
         if hoverColor != color {
             hoverColor = color
         }
+    }
+
+    func toggle(_ menu: ToolbarMenu) {
+        if openMenu == nil, let dismissal = lastDismissal, dismissal.menu == menu, now().timeIntervalSince(dismissal.at) < 0.3 {
+            lastDismissal = nil
+            return
+        }
+        lastDismissal = nil
+        openMenu = openMenu == menu ? nil : menu
+    }
+
+    func menuDismissed(_ menu: ToolbarMenu) {
+        guard openMenu == menu else { return }
+        openMenu = nil
+        lastDismissal = (menu, now())
+    }
+
+    func dismissMenu() -> Bool {
+        guard openMenu != nil else { return false }
+        openMenu = nil
+        return true
     }
 
     func fromToolbar(_ action: () -> Void) {

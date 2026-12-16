@@ -1,6 +1,7 @@
 import Annotation
 import CliptCore
 import CoreGraphics
+import Foundation
 import Testing
 import ToolAPI
 import StandardTools
@@ -102,5 +103,30 @@ import StandardTools
         #expect(m.style.color == StyleColor.presets[0])
         #expect(m.customColor?.hex == "#ABCDEF")
         #expect(m.style.widthIndex == 5)
+    }
+}
+
+@MainActor
+@Suite struct EditorMenuTests {
+    let registry = try! ToolRegistry([BrushTool(), RectangleTool()])
+
+    @Test func escapeClosesAnOpenMenuFirst() {
+        let m = EditorModel(tools: registry, pixelsPerPoint: 1)
+        #expect(!m.dismissMenu())
+        m.toggle(.width)
+        #expect(m.dismissMenu())
+        #expect(m.openMenu == nil)
+    }
+
+    @Test func chevronClickThatDismissedTheMenuDoesNotReopenIt() {
+        var now = Date(timeIntervalSince1970: 100)
+        let m = EditorModel(tools: registry, pixelsPerPoint: 1, now: { now })
+        m.toggle(.color)
+        m.isOpen(.color).wrappedValue = false
+        m.toggle(.color)
+        #expect(m.openMenu == nil)
+        now = now.addingTimeInterval(1)
+        m.toggle(.color)
+        #expect(m.openMenu == .color)
     }
 }

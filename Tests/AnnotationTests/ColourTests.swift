@@ -25,7 +25,7 @@ import Testing
 
     @Test func samplesExactPreset() {
         let blue = StyleColor.presets[4]
-        let image = TestImages.solid(width: 8, height: 8, rgb: (blue.red, blue.green, blue.blue))
+        let image = TestImages.solid(width: 8, height: 8, rgb: (CGFloat(blue.red), CGFloat(blue.green), CGFloat(blue.blue)))
         #expect(PixelSampler.color(in: image, atPixel: CGPoint(x: 3, y: 3))?.hex == "#0A84FF")
     }
 

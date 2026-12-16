@@ -26,6 +26,8 @@ import Testing
         #expect(EditorKeys.command(characters: "1", keyCode: 18, command: false, shift: false, option: false, control: false) == .selectWidth(0))
         #expect(EditorKeys.command(characters: "3", keyCode: 20, command: false, shift: false, option: false, control: false) == .selectWidth(2))
         #expect(EditorKeys.command(characters: "6", keyCode: 22, command: false, shift: false, option: false, control: false) == .selectWidth(5))
+        #expect(EditorKeys.command(characters: "ľ", keyCode: 19, command: false, shift: false, option: false, control: false) == .selectWidth(1))
+        #expect(EditorKeys.command(characters: "ž", keyCode: 22, command: false, shift: false, option: false, control: false) == .selectWidth(5))
         #expect(EditorKeys.command(characters: "7", keyCode: 26, command: false, shift: false, option: false, control: false) == nil)
         #expect(EditorKeys.command(characters: "3", keyCode: 20, command: true, shift: false, option: false, control: false) == nil)
     }

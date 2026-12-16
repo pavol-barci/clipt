@@ -18,16 +18,12 @@ extension EditorModel {
                 MainActor.assumeIsolated {
                     if open {
                         model.openMenu = menu
-                    } else if model.openMenu == menu {
-                        model.openMenu = nil
+                    } else {
+                        model.menuDismissed(menu)
                     }
                 }
             }
         )
-    }
-
-    func toggle(_ menu: ToolbarMenu) {
-        openMenu = openMenu == menu ? nil : menu
     }
 }
 

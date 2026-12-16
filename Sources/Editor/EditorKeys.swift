@@ -19,6 +19,7 @@ public enum EditorKeys {
     static let escapeKeyCode: UInt16 = 53
     static let tabKeyCode: UInt16 = 48
     static let widthKeys: [Character] = ["1", "2", "3", "4", "5", "6"]
+    static let widthKeyCodes: [UInt16] = [18, 19, 20, 21, 23, 22]
 
     public static func command(characters: String, keyCode: UInt16, command: Bool, shift: Bool, option: Bool, control: Bool) -> EditorCommand? {
         if keyCode == escapeKeyCode, !command, !option, !control {
@@ -35,6 +36,9 @@ public enum EditorKeys {
             case "z": return shift ? .redo : .undo
             default: return nil
             }
+        }
+        if !command, !option, !control, !shift, let index = widthKeyCodes.firstIndex(of: keyCode) {
+            return .selectWidth(index)
         }
         if !command, !option, !control, key.count == 1, let digit = key.first, let index = widthKeys.firstIndex(of: digit) {
             return .selectWidth(index)
