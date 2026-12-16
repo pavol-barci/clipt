@@ -60,7 +60,7 @@ public final class EditorController {
         self.window = window
         self.canvas = canvas
         model.onCommand = { [weak self] command in
-            self?.handle(command)
+            _ = self?.handle(command)
         }
         window.onCommand = { [weak self] command in
             self?.handle(command) ?? false
