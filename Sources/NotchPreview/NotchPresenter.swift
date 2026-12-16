@@ -16,6 +16,7 @@ public final class NotchPresenter: PreviewPresenter {
     private var model: IslandModel?
     private var ticker: Timer?
     private var countdown: PreviewTimer?
+    private var fly: FlyAnimation?
 
     public init(timeSource: any TimeSource = SystemTimeSource()) {
         self.timeSource = timeSource
@@ -65,13 +66,30 @@ public final class NotchPresenter: PreviewPresenter {
             try? await Task.sleep(for: .milliseconds(16))
             guard let self, self.gate.isCurrent(id) else { return }
             model.isOpen = true
-            self.contentArrived(id: id, seconds: seconds, dismissed: dismissed)
+            self.startFly(content, layout: layout, screen: screen, id: id) {
+                self.contentArrived(id: id, seconds: seconds, dismissed: dismissed)
+            }
         }
     }
 
     public func dismiss() {
         guard panel != nil else { return }
         end()
+    }
+
+    private func startFly(_ content: PreviewContent, layout: IslandLayout, screen: ScreenInfo, id: Int, arrived: @escaping @MainActor () -> Void) {
+        guard case .copied(let thumbnail, let from) = content,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            arrived()
+            return
+        }
+        let fly = FlyAnimation(image: thumbnail, from: from, to: layout.thumbnailSlot, on: screen)
+        self.fly = fly
+        fly.run { [weak self] in
+            guard let self, self.gate.isCurrent(id) else { return }
+            self.fly = nil
+            arrived()
+        }
     }
 
     private func contentArrived(id: Int, seconds: TimeInterval, dismissed: @escaping @MainActor () -> Void) {
@@ -107,6 +125,8 @@ public final class NotchPresenter: PreviewPresenter {
 
     private func end() {
         gate.end()
+        fly?.cancel()
+        fly = nil
         ticker?.invalidate()
         ticker = nil
         countdown = nil
