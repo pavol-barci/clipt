@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
+### Added
+
+- Markup editor: clicking the notch preview opens a Liquid Glass window,
+  always on top, with no Dock icon. Brush (red, 5 pt; a click leaves a dot),
+  undo and redo (⌘Z / ⇧⌘Z and toolbar arrows), **Copy** / ⌘C copies the
+  marked-up image and closes, × / ⌘W discards, Esc closes and discards or
+  copies per the stored setting. Focus returns to the previous app.
+- The extension points the next tools use: the annotation model, the tool
+  contract and registry, and editor actions.
+
+### Changed
+
+- Clicking the preview opens the editor instead of closing the preview.
+
 ## [0.3.1] - 2026-12-16
 
 ### Fixed

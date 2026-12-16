@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.3.1
+**Version:** 0.4.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -32,8 +32,27 @@ So far:
   image stays only on the clipboard. On a display without a notch it's a pill
   just below the menu bar, on the display you captured. It sits in front of
   Dockside's notch island and also shows over fullscreen apps. With Reduce
-  Motion on, the thumbnail appears without flying. Clicking the preview closes
-  it for now; the markup editor arrives in 0.4.0.
+  Motion on, the thumbnail appears without flying. Click it to open the
+  markup editor.
+- **Markup editor:** a Liquid Glass window, centred on the display you
+  captured, always on top until you close it, with no Dock icon and not in ⌘Tab.
+  It shows the capture at its real size, or scaled to fit 88 % of the screen
+  for a big one. Draw with the brush (red, 5 pt; a click leaves a dot), undo
+  and redo, then **Copy** (⌘C) to put the marked-up image on the clipboard and
+  close. × or ⌘W discards everything; the clipboard keeps the original capture.
+  Esc closes too and, by default, discards (a stored setting can make it copy
+  instead; the Settings window will show it). Drag the toolbar's empty area or
+  the glass border to move the window. Closing returns you to the app you were
+  in. The shortcut does nothing while the editor is open. Shapes, text, hiding,
+  widths and colours come in the next versions.
+
+  | Key | In the editor |
+  |---|---|
+  | ⌘C | Copy the marked-up image and close |
+  | ⌘Z / ⇧⌘Z | Undo / redo |
+  | ⌘W | Discard and close |
+  | Esc | Close: discard (default) or copy, per setting |
+  | B | Brush |
 - Pressing the shortcut again while a capture is open does nothing; while the
   preview shows, it closes the preview and starts a new capture.
 - Menu-bar icon (Clipt's corner-bracket mark) with **Capture ⇧⌘2**, **Hide Menu
@@ -184,7 +203,7 @@ Build order from the design:
    frozen frosted selection overlay, PNG on the clipboard
 3. ~~Notch preview~~ (0.3.0): flash and fly-to-notch, timer with hover pause
    and ×, pill on screens without a notch; logo icon; hideable menu bar icon
-4. Editor shell (0.4.0): glass window, toolbar, canvas, brush, undo/redo,
+4. ~~Editor shell~~ (0.4.0): glass window, toolbar, canvas, brush, undo/redo,
    Copy/⌘C, close/⌘W discards, Esc closes (discards or copies, per setting)
 5. Shapes, widths, colours (0.5.0): base colours plus the full system colour
    picker; the toolbar's colour control shows the HEX code and previews the
