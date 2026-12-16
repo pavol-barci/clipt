@@ -186,9 +186,12 @@ Build order from the design:
    and ×, pill on screens without a notch; logo icon; hideable menu bar icon
 4. Editor shell (0.4.0): glass window, toolbar, canvas, brush, undo/redo,
    Copy/⌘C, close/⌘W discards, Esc closes (discards or copies, per setting)
-5. Shapes, widths, colours (0.5.0)
+5. Shapes, widths, colours (0.5.0): base colours plus the full system colour
+   picker, and a colour picker (eyedropper) with a HEX code readout
 6. Text and hiding (0.6.0): text, Redact, Pixelate
-7. Share and save (0.7.0)
+7. Share and save (0.7.0), then a customisable toolbar (reorder, hide; hidden
+   tools in a ▾ menu) and, if it stays small, selecting text in the screenshot
+   with macOS's own Live Text
 8. Settings window (0.8.0): shortcut recorder, launch at login, background,
    frost, preview duration, Esc in the editor, show menu bar icon
 9. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
