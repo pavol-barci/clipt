@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Added
+
+- Global shortcut ⇧⌘2 (Carbon hot key; no Accessibility or Input Monitoring
+  needed). If another app already uses it, the menu says so.
+- **Capture** in the menu, showing the shortcut.
+- Frozen, frosted selection overlay on the display under the pointer: the
+  screen stays perfectly still, the frost fades in over 220 ms, the selection
+  shows sharp with a white border and a size pill. Esc cancels; a click without
+  a drag keeps the overlay open.
+- The selected area goes to the clipboard as a full-resolution PNG. Nothing is
+  written to disk.
+- Screen Recording is asked on the first capture; if it isn't allowed, an alert
+  explains how to allow it and opens System Settings.
+- Versioned app settings (shortcut, background, frost, preview duration),
+  read at launch; the Settings window comes later.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

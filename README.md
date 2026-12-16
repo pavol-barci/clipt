@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -19,14 +19,39 @@ The approved design is in
 
 So far:
 
-- Menu-bar icon with the version and commit, and **Quit Clipt** (⌘Q).
+- **⇧⌘2 from any app**, including over fullscreen apps and video. The screen
+  under the pointer freezes instantly and stays perfectly still while a light
+  frost fades in. Drag an area: it shows sharp with a white border and its size
+  in points. Release to copy it; **Esc** cancels. A click without a drag keeps
+  the overlay open.
+- The area goes to the **clipboard as a PNG** at full Retina resolution. Nothing
+  is written to disk: no temp files, no history.
+- Pressing the shortcut again while a capture is open does nothing.
+- Menu-bar icon (scissors) with **Capture ⇧⌘2**, the version and commit, and
+  **Quit Clipt** (⌘Q). If another app already owns the shortcut, the menu says
+  so under **Capture**.
 - No Dock icon; runs sandboxed with the hardened runtime.
-- Logs its version at startup.
+- Logs its version at startup, and timings and sizes for each capture (never
+  image content).
+
+Settings (frosted or dimmed background, frost amount, the shortcut, preview
+duration) are stored already but can only be changed once the Settings window
+arrives (0.8.0). Defaults: ⇧⌘2, frosted, frost 4.
 
 ### Permissions and entitlements
 
-- App Sandbox, hardened runtime. No other entitlements yet.
-- No privacy permissions yet. Screen Recording arrives with capturing (0.2.0).
+- App Sandbox, hardened runtime. No other entitlements.
+- **Screen Recording**, asked the first time you capture (not at launch). Clipt
+  captures only when you press the shortcut or choose **Capture**, only the
+  display under the pointer, and never its own windows. If it isn't allowed,
+  an alert offers **Open System Settings**; allow Clipt under Privacy &
+  Security → Screen Recording, then quit and reopen Clipt.
+- Now and then macOS asks whether Clipt may keep *"bypass the system private
+  window picker"*. That's macOS's periodic check for apps that capture the
+  screen directly instead of through the system picker; Clipt needs it to
+  capture without asking each time. Choose **Allow**.
+- To revoke: System Settings → Privacy & Security → Screen Recording, or
+  `tccutil reset ScreenCapture net.barci.clipt`.
 
 ## Requirements
 
@@ -75,10 +100,10 @@ changes, `unknown` outside a git checkout), signs it and verifies the signature.
   quit first.
 - `--run` opens the app (the installed copy with `--install`).
 
-Check the startup log line:
+Check the startup log line, and after a capture its timings and sizes:
 
 ```bash
-log show --last 1m --predicate 'subsystem == "net.barci.clipt"'
+log show --last 5m --info --debug --predicate 'subsystem == "net.barci.clipt"'
 ```
 
 ## Test
@@ -102,6 +127,12 @@ swift test
 - **macOS asks for the same permission again after every rebuild:** the app's
   signature changed. Check that `codesign -dr - build/Clipt.app` mentions
   `certificate leaf` and that you didn't recreate the certificate.
+- **⇧⌘2 does nothing and the menu says the shortcut is unavailable:** another
+  app owns it. Quit that app or change its shortcut; Clipt's own shortcut can
+  be changed once the Settings window arrives. **Capture** in the menu always
+  works.
+- **"Clipt needs Screen Recording" even after allowing it:** macOS applies the
+  permission only after a restart of the app. Quit Clipt and open it again.
 - **No menu-bar icon:** the menu bar may be full; hide other icons or check that
   Clipt is running with `pgrep -x Clipt`.
 - **`swift test` fails with `plugin for module 'TestingMacros' not found`:** a
@@ -125,7 +156,7 @@ swift test
 Build order from the design:
 
 1. ~~Scaffold~~ (0.1.0): build script, signing, menu-bar shell
-2. Capture to clipboard (0.2.0): settings, global shortcut (default ⌘⇧2),
+2. ~~Capture to clipboard~~ (0.2.0): settings, global shortcut (default ⇧⌘2),
    frozen frosted selection overlay, PNG on the clipboard
 3. Notch preview (0.3.0): flash and fly-to-notch, timer with hover pause and ×,
    pill on screens without a notch
