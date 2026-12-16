@@ -4,8 +4,8 @@ import QuartzCore
 final class OverlayView: NSView {
     static let hintString = "Drag to capture  ·  Esc cancels"
 
-    var onSelect: ((CGRect) -> Void)?
-    var onCancel: (() -> Void)?
+    var onSelect: (@MainActor (CGRect) -> Void)?
+    var onCancel: (@MainActor () -> Void)?
 
     private let root = CALayer()
     private let base = CALayer()
