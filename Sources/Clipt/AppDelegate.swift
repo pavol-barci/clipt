@@ -4,6 +4,8 @@ import CarbonHotkey
 import CliptCore
 import NotchPreview
 import ScreenCaptureKitCapture
+import StandardTools
+import ToolAPI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -25,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let flow = CaptureFlow(
             capturer: capturer,
             presenter: NotchPresenter(),
+            tools: try! ToolRegistry([BrushTool()]),
             settings: { [weak self] in self?.settings ?? .defaults },
             openSettings: { _ = NSWorkspace.shared.open(Self.screenRecordingPane) }
         )

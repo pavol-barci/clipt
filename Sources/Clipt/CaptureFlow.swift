@@ -1,10 +1,12 @@
 import AppKit
 import CaptureAPI
 import CliptCore
+import Editor
 import Imaging
 import Output
 import Overlay
 import PreviewAPI
+import ToolAPI
 
 @MainActor
 final class CaptureFlow {
@@ -12,6 +14,7 @@ final class CaptureFlow {
 
     private let capturer: any ScreenCapturer
     private let presenter: any PreviewPresenter
+    private let tools: ToolRegistry
     private let settings: @MainActor () -> AppSettings
     private let openSettings: @MainActor () -> Void
     private let log = Log.logger("flow")
@@ -19,6 +22,9 @@ final class CaptureFlow {
     private var frame: Frame?
     private var selection: CGRect?
     private var capture: CGImage?
+    private var capturePixelsPerPoint: CGFloat = 1
+    private var captureDisplayID: CGDirectDisplayID?
+    private var editor: EditorController?
     private var overlay: OverlayController?
     private var failure: CaptureError?
     private var messageShown = false
@@ -27,11 +33,13 @@ final class CaptureFlow {
     init(
         capturer: any ScreenCapturer,
         presenter: any PreviewPresenter,
+        tools: ToolRegistry,
         settings: @escaping @MainActor () -> AppSettings,
         openSettings: @escaping @MainActor () -> Void
     ) {
         self.capturer = capturer
         self.presenter = presenter
+        self.tools = tools
         self.settings = settings
         self.openSettings = openSettings
     }
@@ -77,9 +85,7 @@ final class CaptureFlow {
             presenter.dismiss()
             capture = nil
         case .openEditor:
-            log.info("Preview clicked; the editor arrives in 0.4.0")
-            capture = nil
-            send(.editorClosed)
+            openEditor()
         case .reportFailure:
             if let failure {
                 report(failure)
@@ -151,6 +157,8 @@ final class CaptureFlow {
             return
         }
         capture = image
+        capturePixelsPerPoint = frame.pixelsPerPoint
+        captureDisplayID = frame.displayID
         presenter.present(
             .copied(thumbnail: image, from: frame.globalRect(selection)),
             seconds: TimeInterval(settings().clamped().previewSeconds),
@@ -158,6 +166,33 @@ final class CaptureFlow {
             open: { [weak self] in self?.send(.previewOpened) },
             dismissed: { [weak self] in self?.send(.previewTimedOut) }
         )
+    }
+
+    private func openEditor() {
+        guard let capture else {
+            send(.editorClosed)
+            return
+        }
+        let screen = NSScreen.screens.first { $0.displayID == captureDisplayID } ?? NSScreen.main
+        guard let visibleFrame = screen?.visibleFrame else {
+            send(.editorClosed)
+            return
+        }
+        let editor = EditorController(
+            image: capture,
+            pixelsPerPoint: capturePixelsPerPoint,
+            visibleFrame: visibleFrame,
+            tools: tools,
+            copy: CopyAction(),
+            escapeAction: settings().escapeAction
+        ) { [weak self] _ in
+            guard let self else { return }
+            self.editor = nil
+            self.capture = nil
+            self.send(.editorClosed)
+        }
+        self.editor = editor
+        editor.show()
     }
 
     private func report(_ error: CaptureError) {
