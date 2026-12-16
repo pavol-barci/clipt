@@ -27,7 +27,7 @@ import Testing
 @Suite struct EditorPreferencesMigrationTests {
     @Test func preferencesV1Migrate() throws {
         let store = InMemorySettingsStore()
-        store.set(try envelope(version: 1, payload: #"{"toolID":"arrow","shapeToolID":"circle","colorHex":"#112233","customColorHex":"#112233","widthIndex":4}"#), forKey: "editor.preferences")
+        store.set(try envelope(version: 1, payload: ##"{"toolID":"arrow","shapeToolID":"circle","colorHex":"#112233","customColorHex":"#112233","widthIndex":4}"##), forKey: "editor.preferences")
         let loaded = SettingsSlot.editor(store: store).load(EditorPreferences.self)
         #expect(loaded == EditorPreferences(toolID: "arrow", shapeToolID: "circle", colorHex: "#112233", customColorHex: "#112233", widthIndex: 4, hideToolID: "redact"))
     }
