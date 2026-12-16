@@ -13,12 +13,9 @@ final class OverlayView: NSView {
     private let hole = CALayer()
     private let holeMask = CAShapeLayer()
     private let border = CAShapeLayer()
-    private let sizePill = CALayer()
-    private let sizeText = CATextLayer()
     private let hint = CALayer()
     private let hintText = CATextLayer()
     private let flashLayer = CALayer()
-    private let sizeFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
     private var start: CGPoint?
     private var selection: CGRect = .zero
     private var locked = false
@@ -45,17 +42,6 @@ final class OverlayView: NSView {
         border.lineWidth = 1
         root.addSublayer(border)
 
-        sizePill.backgroundColor = NSColor.black.withAlphaComponent(0.55).cgColor
-        sizePill.cornerRadius = 8
-        sizePill.isHidden = true
-        sizeText.font = sizeFont
-        sizeText.fontSize = 11
-        sizeText.foregroundColor = NSColor.white.cgColor
-        sizeText.alignmentMode = .center
-        sizeText.contentsScale = contentsScale
-        sizePill.addSublayer(sizeText)
-        root.addSublayer(sizePill)
-
         let hintFont = NSFont.systemFont(ofSize: 13, weight: .medium)
         let hintSize = (Self.hintString as NSString).size(withAttributes: [.font: hintFont])
         hint.frame = CGRect(x: bounds.midX - hintSize.width / 2 - 18, y: bounds.maxY - 100, width: hintSize.width + 36, height: hintSize.height + 18)
@@ -81,7 +67,6 @@ final class OverlayView: NSView {
         locked = true
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        sizePill.isHidden = true
         flashLayer.frame = rect
         CATransaction.commit()
         let fade = CABasicAnimation(keyPath: "opacity")
@@ -157,19 +142,11 @@ final class OverlayView: NSView {
         guard selection.width > 0, selection.height > 0 else {
             holeMask.path = nil
             border.path = nil
-            sizePill.isHidden = true
             hint.isHidden = false
             return
         }
         hint.isHidden = true
         holeMask.path = CGPath(rect: selection, transform: nil)
         border.path = CGPath(rect: selection.insetBy(dx: 0.5, dy: 0.5), transform: nil)
-        let label = SelectionGeometry.sizeLabel(selection)
-        let textSize = (label as NSString).size(withAttributes: [.font: sizeFont])
-        let pillSize = CGSize(width: textSize.width + 18, height: textSize.height + 6)
-        sizePill.frame = CGRect(origin: SelectionGeometry.pillOrigin(selection: selection, pillSize: pillSize, in: bounds), size: pillSize)
-        sizeText.string = label
-        sizeText.frame = CGRect(x: 0, y: 2, width: pillSize.width, height: textSize.height + 2)
-        sizePill.isHidden = false
     }
 }

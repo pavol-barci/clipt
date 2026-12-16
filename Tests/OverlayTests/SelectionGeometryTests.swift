@@ -20,20 +20,4 @@ import Testing
         #expect(!SelectionGeometry.isUsable(.zero))
         #expect(SelectionGeometry.isUsable(CGRect(x: 0, y: 0, width: 4, height: 4)))
     }
-
-    @Test func sizeLabelRoundsPoints() {
-        #expect(SelectionGeometry.sizeLabel(CGRect(x: 0, y: 0, width: 381.6, height: 112.4)) == "382 × 112")
-    }
-
-    @Test func pillSitsBelowRightAligned() {
-        #expect(SelectionGeometry.pillOrigin(selection: CGRect(x: 100, y: 300, width: 200, height: 100), pillSize: CGSize(width: 60, height: 20), in: CGRect(x: 0, y: 0, width: 1000, height: 800)) == CGPoint(x: 240, y: 272))
-    }
-
-    @Test func pillMovesInsideNearBottomEdge() {
-        #expect(SelectionGeometry.pillOrigin(selection: CGRect(x: 100, y: 10, width: 200, height: 100), pillSize: CGSize(width: 60, height: 20), in: CGRect(x: 0, y: 0, width: 1000, height: 800)) == CGPoint(x: 240, y: 16))
-    }
-
-    @Test func pillStaysOnScreenForNarrowSelectionAtLeftEdge() {
-        #expect(SelectionGeometry.pillOrigin(selection: CGRect(x: 0, y: 300, width: 10, height: 10), pillSize: CGSize(width: 60, height: 20), in: CGRect(x: 0, y: 0, width: 1000, height: 800)).x == 4)
-    }
 }
