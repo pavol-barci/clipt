@@ -99,6 +99,9 @@ final class CaptureFlow {
             presenter.dismiss()
             messageShown = false
         }
+        if NSApp.isHidden {
+            NSApp.unhideWithoutActivation()
+        }
         let point = NSEvent.mouseLocation
         Task { [weak self] in
             guard let self else { return }

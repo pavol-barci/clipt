@@ -78,10 +78,17 @@ public final class EditorController {
         guard !closed else { return }
         closed = true
         window.orderOut(nil)
-        window.contentView = nil
+        let window = self.window
+        Task { @MainActor in
+            window.contentView = nil
+            window.close()
+        }
         NSApp.hide(nil)
         log.info("Editor closed: \(String(describing: outcome), privacy: .public), \(self.model.document.items.count, privacy: .public) marks, open \(Int(Date().timeIntervalSince(self.openedAt)), privacy: .public) s")
-        onClose(outcome)
+        let onClose = self.onClose
+        Task { @MainActor in
+            onClose(outcome)
+        }
     }
 
     @discardableResult
@@ -99,11 +106,7 @@ public final class EditorController {
             model.document.redo()
             canvas.needsDisplay = true
         case .escape:
-            if escapeAction == .copy {
-                copyAndClose()
-            } else {
-                close(.discarded)
-            }
+            return handle(EditorKeys.resolveEscape(escapeAction))
         case .selectTool(let key):
             guard let tool = model.tools.tool(forKey: key) else { return false }
             model.currentTool = tool.descriptor.id
@@ -120,7 +123,7 @@ public final class EditorController {
         copying = true
         let window = self.window
         Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self, !self.closed else { return }
             let result = await self.copy.perform(image: flattened, window: window)
             self.copying = false
             if result == .close {

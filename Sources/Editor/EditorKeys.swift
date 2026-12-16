@@ -1,3 +1,5 @@
+import CliptCore
+
 public enum EditorCommand: Equatable, Sendable {
     case copy
     case close
@@ -8,6 +10,10 @@ public enum EditorCommand: Equatable, Sendable {
 }
 
 public enum EditorKeys {
+    public static func resolveEscape(_ action: EscapeAction) -> EditorCommand {
+        action == .copy ? .copy : .close
+    }
+
     static let escapeKeyCode: UInt16 = 53
 
     public static func command(characters: String, keyCode: UInt16, command: Bool, shift: Bool, option: Bool, control: Bool) -> EditorCommand? {

@@ -1,3 +1,4 @@
+import CliptCore
 import Testing
 @testable import Editor
 
@@ -10,6 +11,11 @@ import Testing
         #expect(EditorKeys.command(characters: "\u{1b}", keyCode: 53, command: false, shift: false, option: false, control: false) == .escape)
         #expect(EditorKeys.command(characters: "B", keyCode: 11, command: false, shift: true, option: false, control: false) == .selectTool("b"))
         #expect(EditorKeys.command(characters: "q", keyCode: 12, command: true, shift: false, option: false, control: false) == nil)
+    }
+
+    @Test func escapeFollowsTheSetting() {
+        #expect(EditorKeys.resolveEscape(.discard) == .close)
+        #expect(EditorKeys.resolveEscape(.copy) == .copy)
     }
 
     @Test func closeNeverCopies() {
