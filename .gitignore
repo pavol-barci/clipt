@@ -1,0 +1,10 @@
+.build/
+build/
+spike/**/build/
+spike/**/report-*.txt
+.superpowers/
+*.p12
+*.pem
+*.key
+.DS_Store
+__pycache__/
