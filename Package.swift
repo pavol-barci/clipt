@@ -30,10 +30,10 @@ let package = Package(
         .testTarget(name: "ImagingTests", dependencies: ["Imaging", "CliptCore"]),
         .testTarget(name: "CarbonHotkeyTests", dependencies: ["CarbonHotkey", "CaptureAPI", "CliptCore"]),
         .testTarget(name: "OverlayTests", dependencies: ["Overlay"]),
-        .testTarget(name: "OutputTests", dependencies: ["Output"]),
+        .testTarget(name: "OutputTests", dependencies: ["Output", "ActionAPI", "Imaging"]),
         .testTarget(name: "AnnotationTests", dependencies: ["Annotation", "Imaging"]),
         .testTarget(name: "ToolsTests", dependencies: ["StandardTools", "ToolAPI", "Annotation"]),
-        .testTarget(name: "EditorTests", dependencies: ["Editor", "CliptCore", "StandardTools", "ToolAPI", "Annotation"]),
+        .testTarget(name: "EditorTests", dependencies: ["Editor", "ActionAPI", "CliptCore", "StandardTools", "ToolAPI", "Annotation"]),
         .testTarget(name: "PreviewAPITests", dependencies: ["PreviewAPI"]),
         .testTarget(name: "NotchPreviewTests", dependencies: ["NotchPreview", "PreviewAPI"]),
     ]

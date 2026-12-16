@@ -206,7 +206,7 @@ public final class EditorController {
         let window = self.window
         Task { @MainActor [weak self] in
             guard let self, !self.closed else { return }
-            let result = await self.copy.perform(image: flattened, window: window)
+            let result = await self.copy.perform(image: flattened, context: ActionContext(window: window, pixelsPerPoint: self.model.style.pixelsPerPoint))
             self.copying = false
             if result == .close {
                 self.close(.copied)

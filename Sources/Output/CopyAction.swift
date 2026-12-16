@@ -16,7 +16,7 @@ public final class CopyAction: EditorAction {
         self.pasteboard = pasteboard
     }
 
-    public func perform(image: CGImage, window: NSWindow?) async -> ActionResult {
+    public func perform(image: CGImage, context: ActionContext) async -> ActionResult {
         guard let png = ImageEncoder.png(image) else {
             log.error("Copy failed: PNG encoding")
             return .stay
