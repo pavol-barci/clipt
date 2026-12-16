@@ -33,7 +33,7 @@ public final class OverlayController {
         self.fadeDuration = fadeDuration
         self.onFinish = onFinish
         log.debug("Backdrop \(background.rawValue, privacy: .public) frost \(frost, privacy: .public) rendered in \(renderMs, privacy: .public) ms")
-        view.onSelect = { [weak self] rect in self?.finish(.selected(rect)) }
+        view.onSelect = { [weak self] rect in self?.select(rect) }
         view.onCancel = { [weak self] in self?.finish(.cancelled) }
     }
 
@@ -45,6 +45,16 @@ public final class OverlayController {
 
     public func close() {
         panel.orderOut(nil)
+    }
+
+    private func select(_ rect: CGRect) {
+        guard !finished else { return }
+        finished = true
+        view.flash(rect)
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(110))
+            self?.onFinish(.selected(rect))
+        }
     }
 
     private func finish(_ result: OverlayResult) {

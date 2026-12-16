@@ -17,9 +17,11 @@ final class OverlayView: NSView {
     private let sizeText = CATextLayer()
     private let hint = CALayer()
     private let hintText = CATextLayer()
+    private let flashLayer = CALayer()
     private let sizeFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
     private var start: CGPoint?
     private var selection: CGRect = .zero
+    private var locked = false
 
     init(frame: CGRect, sharp: CGImage, backdropImage: CGImage, contentsScale: CGFloat) {
         super.init(frame: frame)
@@ -69,6 +71,25 @@ final class OverlayView: NSView {
         hintText.frame = CGRect(x: 0, y: 8, width: hint.frame.width, height: hintSize.height + 2)
         hint.addSublayer(hintText)
         root.addSublayer(hint)
+
+        flashLayer.backgroundColor = NSColor.white.cgColor
+        flashLayer.opacity = 0
+        root.addSublayer(flashLayer)
+    }
+
+    func flash(_ rect: CGRect) {
+        locked = true
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        sizePill.isHidden = true
+        flashLayer.frame = rect
+        CATransaction.commit()
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = 0.85
+        fade.toValue = 0
+        fade.duration = 0.2
+        fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        flashLayer.add(fade, forKey: "flash")
     }
 
     required init?(coder: NSCoder) {
@@ -92,19 +113,20 @@ final class OverlayView: NSView {
     override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
 
     override func mouseDown(with event: NSEvent) {
+        guard !locked else { return }
         start = convert(event.locationInWindow, from: nil)
         selection = .zero
         update()
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let start else { return }
+        guard !locked, let start else { return }
         selection = SelectionGeometry.rect(from: start, to: convert(event.locationInWindow, from: nil), in: bounds)
         update()
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard start != nil else { return }
+        guard !locked, start != nil else { return }
         start = nil
         guard SelectionGeometry.isUsable(selection) else {
             selection = .zero
@@ -115,6 +137,7 @@ final class OverlayView: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
+        guard !locked else { return }
         if event.keyCode == 53 {
             onCancel?()
         } else {
@@ -123,6 +146,7 @@ final class OverlayView: NSView {
     }
 
     override func cancelOperation(_ sender: Any?) {
+        guard !locked else { return }
         onCancel?()
     }
 
