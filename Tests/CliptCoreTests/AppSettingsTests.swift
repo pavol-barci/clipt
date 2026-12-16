@@ -29,4 +29,25 @@ import Testing
         SettingsSlot.app(store: store).save(s)
         #expect(SettingsSlot.app(store: store).load(AppSettings.self) == s)
     }
+
+    @Test func schemaOneMigratesWithIconShown() throws {
+        let v1 = #"{"shortcut":{"keyCode":21,"modifiers":6},"launchAtLogin":true,"background":"dimmed","frost":7,"previewSeconds":3}"#
+        let migrated = try #require(AppSettings.migrate(fromVersion: 1, data: Data(v1.utf8)))
+        #expect(migrated == AppSettings(shortcut: Shortcut(keyCode: 21, modifiers: [.control, .option]), launchAtLogin: true, background: .dimmed, frost: 7, previewSeconds: 3, showMenuBarIcon: true))
+    }
+
+    @Test func defaultsShowIconAndDiscardOnEscape() {
+        #expect(AppSettings.defaults.showMenuBarIcon)
+        #expect(AppSettings.defaults.escapeAction == .discard)
+    }
+
+    @Test @MainActor func schemaOneStoredValueLoadsMigrated() throws {
+        let store = InMemorySettingsStore()
+        let payload = Data(#"{"shortcut":{"keyCode":19,"modifiers":9},"launchAtLogin":false,"background":"frosted","frost":2,"previewSeconds":8}"#.utf8)
+        store.set(try JSONSerialization.data(withJSONObject: ["version": 1, "payload": payload.base64EncodedString()] as [String: Any]), forKey: "app.settings")
+        let loaded = SettingsSlot.app(store: store).load(AppSettings.self)
+        #expect(loaded.frost == 2)
+        #expect(loaded.previewSeconds == 8)
+        #expect(loaded.showMenuBarIcon)
+    }
 }

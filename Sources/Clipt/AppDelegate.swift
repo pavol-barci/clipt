@@ -13,11 +13,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var flow: CaptureFlow?
     private let hotkeys = CarbonHotkeyRegistrar()
     private var statusMenu: StatusMenu?
+    private let settingsSlot = SettingsSlot.app(store: UserDefaultsSettingsStore())
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let build = BuildInfo.current
         log.notice("Clipt \(build.displayString, privacy: .public) starting")
-        settings = SettingsSlot.app(store: UserDefaultsSettingsStore()).load(AppSettings.self).clamped()
+        settings = settingsSlot.load(AppSettings.self).clamped()
 
         let capturer = ScreenCaptureKitCapturer(excludingBundleID: Bundle.main.bundleIdentifier ?? "net.barci.clipt")
         let flow = CaptureFlow(
@@ -28,9 +29,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.flow = flow
 
         let problem = registerShortcut(settings.shortcut, flow: flow)
-        statusMenu = StatusMenu(build: build, shortcut: settings.shortcut, shortcutProblem: problem) { [weak flow] in
-            flow?.shortcutPressed()
+        statusMenu = StatusMenu(
+            build: build,
+            shortcut: settings.shortcut,
+            shortcutProblem: problem,
+            iconVisible: settings.showMenuBarIcon,
+            onCapture: { [weak flow] in flow?.shortcutPressed() },
+            onHide: { [weak self] in self?.setMenuBarIconShown(false) }
+        )
+        if !settings.showMenuBarIcon {
+            log.notice("Menu bar icon hidden; open Clipt again to show it")
         }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !settings.showMenuBarIcon {
+            statusMenu?.isIconVisible = true
+            setMenuBarIconShown(true)
+        }
+        return false
+    }
+
+    private func setMenuBarIconShown(_ shown: Bool) {
+        settings.showMenuBarIcon = shown
+        settingsSlot.save(settings)
+        log.notice("Menu bar icon \(shown ? "shown" : "hidden", privacy: .public)")
     }
 
     private func registerShortcut(_ shortcut: Shortcut, flow: CaptureFlow) -> String? {
