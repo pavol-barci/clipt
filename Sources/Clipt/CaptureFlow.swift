@@ -4,33 +4,39 @@ import CliptCore
 import Imaging
 import Output
 import Overlay
+import PreviewAPI
 
 @MainActor
 final class CaptureFlow {
+    static let messageSeconds: TimeInterval = 8
+
     private let capturer: any ScreenCapturer
+    private let presenter: any PreviewPresenter
     private let settings: @MainActor () -> AppSettings
-    private let onFailure: @MainActor (CaptureError) -> Void
+    private let openSettings: @MainActor () -> Void
     private let log = Log.logger("flow")
     private var session = CaptureSession()
     private var frame: Frame?
     private var selection: CGRect?
+    private var capture: CGImage?
     private var overlay: OverlayController?
     private var failure: CaptureError?
+    private var messageShown = false
     private var pressedAt = Date()
 
-    var isPaused = false
-
-    init(capturer: any ScreenCapturer, settings: @escaping @MainActor () -> AppSettings, onFailure: @escaping @MainActor (CaptureError) -> Void) {
+    init(
+        capturer: any ScreenCapturer,
+        presenter: any PreviewPresenter,
+        settings: @escaping @MainActor () -> AppSettings,
+        openSettings: @escaping @MainActor () -> Void
+    ) {
         self.capturer = capturer
+        self.presenter = presenter
         self.settings = settings
-        self.onFailure = onFailure
+        self.openSettings = openSettings
     }
 
     func shortcutPressed() {
-        guard !isPaused else {
-            log.debug("Ignored shortcut while an alert is open")
-            return
-        }
         if session.phase == .idle || session.phase == .previewing {
             pressedAt = Date()
         }
@@ -48,6 +54,9 @@ final class CaptureFlow {
         for command in commands {
             run(command)
         }
+        if session.phase == .idle {
+            capture = nil
+        }
     }
 
     private func run(_ command: CaptureCommand) {
@@ -63,19 +72,27 @@ final class CaptureFlow {
                 frame = nil
             }
         case .copyAndPreview:
-            copySelection()
-            send(.previewDismissed)
+            copyAndPreview()
+        case .dismissPreview:
+            presenter.dismiss()
+            capture = nil
+        case .openEditor:
+            log.info("Preview clicked; the editor arrives in 0.4.0")
+            capture = nil
+            send(.editorClosed)
         case .reportFailure:
             if let failure {
-                onFailure(failure)
+                report(failure)
             }
             failure = nil
-        case .dismissPreview, .openEditor:
-            break
         }
     }
 
     private func startCapture() {
+        if messageShown {
+            presenter.dismiss()
+            messageShown = false
+        }
         let point = NSEvent.mouseLocation
         Task { [weak self] in
             guard let self else { return }
@@ -111,22 +128,63 @@ final class CaptureFlow {
         log.info("Shortcut to overlay in \(Self.milliseconds(since: self.pressedAt), privacy: .public) ms")
     }
 
-    private func copySelection() {
-        defer {
-            frame = nil
-            selection = nil
-        }
+    private func copyAndPreview() {
+        let frame = self.frame
+        let selection = self.selection
+        self.frame = nil
+        self.selection = nil
         guard let frame, let selection, let image = Crop.image(frame, selection: selection) else {
             log.error("Nothing to copy: the selection is outside the captured frame")
+            send(.previewDismissed)
             return
         }
         let started = Date()
         guard let png = ImageEncoder.png(image) else {
             log.error("PNG encoding failed")
+            send(.previewDismissed)
             return
         }
         let ok = PasteboardWriter.copy(png: png)
         log.info("Copied \(image.width, privacy: .public)×\(image.height, privacy: .public) px, \(png.count / 1024, privacy: .public) KB in \(Self.milliseconds(since: started), privacy: .public) ms, ok \(ok, privacy: .public)")
+        guard let screen = ScreenInfo(displayID: frame.displayID) ?? ScreenInfo.containing(NSEvent.mouseLocation) else {
+            send(.previewDismissed)
+            return
+        }
+        capture = image
+        presenter.present(
+            .copied(thumbnail: image, from: frame.globalRect(selection)),
+            seconds: TimeInterval(settings().clamped().previewSeconds),
+            on: screen,
+            open: { [weak self] in self?.send(.previewOpened) },
+            dismissed: { [weak self] in self?.send(.previewTimedOut) }
+        )
+    }
+
+    private func report(_ error: CaptureError) {
+        let content: PreviewContent
+        switch error {
+        case .permissionRequested:
+            log.notice("Screen Recording requested from macOS")
+            return
+        case .permissionDenied:
+            content = .message(title: "Clipt needs Screen Recording", detail: "Allow it in System Settings, then reopen Clipt", actionTitle: "Open Settings")
+        case .displayNotFound:
+            content = .message(title: "Couldn't capture the screen", detail: "The display wasn't found", actionTitle: nil)
+        case .failed:
+            content = .message(title: "Couldn't capture the screen", detail: "Something went wrong. Try again.", actionTitle: nil)
+        }
+        guard let screen = ScreenInfo.containing(NSEvent.mouseLocation) else { return }
+        messageShown = true
+        presenter.present(
+            content,
+            seconds: Self.messageSeconds,
+            on: screen,
+            open: { [weak self] in
+                self?.messageShown = false
+                self?.openSettings()
+            },
+            dismissed: { [weak self] in self?.messageShown = false }
+        )
     }
 
     private static func milliseconds(since date: Date) -> Int {

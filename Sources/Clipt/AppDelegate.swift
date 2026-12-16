@@ -2,6 +2,7 @@ import AppKit
 import CaptureAPI
 import CarbonHotkey
 import CliptCore
+import NotchPreview
 import ScreenCaptureKitCapture
 
 @MainActor
@@ -23,8 +24,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let capturer = ScreenCaptureKitCapturer(excludingBundleID: Bundle.main.bundleIdentifier ?? "net.barci.clipt")
         let flow = CaptureFlow(
             capturer: capturer,
+            presenter: NotchPresenter(),
             settings: { [weak self] in self?.settings ?? .defaults },
-            onFailure: { [weak self] error in self?.showFailure(error) }
+            openSettings: { _ = NSWorkspace.shared.open(Self.screenRecordingPane) }
         )
         self.flow = flow
 
@@ -80,46 +82,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return "Shortcut \(shortcut.displayString) unavailable (error \(status))"
         case nil:
             return "Shortcut \(shortcut.displayString) unavailable"
-        }
-    }
-
-    private func showFailure(_ error: CaptureError) {
-        if error == .permissionRequested {
-            log.notice("Screen Recording requested from macOS")
-            return
-        }
-        flow?.isPaused = true
-        Task { @MainActor [weak self] in
-            self?.presentAlert(for: error)
-        }
-    }
-
-    private func presentAlert(for error: CaptureError) {
-        defer { flow?.isPaused = false }
-        let alert = NSAlert()
-        switch error {
-        case .permissionRequested:
-            return
-        case .permissionDenied:
-            alert.messageText = "Clipt needs Screen Recording"
-            alert.informativeText = "Allow Clipt in System Settings → Privacy & Security → Screen Recording, then quit and reopen Clipt."
-            alert.addButton(withTitle: "Open System Settings")
-            alert.addButton(withTitle: "OK")
-        case .displayNotFound:
-            alert.messageText = "Couldn't capture the screen"
-            alert.informativeText = "The display under the pointer wasn't found."
-            alert.addButton(withTitle: "OK")
-        case .failed(let reason):
-            alert.messageText = "Couldn't capture the screen"
-            alert.informativeText = reason
-            alert.addButton(withTitle: "OK")
-        }
-        NSApp.activate()
-        let response = alert.runModal()
-        if error == .permissionDenied, response == .alertFirstButtonReturn {
-            NSWorkspace.shared.open(Self.screenRecordingPane)
-        } else {
-            NSApp.hide(nil)
         }
     }
 }

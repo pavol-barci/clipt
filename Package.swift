@@ -19,7 +19,7 @@ let package = Package(
         .target(name: "NotchPreview", dependencies: ["PreviewAPI", "CliptCore"]),
         .executableTarget(
             name: "Clipt",
-            dependencies: ["CliptCore", "Imaging", "CaptureAPI", "CarbonHotkey", "ScreenCaptureKitCapture", "Overlay", "Output"]
+            dependencies: ["CliptCore", "Imaging", "CaptureAPI", "CarbonHotkey", "ScreenCaptureKitCapture", "Overlay", "Output", "PreviewAPI", "NotchPreview"]
         ),
         .testTarget(name: "CliptCoreTests", dependencies: ["CliptCore"]),
         .testTarget(name: "ImagingTests", dependencies: ["Imaging", "CliptCore"]),
