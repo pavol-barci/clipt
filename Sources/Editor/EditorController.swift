@@ -7,6 +7,8 @@ import ToolAPI
 
 public enum EditorOutcome: Sendable, Equatable {
     case copied
+    case shared
+    case saved
     case discarded
 }
 
@@ -16,7 +18,7 @@ public final class EditorController {
     private let window: EditorWindow
     private let canvas: CanvasView
     private let model: EditorModel
-    private let copy: any EditorAction
+    private let runner: EditorActionRunner
     private let escapeAction: EscapeAction
     private let onClose: @MainActor (EditorOutcome) -> Void
     private let onPreferencesChanged: @MainActor (EditorPreferences) -> Void
@@ -25,21 +27,20 @@ public final class EditorController {
     private let log = Log.logger("editor")
     private let openedAt = Date()
     private var closed = false
-    private var copying = false
 
     public init(
         image: CGImage,
         pixelsPerPoint: CGFloat,
         visibleFrame: CGRect,
         tools: ToolRegistry,
-        copy: any EditorAction,
+        actions: EditorActions,
         escapeAction: EscapeAction,
         preferences: EditorPreferences,
         onPreferencesChanged: @escaping @MainActor (EditorPreferences) -> Void,
         onClose: @escaping @MainActor (EditorOutcome) -> Void
     ) {
         self.image = image
-        self.copy = copy
+        self.runner = EditorActionRunner(actions: actions)
         self.escapeAction = escapeAction
         self.onClose = onClose
         self.onPreferencesChanged = onPreferencesChanged
@@ -100,6 +101,7 @@ public final class EditorController {
     public func close(_ outcome: EditorOutcome) {
         guard !closed else { return }
         closed = true
+        runner.cancelAll()
         colorPanel.close()
         model.openMenu = nil
         window.orderOut(nil)
@@ -121,8 +123,8 @@ public final class EditorController {
     private func handle(_ command: EditorCommand) -> Bool {
         guard !closed else { return false }
         switch command {
-        case .copy:
-            copyAndClose()
+        case .copy, .share, .save:
+            run(command)
         case .close:
             close(.discarded)
         case .undo:
@@ -195,21 +197,22 @@ public final class EditorController {
         }
     }
 
-    private func copyAndClose() {
-        guard !copying else { return }
+    private func run(_ command: EditorCommand) {
+        guard let entry = runner.action(for: command), runner.begin(entry.0.id) else { return }
+        let (action, outcome) = entry
         model.prepareForOutput()
         guard let flattened = Renderer.flatten(image, annotations: model.document.items) else {
             log.error("Flatten failed; the editor stays open")
+            runner.end(action.id)
             return
         }
-        copying = true
-        let window = self.window
+        let context = ActionContext(window: window, anchor: model.shareAnchor, pixelsPerPoint: model.style.pixelsPerPoint)
         Task { @MainActor [weak self] in
-            guard let self, !self.closed else { return }
-            let result = await self.copy.perform(image: flattened, context: ActionContext(window: window, pixelsPerPoint: self.model.style.pixelsPerPoint))
-            self.copying = false
-            if result == .close {
-                self.close(.copied)
+            let result = await action.perform(image: flattened, context: context)
+            guard let self else { return }
+            self.runner.end(action.id)
+            if result == .close, !self.closed {
+                self.close(outcome)
             }
         }
     }

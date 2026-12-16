@@ -43,6 +43,17 @@ struct ToolbarView: View {
 
             Spacer(minLength: 12)
 
+            ToolbarIconButton(symbol: "square.and.arrow.up", isOn: false, isEnabled: true) {
+                model.fromToolbar { model.onCommand?(.share) }
+            }
+            .background(ShareAnchorView(model: model))
+            .help("Share")
+            ToolbarIconButton(symbol: "square.and.arrow.down", isOn: false, isEnabled: true) {
+                model.fromToolbar { model.onCommand?(.save) }
+            }
+            .help("Save (⌘S)")
+            .padding(.trailing, 6)
+
             Button {
                 model.fromToolbar { model.onCommand?(.copy) }
             } label: {

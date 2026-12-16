@@ -36,4 +36,9 @@ import Testing
         #expect(EditorKeys.command(characters: "\t", keyCode: 48, command: false, shift: false, option: false, control: false) == .takeHoverColor)
         #expect(EditorKeys.command(characters: "\t", keyCode: 48, command: true, shift: false, option: false, control: false) == nil)
     }
+
+    @Test func commandSSaves() {
+        #expect(EditorKeys.command(characters: "s", keyCode: 1, command: true, shift: false, option: false, control: false) == .save)
+        #expect(EditorKeys.command(characters: "s", keyCode: 1, command: true, shift: true, option: false, control: false) == nil)
+    }
 }

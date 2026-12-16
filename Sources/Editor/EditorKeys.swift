@@ -9,6 +9,8 @@ public enum EditorCommand: Equatable, Sendable {
     case selectTool(Character)
     case selectWidth(Int)
     case takeHoverColor
+    case share
+    case save
 }
 
 public enum EditorKeys {
@@ -33,6 +35,7 @@ public enum EditorKeys {
             switch key {
             case "c": return shift ? nil : .copy
             case "w": return shift ? nil : .close
+            case "s": return shift ? nil : .save
             case "z": return shift ? .redo : .undo
             default: return nil
             }

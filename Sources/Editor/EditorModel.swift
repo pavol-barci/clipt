@@ -1,3 +1,4 @@
+import AppKit
 import Annotation
 import CliptCore
 import CoreGraphics
@@ -37,6 +38,7 @@ final class EditorModel {
     @ObservationIgnored var onToolbarInteraction: (@MainActor () -> Void)?
     @ObservationIgnored var onMoreColors: (@MainActor () -> Void)?
     @ObservationIgnored var onCommitPendingText: (@MainActor () -> Void)?
+    @ObservationIgnored weak var shareAnchor: NSView?
 
     init(tools: ToolRegistry, pixelsPerPoint: CGFloat, preferences: EditorPreferences = .defaults, now: @escaping () -> Date = Date.init) {
         self.tools = tools
