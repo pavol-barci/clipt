@@ -8,7 +8,7 @@ struct ToolbarView: View {
         let model = model
         HStack(spacing: 2) {
             Button {
-                model.onCommand?(.close)
+                model.fromToolbar { model.onCommand?(.close) }
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .bold))
@@ -23,29 +23,35 @@ struct ToolbarView: View {
 
             ForEach(model.toolbarTools, id: \.id.rawValue) { descriptor in
                 ToolbarIconButton(symbol: descriptor.symbol, isOn: model.currentTool == descriptor.id, isEnabled: true) {
-                    model.onCommand?(.selectTool(descriptor.key))
+                    model.fromToolbar { model.onCommand?(.selectTool(descriptor.key)) }
                 }
                 .help("\(descriptor.name) (\(descriptor.key.uppercased()))")
             }
 
-            Rectangle()
-                .fill(Color.white.opacity(0.16))
-                .frame(width: 1, height: 26)
-                .padding(.horizontal, 10)
+            if !model.shapeTools.isEmpty {
+                ShapesButton(model: model)
+            }
+
+            ToolbarSeparator()
+
+            WidthButton(model: model)
+            ColorControl(model: model)
+
+            ToolbarSeparator()
 
             ToolbarIconButton(symbol: "arrow.uturn.backward", isOn: false, isEnabled: model.canUndo) {
-                model.onCommand?(.undo)
+                model.fromToolbar { model.onCommand?(.undo) }
             }
             .help("Undo (⌘Z)")
             ToolbarIconButton(symbol: "arrow.uturn.forward", isOn: false, isEnabled: model.canRedo) {
-                model.onCommand?(.redo)
+                model.fromToolbar { model.onCommand?(.redo) }
             }
             .help("Redo (⇧⌘Z)")
 
             Spacer(minLength: 12)
 
             Button {
-                model.onCommand?(.copy)
+                model.fromToolbar { model.onCommand?(.copy) }
             } label: {
                 Text("Copy")
                     .font(.system(size: 13, weight: .semibold))
@@ -63,6 +69,15 @@ struct ToolbarView: View {
         .frame(maxWidth: .infinity, minHeight: 64, maxHeight: 64)
         .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture()))
         .environment(\.colorScheme, .dark)
+    }
+}
+
+struct ToolbarSeparator: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.16))
+            .frame(width: 1, height: 26)
+            .padding(.horizontal, 10)
     }
 }
 

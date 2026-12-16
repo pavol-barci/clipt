@@ -19,6 +19,8 @@ public final class EditorController {
     private let copy: any EditorAction
     private let escapeAction: EscapeAction
     private let onClose: @MainActor (EditorOutcome) -> Void
+    private let onPreferencesChanged: @MainActor (EditorPreferences) -> Void
+    private let colorPanel = ColorPanelBridge()
     private let log = Log.logger("editor")
     private let openedAt = Date()
     private var closed = false
@@ -31,16 +33,19 @@ public final class EditorController {
         tools: ToolRegistry,
         copy: any EditorAction,
         escapeAction: EscapeAction,
+        preferences: EditorPreferences,
+        onPreferencesChanged: @escaping @MainActor (EditorPreferences) -> Void,
         onClose: @escaping @MainActor (EditorOutcome) -> Void
     ) {
         self.image = image
         self.copy = copy
         self.escapeAction = escapeAction
         self.onClose = onClose
+        self.onPreferencesChanged = onPreferencesChanged
         let scale = pixelsPerPoint > 0 ? pixelsPerPoint : 1
         let points = CGSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
         let layout = EditorGeometry.layout(imagePoints: points, visibleFrame: visibleFrame)
-        let model = EditorModel(tools: tools, pixelsPerPoint: scale)
+        let model = EditorModel(tools: tools, pixelsPerPoint: scale, preferences: preferences)
         let window = EditorWindow(frame: layout.windowFrame)
         let canvas = CanvasView(frame: layout.imageRect, image: image, model: model)
 
@@ -65,6 +70,12 @@ public final class EditorController {
         window.onCommand = { [weak self] command in
             self?.handle(command) ?? false
         }
+        model.onToolbarInteraction = { [weak self] in
+            self?.focusCanvas()
+        }
+        model.onMoreColors = { [weak self] in
+            self?.showColorPanel()
+        }
     }
 
     public func show() {
@@ -77,6 +88,8 @@ public final class EditorController {
     public func close(_ outcome: EditorOutcome) {
         guard !closed else { return }
         closed = true
+        colorPanel.close()
+        model.openMenu = nil
         window.orderOut(nil)
         let window = self.window
         Task { @MainActor in
@@ -85,6 +98,7 @@ public final class EditorController {
         }
         NSApp.hide(nil)
         log.info("Editor closed: \(String(describing: outcome), privacy: .public), \(self.model.document.items.count, privacy: .public) marks, open \(Int(Date().timeIntervalSince(self.openedAt)), privacy: .public) s")
+        onPreferencesChanged(model.preferences)
         let onClose = self.onClose
         Task { @MainActor in
             onClose(outcome)
@@ -116,6 +130,19 @@ public final class EditorController {
             model.takeHoverColor()
         }
         return true
+    }
+
+    private func focusCanvas() {
+        guard !closed else { return }
+        window.makeFirstResponder(canvas)
+    }
+
+    private func showColorPanel() {
+        guard !closed else { return }
+        let model = self.model
+        colorPanel.show(for: window, current: model.style.color) { color in
+            model.selectColor(color)
+        }
     }
 
     private func copyAndClose() {

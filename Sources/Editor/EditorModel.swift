@@ -24,6 +24,8 @@ final class EditorModel {
     var draft: (any Annotation)?
     @ObservationIgnored private var draftTool: (any Tool)?
     @ObservationIgnored var onCommand: (@MainActor (EditorCommand) -> Void)?
+    @ObservationIgnored var onToolbarInteraction: (@MainActor () -> Void)?
+    @ObservationIgnored var onMoreColors: (@MainActor () -> Void)?
 
     init(tools: ToolRegistry, pixelsPerPoint: CGFloat, preferences: EditorPreferences = .defaults) {
         self.tools = tools
@@ -106,6 +108,11 @@ final class EditorModel {
         if hoverColor != color {
             hoverColor = color
         }
+    }
+
+    func fromToolbar(_ action: () -> Void) {
+        action()
+        onToolbarInteraction?()
     }
 
     func beginDraft(at point: CGPoint, modifiers: ToolModifiers) {

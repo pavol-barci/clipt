@@ -1,0 +1,304 @@
+import AppKit
+import Annotation
+import SwiftUI
+import ToolAPI
+
+extension StyleColor {
+    var swiftUIColor: Color {
+        Color(.sRGB, red: red, green: green, blue: blue, opacity: alpha)
+    }
+}
+
+extension EditorModel {
+    func isOpen(_ menu: ToolbarMenu) -> Binding<Bool> {
+        let model = self
+        return Binding(
+            get: { MainActor.assumeIsolated { model.openMenu == menu } },
+            set: { open in
+                MainActor.assumeIsolated {
+                    if open {
+                        model.openMenu = menu
+                    } else if model.openMenu == menu {
+                        model.openMenu = nil
+                    }
+                }
+            }
+        )
+    }
+
+    func toggle(_ menu: ToolbarMenu) {
+        openMenu = openMenu == menu ? nil : menu
+    }
+}
+
+struct MenuChevron: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.down")
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.7))
+                .frame(width: 16, height: 36)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(ToolbarPressStyle())
+    }
+}
+
+struct Keycap: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(Color.white.opacity(0.5))
+            .padding(.horizontal, 5)
+            .frame(minWidth: 18, minHeight: 16)
+            .background(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Color.white.opacity(0.3), lineWidth: 1))
+    }
+}
+
+struct Swatch: View {
+    let color: StyleColor
+    let size: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+            .fill(color.swiftUIColor)
+            .frame(width: size, height: size)
+            .overlay(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous).stroke(Color.white.opacity(0.9), lineWidth: 1.5))
+    }
+}
+
+struct MenuRow<Label: View>: View {
+    let isOn: Bool
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) { label() }
+                .foregroundStyle(isOn ? Color.accentColor : Color.white.opacity(0.9))
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(isOn ? 0.1 : 0)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(ToolbarPressStyle())
+    }
+}
+
+struct ShapesButton: View {
+    let model: EditorModel
+
+    var body: some View {
+        let model = model
+        HStack(spacing: 0) {
+            if let shape = model.lastShape {
+                ToolbarIconButton(symbol: shape.symbol, isOn: model.isShapeCurrent, isEnabled: true) {
+                    model.fromToolbar { model.selectTool(shape.id) }
+                }
+                .help("\(shape.name) (\(shape.key.uppercased()))")
+            }
+            MenuChevron {
+                model.fromToolbar { model.toggle(.shapes) }
+            }
+            .help("Shapes")
+            .popover(isPresented: model.isOpen(.shapes), arrowEdge: .bottom) {
+                VStack(spacing: 2) {
+                    ForEach(model.shapeTools, id: \.id.rawValue) { descriptor in
+                        MenuRow(isOn: model.currentTool == descriptor.id) {
+                            model.fromToolbar {
+                                model.selectTool(descriptor.id)
+                                model.openMenu = nil
+                            }
+                        } label: {
+                            Image(systemName: descriptor.symbol)
+                                .font(.system(size: 15))
+                                .frame(width: 22)
+                            Text(descriptor.name)
+                                .font(.system(size: 13))
+                            Spacer(minLength: 8)
+                            Keycap(text: descriptor.key.uppercased())
+                        }
+                    }
+                }
+                .padding(6)
+                .frame(width: 200)
+                .environment(\.colorScheme, .dark)
+            }
+        }
+    }
+}
+
+struct WidthButton: View {
+    let model: EditorModel
+
+    static func thickness(_ index: Int, cap: CGFloat) -> CGFloat {
+        min(Style.widths[min(max(index, 0), Style.widths.count - 1)], cap)
+    }
+
+    var body: some View {
+        let model = model
+        Button {
+            model.fromToolbar { model.toggle(.width) }
+        } label: {
+            HStack(spacing: 6) {
+                Capsule()
+                    .fill(Color.white.opacity(0.84))
+                    .frame(width: 20, height: Self.thickness(model.style.widthIndex, cap: 10))
+                    .frame(width: 22, height: 36)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.7))
+            }
+            .padding(.horizontal, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ToolbarPressStyle())
+        .help("Line width (1–6)")
+        .popover(isPresented: model.isOpen(.width), arrowEdge: .bottom) {
+            VStack(spacing: 2) {
+                ForEach(Array(Style.widths.indices), id: \.self) { index in
+                    MenuRow(isOn: model.style.clampedWidthIndex == index) {
+                        model.fromToolbar {
+                            model.selectWidth(index)
+                            model.openMenu = nil
+                        }
+                    } label: {
+                        Capsule()
+                            .frame(width: 120, height: Self.thickness(index, cap: 20))
+                            .frame(height: 28)
+                        Spacer(minLength: 8)
+                        Keycap(text: "\(index + 1)")
+                    }
+                }
+            }
+            .padding(6)
+            .frame(width: 190)
+            .environment(\.colorScheme, .dark)
+        }
+    }
+}
+
+struct ColorControl: View {
+    let model: EditorModel
+
+    static func copyHex(_ hex: String) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(hex, forType: .string)
+    }
+
+    var body: some View {
+        let model = model
+        let current = model.style.color
+        HStack(spacing: 8) {
+            Button {
+                model.fromToolbar { Self.copyHex(current.hex) }
+            } label: {
+                HStack(spacing: 8) {
+                    Swatch(color: current, size: 20)
+                    Text(current.hex)
+                        .font(.system(size: 12, weight: .medium, design: .monospaced))
+                        .foregroundStyle(Color.white.opacity(0.9))
+                }
+                .padding(.horizontal, 6)
+                .frame(height: 36)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(ToolbarPressStyle())
+            .help("Copy HEX")
+
+            if let hover = model.hoverColor {
+                Circle()
+                    .fill(Color.white.opacity(0.35))
+                    .frame(width: 3, height: 3)
+                Swatch(color: hover, size: 14)
+                Text(hover.hex)
+                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                    .foregroundStyle(Color.white.opacity(0.7))
+                Keycap(text: "Tab")
+            }
+
+            MenuChevron {
+                model.fromToolbar { model.toggle(.color) }
+            }
+            .help("Colours")
+            .popover(isPresented: model.isOpen(.color), arrowEdge: .bottom) {
+                ColorMenu(model: model)
+            }
+        }
+    }
+}
+
+struct ColorMenu: View {
+    let model: EditorModel
+
+    var body: some View {
+        let model = model
+        VStack(alignment: .leading, spacing: 10) {
+            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                ForEach(0..<2, id: \.self) { row in
+                    GridRow {
+                        ForEach(0..<4, id: \.self) { column in
+                            ColorDot(model: model, color: StyleColor.presets[row * 4 + column])
+                        }
+                    }
+                }
+            }
+            if let custom = model.customColor {
+                HStack(spacing: 10) {
+                    ColorDot(model: model, color: custom)
+                    Text("Custom")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.white.opacity(0.7))
+                }
+            }
+            Button {
+                model.fromToolbar {
+                    model.openMenu = nil
+                    model.onMoreColors?()
+                }
+            } label: {
+                Text("More Colours…")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.white.opacity(0.9))
+                    .padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(ToolbarPressStyle())
+        }
+        .padding(12)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+struct ColorDot: View {
+    let model: EditorModel
+    let color: StyleColor
+
+    var body: some View {
+        let model = model
+        let color = color
+        let isOn = model.style.color == color
+        Button {
+            model.fromToolbar {
+                model.selectColor(color)
+                model.openMenu = nil
+            }
+        } label: {
+            Circle()
+                .fill(color.swiftUIColor)
+                .frame(width: 28, height: 28)
+                .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                .padding(3)
+                .overlay(Circle().stroke(isOn ? Color.white : Color.clear, lineWidth: 2))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(color.hex)
+    }
+}
