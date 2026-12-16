@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct ShapeRenderTests {
     let white = TestImages.solid(width: 100, height: 50)
-    let red: [UInt8] = [255, 59, 48]
+    let red: [UInt8] = [229, 83, 75]
     let blank: [UInt8] = [255, 255, 255]
 
     func shape(_ kind: ShapeKind, _ start: CGPoint, _ end: CGPoint) -> Shape {

@@ -87,13 +87,19 @@ import StandardTools
         m.selectTool(ArrowTool.descriptor.id)
         m.selectWidth(4)
         m.selectColor(StyleColor.presets[3])
-        let expected = EditorPreferences(toolID: "arrow", shapeToolID: "arrow", colorHex: "#34C759", customColorHex: nil, widthIndex: 4)
+        let expected = EditorPreferences(toolID: "arrow", shapeToolID: "arrow", colorHex: "#57A773", customColorHex: nil, widthIndex: 4)
         #expect(m.preferences == expected)
         let restored = model(expected)
         #expect(restored.currentTool == m.currentTool)
         #expect(restored.style.widthIndex == 4)
         #expect(restored.style.color == StyleColor.presets[3])
         #expect(restored.lastShapeID == ArrowTool.descriptor.id)
+    }
+
+    @Test func oldBrightPresetMovesToTheNewShade() {
+        let m = model(EditorPreferences(toolID: "brush", shapeToolID: "rectangle", colorHex: "#FF3B30", customColorHex: nil, widthIndex: 2))
+        #expect(m.style.color == StyleColor.presets[0])
+        #expect(m.preferences.colorHex == "#E5534B")
     }
 
     @Test func unknownPreferenceToolFallsBack() {

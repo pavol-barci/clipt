@@ -22,7 +22,13 @@ public struct StyleColor: Codable, Sendable, Hashable {
         )
     }
 
-    public static let presets: [StyleColor] = [0xff3b30, 0xff9500, 0xffcc00, 0x34c759, 0x0a84ff, 0xbf5af2, 0xffffff, 0x000000].map { StyleColor(hex: $0) }
+    public static let presets: [StyleColor] = [0xe5534b, 0xec8a3a, 0xe8c547, 0x57a773, 0x4a90e2, 0x9b72cf, 0xf5f5f7, 0x1d1d1f].map { StyleColor(hex: $0) }
+    public static let legacyPresets: [StyleColor] = [0xff3b30, 0xff9500, 0xffcc00, 0x34c759, 0x0a84ff, 0xbf5af2, 0xffffff, 0x000000].map { StyleColor(hex: $0) }
+
+    public var updatedPreset: StyleColor {
+        guard let index = Self.legacyPresets.firstIndex(of: self) else { return self }
+        return Self.presets[index]
+    }
 
     public var cgColor: CGColor {
         CGColor(srgbRed: red, green: green, blue: blue, alpha: alpha)

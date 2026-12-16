@@ -43,7 +43,7 @@ final class EditorModel {
         self.now = now
         let defaults = EditorPreferences.defaults
         currentTool = tools.tool(for: ToolID(rawValue: preferences.toolID))?.descriptor.id ?? tools.first.descriptor.id
-        let color = StyleColor(hex: preferences.colorHex) ?? StyleColor(hex: defaults.colorHex) ?? StyleColor.presets[0]
+        let color = (StyleColor(hex: preferences.colorHex) ?? StyleColor(hex: defaults.colorHex) ?? StyleColor.presets[0]).updatedPreset
         customColor = preferences.customColorHex.flatMap { StyleColor(hex: $0) }
         let widthIndex = min(max(preferences.widthIndex, 0), Style.widths.count - 1)
         style = Style(color: color, widthIndex: widthIndex, pixelsPerPoint: pixelsPerPoint)

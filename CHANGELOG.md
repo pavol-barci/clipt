@@ -22,6 +22,9 @@ All notable changes to this project are documented here. The format follows
 
 - The toolbar is built in tool order: brush · shapes ▾ · text · hide ▾.
 - Arrows look softer: the head has rounded corners and a swept-back base.
+- Softer base colours: red #E5534B, orange #EC8A3A, yellow #E8C547, green
+  #57A773, blue #4A90E2, purple #9B72CF, off-white #F5F5F7 and near-black
+  #1D1D1F. A remembered old bright preset moves to its new shade.
 - Editor preferences moved to schema 2; saved 0.5.0 preferences carry over.
 
 ### Fixed

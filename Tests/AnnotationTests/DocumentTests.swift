@@ -35,6 +35,6 @@ import Testing
 
     @Test func presetsMatchTheMock() {
         #expect(StyleColor.presets.count == 8)
-        #expect(StyleColor.presets[0] == StyleColor(red: 1, green: 59.0 / 255, blue: 48.0 / 255))
+        #expect(StyleColor.presets[0] == StyleColor(red: 229.0 / 255, green: 83.0 / 255, blue: 75.0 / 255))
     }
 }

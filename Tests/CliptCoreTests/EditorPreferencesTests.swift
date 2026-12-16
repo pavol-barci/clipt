@@ -7,7 +7,7 @@ import Testing
     @Test func editorPreferenceDefaults() {
         #expect(EditorPreferences.defaults.toolID == "brush")
         #expect(EditorPreferences.defaults.shapeToolID == "rectangle")
-        #expect(EditorPreferences.defaults.colorHex == "#FF3B30")
+        #expect(EditorPreferences.defaults.colorHex == "#E5534B")
         #expect(EditorPreferences.defaults.customColorHex == nil)
         #expect(EditorPreferences.defaults.widthIndex == 2)
         #expect(EditorPreferences.defaults.hideToolID == "redact")

@@ -2,7 +2,7 @@ import Foundation
 
 public struct EditorPreferences: VersionedSettings {
     public static let schemaVersion = 2
-    public static let defaults = EditorPreferences(toolID: "brush", shapeToolID: "rectangle", colorHex: "#FF3B30", customColorHex: nil, widthIndex: 2, hideToolID: "redact")
+    public static let defaults = EditorPreferences(toolID: "brush", shapeToolID: "rectangle", colorHex: "#E5534B", customColorHex: nil, widthIndex: 2, hideToolID: "redact")
 
     public var toolID: String
     public var shapeToolID: String

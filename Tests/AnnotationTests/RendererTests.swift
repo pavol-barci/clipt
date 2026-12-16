@@ -14,13 +14,13 @@ import Testing
 
     @Test func strokeLandsOnExpectedPixels() throws {
         let out = try #require(Renderer.flatten(white, annotations: [Stroke(points: [CGPoint(x: 10, y: 10), CGPoint(x: 90, y: 10)], color: .presets[0], width: 5)]))
-        #expect(TestImages.rgb(out, x: 50, y: 10) == [255, 59, 48])
+        #expect(TestImages.rgb(out, x: 50, y: 10) == [229, 83, 75])
         #expect(TestImages.rgb(out, x: 50, y: 30) == [255, 255, 255])
     }
 
     @Test func clickMakesADot() throws {
         let out = try #require(Renderer.flatten(white, annotations: [Stroke(points: [CGPoint(x: 20, y: 20)], color: .presets[0], width: 6)]))
-        #expect(TestImages.rgb(out, x: 20, y: 20) == [255, 59, 48])
+        #expect(TestImages.rgb(out, x: 20, y: 20) == [229, 83, 75])
         #expect(TestImages.rgb(out, x: 30, y: 20) == [255, 255, 255])
     }
 
@@ -34,6 +34,6 @@ import Testing
 
     @Test func smoothedStrokeCoversItsMiddlePoint() throws {
         let out = try #require(Renderer.flatten(white, annotations: [Stroke(points: [CGPoint(x: 10, y: 40), CGPoint(x: 50, y: 40), CGPoint(x: 90, y: 40)], color: .presets[4], width: 6)]))
-        #expect(TestImages.rgb(out, x: 50, y: 40) == [10, 132, 255])
+        #expect(TestImages.rgb(out, x: 50, y: 40) == [74, 144, 226])
     }
 }

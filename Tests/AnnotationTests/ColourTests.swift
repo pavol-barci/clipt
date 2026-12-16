@@ -4,9 +4,10 @@ import Testing
 
 @Suite struct ColourTests {
     @Test func hexRoundTrips() {
-        #expect(StyleColor.presets[0].hex == "#FF3B30")
-        #expect(StyleColor(hex: "0a84ff") == StyleColor.presets[4])
-        #expect(StyleColor(hex: "#FFCC00") == StyleColor.presets[2])
+        #expect(StyleColor.presets[0].hex == "#E5534B")
+        #expect(StyleColor.presets.map(\.hex) == ["#E5534B", "#EC8A3A", "#E8C547", "#57A773", "#4A90E2", "#9B72CF", "#F5F5F7", "#1D1D1F"])
+        #expect(StyleColor(hex: "4a90e2") == StyleColor.presets[4])
+        #expect(StyleColor(hex: "#E8C547") == StyleColor.presets[2])
         #expect(StyleColor(hex: "#12345") == nil && StyleColor(hex: "zzzzzz") == nil)
         #expect(StyleColor(hex: "#1234567") == nil && StyleColor(hex: "") == nil)
     }
@@ -26,7 +27,7 @@ import Testing
     @Test func samplesExactPreset() {
         let blue = StyleColor.presets[4]
         let image = TestImages.solid(width: 8, height: 8, rgb: (CGFloat(blue.red), CGFloat(blue.green), CGFloat(blue.blue)))
-        #expect(PixelSampler.color(in: image, atPixel: CGPoint(x: 3, y: 3))?.hex == "#0A84FF")
+        #expect(PixelSampler.color(in: image, atPixel: CGPoint(x: 3, y: 3))?.hex == "#4A90E2")
     }
 
     @Test func samplesSRGBFromP3Image() throws {
@@ -36,8 +37,8 @@ import Testing
         context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
         let image = try #require(context.makeImage())
         let sampled = try #require(PixelSampler.color(in: image, atPixel: CGPoint(x: 4, y: 4)))
-        #expect(abs(sampled.red * 255 - 255) <= 1)
-        #expect(abs(sampled.green * 255 - 59) <= 1)
-        #expect(abs(sampled.blue * 255 - 48) <= 1)
+        #expect(abs(sampled.red * 255 - 229) <= 1)
+        #expect(abs(sampled.green * 255 - 83) <= 1)
+        #expect(abs(sampled.blue * 255 - 75) <= 1)
     }
 }
