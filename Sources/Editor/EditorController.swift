@@ -91,7 +91,7 @@ public final class EditorController {
             self?.showColorPanel()
         }
         model.scheduleTip = { [weak model] id in
-            Task { @MainActor in
+            _ = Task { @MainActor in
                 try? await Task.sleep(for: EditorModel.tipDelay)
                 model?.tipDue(id)
             }
