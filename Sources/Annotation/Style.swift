@@ -1,0 +1,52 @@
+import CoreGraphics
+
+public struct StyleColor: Codable, Sendable, Hashable {
+    public var red: Double
+    public var green: Double
+    public var blue: Double
+    public var alpha: Double
+
+    public init(red: Double, green: Double, blue: Double, alpha: Double = 1) {
+        self.red = red
+        self.green = green
+        self.blue = blue
+        self.alpha = alpha
+    }
+
+    public init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xff) / 255,
+            green: Double((hex >> 8) & 0xff) / 255,
+            blue: Double(hex & 0xff) / 255
+        )
+    }
+
+    public static let presets: [StyleColor] = [0xff3b30, 0xff9500, 0xffcc00, 0x34c759, 0x0a84ff, 0xbf5af2, 0xffffff, 0x000000].map { StyleColor(hex: $0) }
+
+    public var cgColor: CGColor {
+        CGColor(srgbRed: red, green: green, blue: blue, alpha: alpha)
+    }
+}
+
+public struct Style: Sendable, Equatable {
+    public static let widths: [CGFloat] = [2, 3, 5, 8, 12, 18]
+    public static let textSizes: [CGFloat] = [13, 16, 20, 26, 34, 44]
+
+    public var color: StyleColor
+    public var widthIndex: Int
+    public var pixelsPerPoint: CGFloat
+
+    public init(color: StyleColor, widthIndex: Int, pixelsPerPoint: CGFloat) {
+        self.color = color
+        self.widthIndex = widthIndex
+        self.pixelsPerPoint = pixelsPerPoint
+    }
+
+    public var clampedWidthIndex: Int {
+        min(max(widthIndex, 0), Self.widths.count - 1)
+    }
+
+    public var lineWidth: CGFloat {
+        Self.widths[clampedWidthIndex] * pixelsPerPoint
+    }
+}
