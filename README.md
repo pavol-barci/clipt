@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.6.0
+**Version:** 0.7.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -42,14 +42,19 @@ So far:
   where you release (hold Shift for a square, a circle or an arrow in 45°
   steps; a drag shorter than 3 pt adds nothing), text, and the hide tools.
   Undo and redo, then **Copy** (⌘C) to put the marked-up image on the clipboard and
-  close. × or ⌘W discards everything; the clipboard keeps the original capture.
+  close. **Share** opens the macOS share menu (AirDrop, Messages, Mail, Notes…)
+  and closes once the image is sent; dismissing the menu keeps the editor
+  open. **Save** (⌘S) asks where, named `Clipt YYYY-MM-DD at HH.MM.SS`, as PNG
+  or JPEG (pick it in Format); it closes after writing the file and stays open
+  if you cancel. Share always sends PNG. Text you are still typing is included.
+  × or ⌘W discards everything; the clipboard keeps the original capture.
   Esc closes too and, by default, discards (a stored setting can make it copy
   instead; the Settings window will show it). Drag the toolbar's empty area or
   the glass border to move the window. Closing returns you to the app you were
   in. The shortcut does nothing while the editor is open.
 - **Toolbar:** × · brush · shapes (shows the last shape used; ▾ lists all four)
   · text · hide (shows the last hide tool used; ▾ lists both) · width ▾ (six
-  line widths) · colour control · undo · redo · **Copy**.
+  line widths) · colour control · undo · redo · share · save · **Copy**.
 - **Text:** with the text tool (T), click on the image and type. Enter keeps
   it, Shift+Enter starts a new line, Esc drops it, and clicking elsewhere keeps
   it. The text uses the current colour, and widths 1–6 give sizes 13, 16, 20,
@@ -71,6 +76,7 @@ So far:
   | Key | In the editor |
   |---|---|
   | ⌘C | Copy the marked-up image and close |
+  | ⌘S | Save as PNG or JPEG and close |
   | ⌘Z / ⇧⌘Z | Undo / redo |
   | ⌘W | Discard and close |
   | Esc | Close: discard (default) or copy, per setting |
@@ -101,7 +107,9 @@ but can only be changed once the Settings window arrives (0.8.0). Defaults:
 
 ### Permissions and entitlements
 
-- App Sandbox, hardened runtime. No other entitlements.
+- App Sandbox, hardened runtime, plus `files.user-selected.read-write` so Save
+  can write the one file you choose. No other entitlements. Clipt writes files
+  only where you choose in Save.
 - **Screen Recording**, asked by macOS the first time you capture (not at
   launch). Clipt captures only when you press the shortcut or choose
   **Capture**, only the display under the pointer, and never its own windows.
@@ -241,7 +249,7 @@ Build order from the design:
    picker; the toolbar's colour control shows the HEX code and previews the
    colour under the pointer (no magnifier), Tab takes it
 6. ~~Text and hiding~~ (0.6.0): text, Redact, Pixelate
-7. Share and save (0.7.0), then a customisable toolbar (reorder, hide; hidden
+7. ~~Share and save~~ (0.7.0); next, a customisable toolbar (reorder, hide; hidden
    tools in a ▾ menu) and, if it stays small, selecting text in the screenshot
    with macOS's own Live Text
 8. Settings window (0.8.0): shortcut recorder, launch at login, background,

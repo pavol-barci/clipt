@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
+### Added
+
+- Share: the macOS share menu under the share button, with the marked-up image
+  as PNG. The editor closes once the image is sent and stays open if the menu
+  is dismissed or sharing fails.
+- Save (⌘S): a Save sheet named `Clipt YYYY-MM-DD at HH.MM.SS`, PNG or JPEG
+  (quality 0.9) from its Format menu. The editor closes after the file is
+  written and stays open on Cancel or a failed write.
+- The `com.apple.security.files.user-selected.read-write` entitlement, so Save
+  can write the file you pick. Logs never contain file names, paths or share
+  targets.
+
 ## [0.6.0] - 2026-12-16
 
 ### Added
