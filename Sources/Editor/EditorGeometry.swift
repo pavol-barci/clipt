@@ -10,13 +10,13 @@ public enum EditorGeometry {
     public static let stageTop: CGFloat = 2
     public static let stagePadding: CGFloat = 22
     public static let minimumWidth: CGFloat = 820
-    public static let screenFraction: CGFloat = 0.88
+    public static let screenPercent: CGFloat = 88
 
     public static func layout(imagePoints: CGSize, visibleFrame: CGRect) -> EditorLayout {
         let chromeWidth = stagePadding * 2
         let chromeHeight = toolbarHeight + stageTop + stagePadding
-        let availableWidth = visibleFrame.width * screenFraction - chromeWidth
-        let availableHeight = visibleFrame.height * screenFraction - chromeHeight
+        let availableWidth = visibleFrame.width * screenPercent / 100 - chromeWidth
+        let availableHeight = visibleFrame.height * screenPercent / 100 - chromeHeight
         var scale: CGFloat = 1
         if imagePoints.width > 0, imagePoints.height > 0 {
             scale = min(1, availableWidth / imagePoints.width, availableHeight / imagePoints.height)
