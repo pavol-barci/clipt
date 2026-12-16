@@ -1,0 +1,151 @@
+import AppKit
+import QuartzCore
+
+final class OverlayView: NSView {
+    static let hintString = "Drag to capture  ·  Esc cancels"
+
+    var onSelect: ((CGRect) -> Void)?
+    var onCancel: (() -> Void)?
+
+    private let root = CALayer()
+    private let base = CALayer()
+    private let backdrop = CALayer()
+    private let hole = CALayer()
+    private let holeMask = CAShapeLayer()
+    private let border = CAShapeLayer()
+    private let sizePill = CALayer()
+    private let sizeText = CATextLayer()
+    private let hint = CALayer()
+    private let hintText = CATextLayer()
+    private let sizeFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+    private var start: CGPoint?
+    private var selection: CGRect = .zero
+
+    init(frame: CGRect, sharp: CGImage, backdropImage: CGImage, contentsScale: CGFloat) {
+        super.init(frame: frame)
+        layer = root
+        wantsLayer = true
+        root.frame = bounds
+        for sublayer in [base, backdrop, hole] {
+            sublayer.frame = bounds
+            sublayer.contentsGravity = .resize
+            root.addSublayer(sublayer)
+        }
+        base.contents = sharp
+        backdrop.contents = backdropImage
+        backdrop.opacity = 0
+        hole.contents = sharp
+        holeMask.frame = bounds
+        hole.mask = holeMask
+
+        border.fillColor = nil
+        border.strokeColor = NSColor.white.withAlphaComponent(0.92).cgColor
+        border.lineWidth = 1
+        root.addSublayer(border)
+
+        sizePill.backgroundColor = NSColor.black.withAlphaComponent(0.55).cgColor
+        sizePill.cornerRadius = 8
+        sizePill.isHidden = true
+        sizeText.font = sizeFont
+        sizeText.fontSize = 11
+        sizeText.foregroundColor = NSColor.white.cgColor
+        sizeText.alignmentMode = .center
+        sizeText.contentsScale = contentsScale
+        sizePill.addSublayer(sizeText)
+        root.addSublayer(sizePill)
+
+        let hintFont = NSFont.systemFont(ofSize: 13, weight: .medium)
+        let hintSize = (Self.hintString as NSString).size(withAttributes: [.font: hintFont])
+        hint.frame = CGRect(x: bounds.midX - hintSize.width / 2 - 18, y: bounds.maxY - 100, width: hintSize.width + 36, height: hintSize.height + 18)
+        hint.backgroundColor = NSColor.black.withAlphaComponent(0.45).cgColor
+        hint.cornerRadius = hint.frame.height / 2
+        hint.opacity = 0
+        hintText.string = Self.hintString
+        hintText.font = hintFont
+        hintText.fontSize = 13
+        hintText.foregroundColor = NSColor.white.cgColor
+        hintText.alignmentMode = .center
+        hintText.contentsScale = contentsScale
+        hintText.frame = CGRect(x: 0, y: 8, width: hint.frame.width, height: hintSize.height + 2)
+        hint.addSublayer(hintText)
+        root.addSublayer(hint)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    func fadeIn(duration: CFTimeInterval) {
+        for sublayer in [backdrop, hint] {
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 0
+            fade.toValue = 1
+            fade.duration = duration
+            fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            sublayer.add(fade, forKey: "fade")
+            sublayer.opacity = 1
+        }
+    }
+
+    override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
+
+    override func mouseDown(with event: NSEvent) {
+        start = convert(event.locationInWindow, from: nil)
+        selection = .zero
+        update()
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let start else { return }
+        selection = SelectionGeometry.rect(from: start, to: convert(event.locationInWindow, from: nil), in: bounds)
+        update()
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard start != nil else { return }
+        start = nil
+        guard SelectionGeometry.isUsable(selection) else {
+            selection = .zero
+            update()
+            return
+        }
+        onSelect?(selection)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == 53 {
+            onCancel?()
+        } else {
+            super.keyDown(with: event)
+        }
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        onCancel?()
+    }
+
+    private func update() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        guard selection.width > 0, selection.height > 0 else {
+            holeMask.path = nil
+            border.path = nil
+            sizePill.isHidden = true
+            hint.isHidden = false
+            return
+        }
+        hint.isHidden = true
+        holeMask.path = CGPath(rect: selection, transform: nil)
+        border.path = CGPath(rect: selection.insetBy(dx: 0.5, dy: 0.5), transform: nil)
+        let label = SelectionGeometry.sizeLabel(selection)
+        let textSize = (label as NSString).size(withAttributes: [.font: sizeFont])
+        let pillSize = CGSize(width: textSize.width + 18, height: textSize.height + 6)
+        sizePill.frame = CGRect(origin: SelectionGeometry.pillOrigin(selection: selection, pillSize: pillSize, in: bounds), size: pillSize)
+        sizeText.string = label
+        sizeText.frame = CGRect(x: 0, y: 2, width: pillSize.width, height: textSize.height + 2)
+        sizePill.isHidden = false
+    }
+}

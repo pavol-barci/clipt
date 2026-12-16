@@ -1,0 +1,55 @@
+import AppKit
+import CliptCore
+import Imaging
+
+public enum OverlayResult: Equatable {
+    case cancelled
+    case selected(CGRect)
+}
+
+@MainActor
+public final class OverlayController {
+    private let panel: OverlayPanel
+    private let view: OverlayView
+    private let fadeDuration: TimeInterval
+    private let onFinish: @MainActor (OverlayResult) -> Void
+    private let log = Log.logger("overlay")
+    private var finished = false
+
+    public init(frame: Frame, background: SelectionBackground, frost: Int, fadeDuration: TimeInterval = 0.22, onFinish: @escaping @MainActor (OverlayResult) -> Void) {
+        let started = Date()
+        let backdropImage = Backdrop.render(frame.image, background: background, frost: frost, pixelsPerPoint: frame.pixelsPerPoint) ?? frame.image
+        let renderMs = Int(Date().timeIntervalSince(started) * 1000)
+        let panel = OverlayPanel(screenFrame: frame.screenFrame)
+        let view = OverlayView(
+            frame: CGRect(origin: .zero, size: frame.screenFrame.size),
+            sharp: frame.image,
+            backdropImage: backdropImage,
+            contentsScale: frame.pixelsPerPoint
+        )
+        panel.contentView = view
+        self.panel = panel
+        self.view = view
+        self.fadeDuration = fadeDuration
+        self.onFinish = onFinish
+        log.debug("Backdrop \(background.rawValue, privacy: .public) frost \(frost, privacy: .public) rendered in \(renderMs, privacy: .public) ms")
+        view.onSelect = { [weak self] rect in self?.finish(.selected(rect)) }
+        view.onCancel = { [weak self] in self?.finish(.cancelled) }
+    }
+
+    public func show() {
+        panel.makeKeyAndOrderFront(nil)
+        panel.makeFirstResponder(view)
+        view.fadeIn(duration: fadeDuration)
+    }
+
+    public func close() {
+        panel.orderOut(nil)
+    }
+
+    private func finish(_ result: OverlayResult) {
+        guard !finished else { return }
+        finished = true
+        onFinish(result)
+    }
+}
