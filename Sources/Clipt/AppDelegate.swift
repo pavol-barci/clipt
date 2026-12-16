@@ -61,8 +61,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showFailure(_ error: CaptureError) {
+        if error == .permissionRequested {
+            log.notice("Screen Recording requested from macOS")
+            return
+        }
+        flow?.isPaused = true
+        Task { @MainActor [weak self] in
+            self?.presentAlert(for: error)
+        }
+    }
+
+    private func presentAlert(for error: CaptureError) {
+        defer { flow?.isPaused = false }
         let alert = NSAlert()
         switch error {
+        case .permissionRequested:
+            return
         case .permissionDenied:
             alert.messageText = "Clipt needs Screen Recording"
             alert.informativeText = "Allow Clipt in System Settings → Privacy & Security → Screen Recording, then quit and reopen Clipt."
@@ -81,6 +95,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let response = alert.runModal()
         if error == .permissionDenied, response == .alertFirstButtonReturn {
             NSWorkspace.shared.open(Self.screenRecordingPane)
+        } else {
+            NSApp.hide(nil)
         }
     }
 }

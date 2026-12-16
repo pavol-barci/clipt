@@ -6,11 +6,15 @@ import ScreenCaptureKit
 
 @MainActor
 public final class ScreenCaptureKitCapturer: ScreenCapturer {
+    private static let requestedKey = "capture.permissionRequested"
+
     private let excludingBundleID: String
+    private let defaults: UserDefaults
     private let log = Log.logger("capture")
 
-    public init(excludingBundleID: String) {
+    public init(excludingBundleID: String, defaults: UserDefaults = .standard) {
         self.excludingBundleID = excludingBundleID
+        self.defaults = defaults
     }
 
     public var permission: CapturePermission {
@@ -23,8 +27,12 @@ public final class ScreenCaptureKitCapturer: ScreenCapturer {
 
     public func captureDisplay(containing point: CGPoint) async throws -> Frame {
         guard permission == .granted else {
+            if defaults.bool(forKey: Self.requestedKey) {
+                throw CaptureError.permissionDenied
+            }
+            defaults.set(true, forKey: Self.requestedKey)
             requestPermission()
-            throw CaptureError.permissionDenied
+            throw CaptureError.permissionRequested
         }
         guard let screen = NSScreen.screens.first(where: { NSMouseInRect(point, $0.frame, false) }) ?? NSScreen.main,
               let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID else {

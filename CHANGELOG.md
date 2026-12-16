@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
+### Fixed
+
+- The first capture without Screen Recording showed macOS's own prompt and
+  Clipt's alert on top of each other. Now the first time only macOS asks;
+  Clipt's alert appears on later attempts while access is still off.
+- A shortcut pressed while that alert was open could start another capture
+  behind it. The shortcut is ignored until the alert closes, and focus goes
+  back to the previous app afterwards.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

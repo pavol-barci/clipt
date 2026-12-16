@@ -7,6 +7,7 @@ public enum CapturePermission: Sendable, Equatable {
 }
 
 public enum CaptureError: Error, Equatable {
+    case permissionRequested
     case permissionDenied
     case displayNotFound
     case failed(String)

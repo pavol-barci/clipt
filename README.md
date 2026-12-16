@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.2.0
+**Version:** 0.2.1
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -41,11 +41,12 @@ arrives (0.8.0). Defaults: ⇧⌘2, frosted, frost 4.
 ### Permissions and entitlements
 
 - App Sandbox, hardened runtime. No other entitlements.
-- **Screen Recording**, asked the first time you capture (not at launch). Clipt
-  captures only when you press the shortcut or choose **Capture**, only the
-  display under the pointer, and never its own windows. If it isn't allowed,
-  an alert offers **Open System Settings**; allow Clipt under Privacy &
-  Security → Screen Recording, then quit and reopen Clipt.
+- **Screen Recording**, asked by macOS the first time you capture (not at
+  launch). Clipt captures only when you press the shortcut or choose
+  **Capture**, only the display under the pointer, and never its own windows.
+  If access is still off on a later capture, Clipt's alert offers **Open System
+  Settings**; allow Clipt under Privacy & Security → Screen Recording, then quit
+  and reopen Clipt. The shortcut does nothing while that alert is open.
 - Now and then macOS asks whether Clipt may keep *"bypass the system private
   window picker"*. That's macOS's periodic check for apps that capture the
   screen directly instead of through the system picker; Clipt needs it to

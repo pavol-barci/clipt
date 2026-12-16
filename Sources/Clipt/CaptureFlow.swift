@@ -18,6 +18,8 @@ final class CaptureFlow {
     private var failure: CaptureError?
     private var pressedAt = Date()
 
+    var isPaused = false
+
     init(capturer: any ScreenCapturer, settings: @escaping @MainActor () -> AppSettings, onFailure: @escaping @MainActor (CaptureError) -> Void) {
         self.capturer = capturer
         self.settings = settings
@@ -25,6 +27,10 @@ final class CaptureFlow {
     }
 
     func shortcutPressed() {
+        guard !isPaused else {
+            log.debug("Ignored shortcut while an alert is open")
+            return
+        }
         if session.phase == .idle || session.phase == .previewing {
             pressedAt = Date()
         }
