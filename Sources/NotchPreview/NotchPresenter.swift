@@ -60,6 +60,7 @@ public final class NotchPresenter: PreviewPresenter {
         self.panel = panel
         self.model = model
         panel.orderFrontRegardless()
+        syncHover(id: id)
         log.info("Preview presented for \(seconds, privacy: .public) s, notch \(layout.hasNotch, privacy: .public)")
 
         Task { @MainActor [weak self] in
@@ -95,6 +96,7 @@ public final class NotchPresenter: PreviewPresenter {
     private func contentArrived(id: Int, seconds: TimeInterval, dismissed: @escaping @MainActor () -> Void) {
         guard gate.isCurrent(id), let model else { return }
         model.thumbnailVisible = true
+        syncHover(id: id)
         startCountdown(id: id, seconds: seconds, dismissed: dismissed)
     }
 
@@ -105,11 +107,21 @@ public final class NotchPresenter: PreviewPresenter {
         }
         self.countdown = countdown
         ticker?.invalidate()
-        ticker = Timer.scheduledTimer(withTimeInterval: Self.tickInterval, repeats: true) { [weak self] _ in
+        let ticker = Timer(timeInterval: Self.tickInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.tick(id: id, dismissed: dismissed)
             }
         }
+        RunLoop.main.add(ticker, forMode: .common)
+        self.ticker = ticker
+    }
+
+    private func syncHover(id: Int) {
+        guard gate.isCurrent(id), let model else { return }
+        let inside = NSMouseInRect(NSEvent.mouseLocation, model.layout.open, false)
+        guard inside != model.hovering else { return }
+        model.hovering = inside
+        countdown?.setPaused(inside, at: timeSource.now)
     }
 
     private func tick(id: Int, dismissed: @escaping @MainActor () -> Void) {

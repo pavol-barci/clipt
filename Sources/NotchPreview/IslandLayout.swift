@@ -4,7 +4,8 @@ import PreviewAPI
 public struct IslandLayout: Equatable, Sendable {
     public static let defaultNotchWidth: CGFloat = 188
     public static let openWidth: CGFloat = 380
-    public static let notchOpenHeight: CGFloat = 82
+    public static let notchContentTop: CGFloat = 32
+    public static let notchInset: CGFloat = 14
     public static let pillHeight: CGFloat = 56
     public static let pillGap: CGFloat = 8
     public static let thumbnailHeight: CGFloat = 40
@@ -25,8 +26,10 @@ public struct IslandLayout: Equatable, Sendable {
                 notchWidth = defaultNotchWidth
             }
             let closed = CGRect(x: frame.midX - notchWidth / 2, y: frame.maxY - screen.safeAreaTop, width: notchWidth, height: screen.safeAreaTop)
-            let open = CGRect(x: frame.midX - openWidth / 2, y: frame.maxY - notchOpenHeight, width: openWidth, height: notchOpenHeight)
-            let slot = CGRect(x: open.minX + 14, y: open.maxY - 32 - thumbnailHeight, width: thumbWidth, height: thumbnailHeight)
+            let top = max(notchContentTop, screen.safeAreaTop)
+            let height = top + thumbnailHeight + notchInset
+            let open = CGRect(x: frame.midX - openWidth / 2, y: frame.maxY - height, width: openWidth, height: height)
+            let slot = CGRect(x: open.minX + notchInset, y: open.maxY - top - thumbnailHeight, width: thumbWidth, height: thumbnailHeight)
             return IslandLayout(hasNotch: true, closed: closed, open: open, thumbnailSlot: slot)
         }
         let open = CGRect(x: frame.midX - openWidth / 2, y: frame.maxY - screen.menuBarHeight - pillGap - pillHeight, width: openWidth, height: pillHeight)

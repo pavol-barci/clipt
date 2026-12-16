@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-16
+
+### Fixed
+
+- Notch preview: the thumbnail now sits as far from the island's bottom edge
+  as from its left edge (14 pt); the island is 86 pt tall, and its content
+  stays below the notch on Macs with a taller notch.
+- The countdown now pauses when the preview appears right under the pointer,
+  not only after the pointer moves onto it.
+- The countdown ring keeps running while a menu is open, instead of freezing
+  and then closing the preview at once.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added

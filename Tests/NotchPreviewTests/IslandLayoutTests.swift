@@ -10,8 +10,25 @@ import Testing
         let l = IslandLayout.make(for: mac, thumbnailAspect: 2)
         #expect(l.hasNotch)
         #expect(l.closed == CGRect(x: 662, y: 950, width: 188, height: 32))
-        #expect(l.open == CGRect(x: 566, y: 900, width: 380, height: 82))
+        #expect(l.open == CGRect(x: 566, y: 896, width: 380, height: 86))
         #expect(l.thumbnailSlot == CGRect(x: 580, y: 910, width: 72, height: 40))
+    }
+
+    @Test func thumbnailBottomGapEqualsLeftGap() {
+        for top: CGFloat in [32, 38] {
+            var s = mac
+            s.safeAreaTop = top
+            let l = IslandLayout.make(for: s, thumbnailAspect: 1)
+            #expect(l.thumbnailSlot.minY - l.open.minY == l.thumbnailSlot.minX - l.open.minX)
+            #expect(l.thumbnailSlot.maxY == s.frame.maxY - top)
+        }
+    }
+
+    @Test func pillGapsAreEqual() {
+        let ext = ScreenInfo(displayID: 2, frame: CGRect(x: 0, y: 0, width: 1920, height: 1080), safeAreaTop: 0, auxiliaryLeftWidth: nil, auxiliaryRightWidth: nil, menuBarHeight: 24)
+        let l = IslandLayout.make(for: ext, thumbnailAspect: 1)
+        #expect(l.thumbnailSlot.minY - l.open.minY == l.thumbnailSlot.minX - l.open.minX)
+        #expect(l.open.maxY - l.thumbnailSlot.maxY == l.thumbnailSlot.minX - l.open.minX)
     }
 
     @Test func notchWithoutAuxiliaryAreasUsesDefaultWidth() {
