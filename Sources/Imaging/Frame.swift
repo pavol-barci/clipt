@@ -13,6 +13,10 @@ public struct Frame: @unchecked Sendable {
         self.screenFrame = screenFrame
     }
 
+    public func globalRect(_ viewRect: CGRect) -> CGRect {
+        viewRect.offsetBy(dx: screenFrame.minX, dy: screenFrame.minY)
+    }
+
     public var pixelsPerPoint: CGFloat {
         pointSize.width > 0 ? CGFloat(image.width) / pointSize.width : 1
     }
