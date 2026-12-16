@@ -20,7 +20,14 @@ final class EditorWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 
+    static func routesCommands(sheet: NSWindow?) -> Bool {
+        sheet == nil
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard Self.routesCommands(sheet: attachedSheet) else {
+            return super.performKeyEquivalent(with: event)
+        }
         if let text = firstResponder as? NSTextView, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
             switch event.charactersIgnoringModifiers?.lowercased() {
             case "v":
@@ -43,6 +50,10 @@ final class EditorWindow: NSWindow {
     }
 
     override func keyDown(with event: NSEvent) {
+        guard Self.routesCommands(sheet: attachedSheet) else {
+            super.keyDown(with: event)
+            return
+        }
         if let command = Self.command(for: event), onCommand?(command) == true {
             return
         }
@@ -50,6 +61,7 @@ final class EditorWindow: NSWindow {
     }
 
     override func cancelOperation(_ sender: Any?) {
+        guard Self.routesCommands(sheet: attachedSheet) else { return }
         _ = onCommand?(.escape)
     }
 

@@ -121,7 +121,7 @@ public final class EditorController {
 
     @discardableResult
     private func handle(_ command: EditorCommand) -> Bool {
-        guard !closed else { return false }
+        guard !closed, EditorWindow.routesCommands(sheet: window.attachedSheet) else { return false }
         switch command {
         case .copy, .share, .save:
             run(command)
