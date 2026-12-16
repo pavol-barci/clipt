@@ -189,7 +189,7 @@ final class CaptureFlow {
             pixelsPerPoint: capturePixelsPerPoint,
             visibleFrame: visibleFrame,
             tools: tools,
-            copy: CopyAction(),
+            actions: EditorActions(copy: CopyAction(), share: ShareAction(), save: SaveAction()),
             escapeAction: settings().escapeAction,
             preferences: editorSlot.load(EditorPreferences.self),
             onPreferencesChanged: { [editorSlot] preferences in
