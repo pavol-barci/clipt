@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.2.1
+**Version:** 0.3.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -21,22 +21,36 @@ So far:
 
 - **⇧⌘2 from any app**, including over fullscreen apps and video. The screen
   under the pointer freezes instantly and stays perfectly still while a light
-  frost fades in. Drag an area: it shows sharp with a white border and its size
-  in points. Release to copy it; **Esc** cancels. A click without a drag keeps
-  the overlay open.
+  frost fades in. Drag an area: it shows sharp with a white border. Release to
+  copy it; **Esc** cancels. A click without a drag keeps the overlay open.
 - The area goes to the **clipboard as a PNG** at full Retina resolution. Nothing
   is written to disk: no temp files, no history.
-- Pressing the shortcut again while a capture is open does nothing.
-- Menu-bar icon (scissors) with **Capture ⇧⌘2**, the version and commit, and
-  **Quit Clipt** (⌘Q). If another app already owns the shortcut, the menu says
-  so under **Capture**.
+- **Notch preview:** the selection flashes white and its thumbnail flies into a
+  black island that grows out of the notch: "Copied to clipboard · Click to mark
+  up" with a countdown ring (5 s). Rest the pointer on it to pause the countdown
+  and show ×; × closes it. When the time runs out it's gone for good and the
+  image stays only on the clipboard. On a display without a notch it's a pill
+  just below the menu bar, on the display you captured. It sits in front of
+  Dockside's notch island and also shows over fullscreen apps. With Reduce
+  Motion on, the thumbnail appears without flying. Clicking the preview closes
+  it for now; the markup editor arrives in 0.4.0.
+- Pressing the shortcut again while a capture is open does nothing; while the
+  preview shows, it closes the preview and starts a new capture.
+- Menu-bar icon (Clipt's corner-bracket mark) with **Capture ⇧⌘2**, **Hide Menu
+  Bar Icon**, the version and commit, and **Quit Clipt** (⌘Q). If another app
+  already owns the shortcut, the menu says so under **Capture**.
+- **Hide the menu bar icon:** choose **Hide Menu Bar Icon**. Clipt keeps running
+  and the shortcut still works. To bring the icon back, open Clipt again from
+  Applications, Spotlight or Launchpad while it runs.
+- App icon in Finder and Spotlight: the same mark on Clipt's warm gradient.
 - No Dock icon; runs sandboxed with the hardened runtime.
 - Logs its version at startup, and timings and sizes for each capture (never
   image content).
 
-Settings (frosted or dimmed background, frost amount, the shortcut, preview
-duration) are stored already but can only be changed once the Settings window
-arrives (0.8.0). Defaults: ⇧⌘2, frosted, frost 4.
+Settings (the shortcut, frosted or dimmed background, frost amount, preview
+duration, what Esc does in the editor, the menu bar icon) are stored already
+but can only be changed once the Settings window arrives (0.8.0). Defaults:
+⇧⌘2, frosted, frost 4, preview 5 s, Esc discards, icon shown.
 
 ### Permissions and entitlements
 
@@ -44,9 +58,10 @@ arrives (0.8.0). Defaults: ⇧⌘2, frosted, frost 4.
 - **Screen Recording**, asked by macOS the first time you capture (not at
   launch). Clipt captures only when you press the shortcut or choose
   **Capture**, only the display under the pointer, and never its own windows.
-  If access is still off on a later capture, Clipt's alert offers **Open System
-  Settings**; allow Clipt under Privacy & Security → Screen Recording, then quit
-  and reopen Clipt. The shortcut does nothing while that alert is open.
+  If access is still off on a later capture, the notch island says "Clipt needs
+  Screen Recording" with **Open Settings**; allow Clipt under Privacy & Security
+  → Screen Recording, then quit and reopen Clipt. Other capture problems show
+  in the island too.
 - Now and then macOS asks whether Clipt may keep *"bypass the system private
   window picker"*. That's macOS's periodic check for apps that capture the
   screen directly instead of through the system picker; Clipt needs it to
@@ -123,6 +138,14 @@ swift test
 
 ## Troubleshooting
 
+- **The menu bar icon is gone:** it was hidden with **Hide Menu Bar Icon**.
+  Open Clipt again (Applications, Spotlight or `open ~/Applications/Clipt.app`)
+  while it runs and the icon comes back.
+- **The app icon in Finder looks old after a rebuild:** delete `build/AppIcon.icns`
+  and build again; Finder may also need `killall Finder`.
+- **The thumbnail doesn't fly into the notch:** Reduce Motion is on (System
+  Settings → Accessibility → Display); the preview then appears without the
+  flight.
 - **`Signing identity missing: run scripts/make-cert.sh once`:** the certificate
   doesn't exist or isn't trusted for code signing. Run `scripts/make-cert.sh`.
 - **macOS asks for the same permission again after every rebuild:** the app's
@@ -159,14 +182,16 @@ Build order from the design:
 1. ~~Scaffold~~ (0.1.0): build script, signing, menu-bar shell
 2. ~~Capture to clipboard~~ (0.2.0): settings, global shortcut (default ⇧⌘2),
    frozen frosted selection overlay, PNG on the clipboard
-3. Notch preview (0.3.0): flash and fly-to-notch, timer with hover pause and ×,
-   pill on screens without a notch
+3. ~~Notch preview~~ (0.3.0): flash and fly-to-notch, timer with hover pause
+   and ×, pill on screens without a notch; logo icon; hideable menu bar icon
 4. Editor shell (0.4.0): glass window, toolbar, canvas, brush, undo/redo,
-   Copy/⌘C, close/⌘W discards
+   Copy/⌘C, close/⌘W discards, Esc closes (discards or copies, per setting)
 5. Shapes, widths, colours (0.5.0)
 6. Text and hiding (0.6.0): text, Redact, Pixelate
 7. Share and save (0.7.0)
 8. Settings window (0.8.0): shortcut recorder, launch at login, background,
-   frost, preview duration
+   frost, preview duration, Esc in the editor, show menu bar icon
+9. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
+   installed
 
 Later ideas: a magnifier loupe in the overlay, editing shapes after drawing.

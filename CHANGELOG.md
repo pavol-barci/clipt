@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+### Added
+
+- Notch preview: a white flash on the selection, then the thumbnail flies into
+  a black island that grows out of the notch with "Copied to clipboard · Click
+  to mark up" and a countdown ring (5 s). Hover pauses it and shows ×; × closes
+  it; when the time runs out it's gone for good. A pill below the menu bar on
+  displays without a notch. In front of Dockside's island and over fullscreen
+  apps. No flight with Reduce Motion.
+- A new shortcut while the preview shows closes it and starts a new capture.
+- Clipt's logo mark as the menu bar icon, and an app icon generated at build
+  time.
+- **Hide Menu Bar Icon**; opening Clipt again while it runs brings the icon back.
+- Stored setting for what Esc does in the editor (discard by default, or copy
+  the edits), used once the editor arrives.
+
+### Changed
+
+- No size label while selecting.
+- Capture problems, including missing Screen Recording access, show in the
+  notch island instead of an alert.
+- Settings schema 2 (menu bar icon, Esc in the editor); older settings migrate.
+- Clicking the preview closes it until the editor arrives in 0.4.0.
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixed
