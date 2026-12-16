@@ -1,0 +1,131 @@
+import ActionAPI
+import Annotation
+import AppKit
+import CliptCore
+import SwiftUI
+import ToolAPI
+
+public enum EditorOutcome: Sendable, Equatable {
+    case copied
+    case discarded
+}
+
+@MainActor
+public final class EditorController {
+    private let image: CGImage
+    private let window: EditorWindow
+    private let canvas: CanvasView
+    private let model: EditorModel
+    private let copy: any EditorAction
+    private let escapeAction: EscapeAction
+    private let onClose: @MainActor (EditorOutcome) -> Void
+    private let log = Log.logger("editor")
+    private let openedAt = Date()
+    private var closed = false
+    private var copying = false
+
+    public init(
+        image: CGImage,
+        pixelsPerPoint: CGFloat,
+        visibleFrame: CGRect,
+        tools: ToolRegistry,
+        copy: any EditorAction,
+        escapeAction: EscapeAction,
+        onClose: @escaping @MainActor (EditorOutcome) -> Void
+    ) {
+        self.image = image
+        self.copy = copy
+        self.escapeAction = escapeAction
+        self.onClose = onClose
+        let scale = pixelsPerPoint > 0 ? pixelsPerPoint : 1
+        let points = CGSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
+        let layout = EditorGeometry.layout(imagePoints: points, visibleFrame: visibleFrame)
+        let model = EditorModel(tools: tools, pixelsPerPoint: scale)
+        let window = EditorWindow(frame: layout.windowFrame)
+        let canvas = CanvasView(frame: layout.imageRect, image: image, model: model)
+
+        let size = layout.windowFrame.size
+        let glass = NSGlassEffectView(frame: CGRect(origin: .zero, size: size))
+        glass.cornerRadius = 28
+        let content = NSView(frame: glass.bounds)
+        let toolbar = NSHostingView(rootView: ToolbarView(model: model))
+        toolbar.frame = CGRect(x: 0, y: size.height - EditorGeometry.toolbarHeight, width: size.width, height: EditorGeometry.toolbarHeight)
+        toolbar.sizingOptions = []
+        content.addSubview(toolbar)
+        content.addSubview(canvas)
+        glass.contentView = content
+        window.contentView = glass
+
+        self.model = model
+        self.window = window
+        self.canvas = canvas
+        model.onCommand = { [weak self] command in
+            self?.handle(command)
+        }
+        window.onCommand = { [weak self] command in
+            self?.handle(command) ?? false
+        }
+    }
+
+    public func show() {
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(canvas)
+        log.info("Editor opened at \(Int(self.window.frame.width), privacy: .public)×\(Int(self.window.frame.height), privacy: .public) pt")
+    }
+
+    public func close(_ outcome: EditorOutcome) {
+        guard !closed else { return }
+        closed = true
+        window.orderOut(nil)
+        window.contentView = nil
+        NSApp.hide(nil)
+        log.info("Editor closed: \(String(describing: outcome), privacy: .public), \(self.model.document.items.count, privacy: .public) marks, open \(Int(Date().timeIntervalSince(self.openedAt)), privacy: .public) s")
+        onClose(outcome)
+    }
+
+    @discardableResult
+    private func handle(_ command: EditorCommand) -> Bool {
+        guard !closed else { return false }
+        switch command {
+        case .copy:
+            copyAndClose()
+        case .close:
+            close(.discarded)
+        case .undo:
+            model.document.undo()
+            canvas.needsDisplay = true
+        case .redo:
+            model.document.redo()
+            canvas.needsDisplay = true
+        case .escape:
+            if escapeAction == .copy {
+                copyAndClose()
+            } else {
+                close(.discarded)
+            }
+        case .selectTool(let key):
+            guard let tool = model.tools.tool(forKey: key) else { return false }
+            model.currentTool = tool.descriptor.id
+        }
+        return true
+    }
+
+    private func copyAndClose() {
+        guard !copying else { return }
+        guard let flattened = Renderer.flatten(image, annotations: model.document.items) else {
+            log.error("Flatten failed; the editor stays open")
+            return
+        }
+        copying = true
+        let window = self.window
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let result = await self.copy.perform(image: flattened, window: window)
+            self.copying = false
+            if result == .close {
+                self.close(.copied)
+            }
+        }
+    }
+}

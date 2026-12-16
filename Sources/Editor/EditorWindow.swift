@@ -1,0 +1,51 @@
+import AppKit
+
+@MainActor
+final class EditorWindow: NSWindow {
+    var onCommand: (@MainActor (EditorCommand) -> Bool)?
+
+    init(frame: CGRect) {
+        super.init(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = true
+        level = .floating
+        isMovableByWindowBackground = true
+        collectionBehavior = [.fullScreenAuxiliary, .moveToActiveSpace]
+        animationBehavior = .none
+        isReleasedWhenClosed = false
+    }
+
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.contains(.command), let command = Self.command(for: event), onCommand?(command) == true {
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if let command = Self.command(for: event), onCommand?(command) == true {
+            return
+        }
+        super.keyDown(with: event)
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        _ = onCommand?(.escape)
+    }
+
+    static func command(for event: NSEvent) -> EditorCommand? {
+        let flags = event.modifierFlags
+        return EditorKeys.command(
+            characters: event.charactersIgnoringModifiers ?? "",
+            keyCode: event.keyCode,
+            command: flags.contains(.command),
+            shift: flags.contains(.shift),
+            option: flags.contains(.option),
+            control: flags.contains(.control)
+        )
+    }
+}
