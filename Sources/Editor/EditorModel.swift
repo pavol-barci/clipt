@@ -5,10 +5,15 @@ import Foundation
 import Observation
 import ToolAPI
 
-enum ToolbarMenu: Sendable {
-    case shapes
+enum ToolbarMenu: Equatable, Sendable {
+    case group(ToolGroup)
     case width
     case color
+}
+
+enum ToolbarItem: Hashable, Sendable {
+    case tool(ToolID)
+    case group(ToolGroup)
 }
 
 @MainActor
@@ -17,33 +22,44 @@ final class EditorModel {
     let tools: ToolRegistry
     var document = Document()
     var currentTool: ToolID
-    var lastShapeID: ToolID
+    var lastToolIDs: [ToolGroup: ToolID] = [:]
     var style: Style
     var customColor: StyleColor?
     var hoverColor: StyleColor?
     var openMenu: ToolbarMenu?
     var draft: (any Annotation)?
+    var textDraft: TextNote?
     @ObservationIgnored private var draftTool: (any Tool)?
+    @ObservationIgnored private var textTool: (any Tool)?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var lastDismissal: (menu: ToolbarMenu, at: Date)?
     @ObservationIgnored var onCommand: (@MainActor (EditorCommand) -> Void)?
     @ObservationIgnored var onToolbarInteraction: (@MainActor () -> Void)?
     @ObservationIgnored var onMoreColors: (@MainActor () -> Void)?
+    @ObservationIgnored var onCommitPendingText: (@MainActor () -> Void)?
 
     init(tools: ToolRegistry, pixelsPerPoint: CGFloat, preferences: EditorPreferences = .defaults, now: @escaping () -> Date = Date.init) {
         self.tools = tools
         self.now = now
         let defaults = EditorPreferences.defaults
-        let shapes = tools.descriptors.filter { $0.group == .shapes }
-        let fallbackShape = shapes.first(where: { $0.id.rawValue == defaults.shapeToolID })?.id ?? shapes.first?.id ?? tools.first.descriptor.id
         currentTool = tools.tool(for: ToolID(rawValue: preferences.toolID))?.descriptor.id ?? tools.first.descriptor.id
-        lastShapeID = shapes.first(where: { $0.id.rawValue == preferences.shapeToolID })?.id ?? fallbackShape
         let color = StyleColor(hex: preferences.colorHex) ?? StyleColor(hex: defaults.colorHex) ?? StyleColor.presets[0]
         customColor = preferences.customColorHex.flatMap { StyleColor(hex: $0) }
         let widthIndex = min(max(preferences.widthIndex, 0), Style.widths.count - 1)
         style = Style(color: color, widthIndex: widthIndex, pixelsPerPoint: pixelsPerPoint)
-        if let tool = tools.tool(for: currentTool), tool.descriptor.group == .shapes {
-            lastShapeID = currentTool
+        for group in ToolGroup.allCases {
+            let members = tools.descriptors.filter { $0.group == group }
+            let wanted: [String] = switch group {
+            case .shapes: [preferences.shapeToolID, defaults.shapeToolID]
+            case .hide: [preferences.hideToolID, defaults.hideToolID]
+            }
+            let chosen = wanted.lazy.compactMap { id in members.first { $0.id.rawValue == id } }.first ?? members.first
+            if let chosen {
+                lastToolIDs[group] = chosen.id
+            }
+        }
+        if let group = tools.tool(for: currentTool)?.descriptor.group {
+            lastToolIDs[group] = currentTool
         }
     }
 
@@ -54,20 +70,38 @@ final class EditorModel {
         tools.tool(for: currentTool) ?? tools.first
     }
 
-    var toolbarTools: [ToolDescriptor] {
-        tools.descriptors.filter { $0.group == nil }
+    var lastShapeID: ToolID {
+        lastToolIDs[.shapes] ?? tools.first.descriptor.id
     }
 
-    var shapeTools: [ToolDescriptor] {
-        tools.descriptors.filter { $0.group == .shapes }
+    var toolbarItems: [ToolbarItem] {
+        var items: [ToolbarItem] = []
+        for descriptor in tools.descriptors {
+            if let group = descriptor.group {
+                if !items.contains(.group(group)) {
+                    items.append(.group(group))
+                }
+            } else {
+                items.append(.tool(descriptor.id))
+            }
+        }
+        return items
     }
 
-    var lastShape: ToolDescriptor? {
-        shapeTools.first { $0.id == lastShapeID }
+    func descriptor(_ id: ToolID) -> ToolDescriptor? {
+        tools.tool(for: id)?.descriptor
     }
 
-    var isShapeCurrent: Bool {
-        shapeTools.contains { $0.id == currentTool }
+    func tools(in group: ToolGroup) -> [ToolDescriptor] {
+        tools.descriptors.filter { $0.group == group }
+    }
+
+    func lastTool(in group: ToolGroup) -> ToolDescriptor? {
+        lastToolIDs[group].flatMap { descriptor($0) }
+    }
+
+    func isCurrent(_ group: ToolGroup) -> Bool {
+        descriptor(currentTool)?.group == group
     }
 
     var annotationsToDraw: [any Annotation] {
@@ -77,18 +111,19 @@ final class EditorModel {
     var preferences: EditorPreferences {
         EditorPreferences(
             toolID: currentTool.rawValue,
-            shapeToolID: lastShapeID.rawValue,
+            shapeToolID: lastToolIDs[.shapes]?.rawValue ?? EditorPreferences.defaults.shapeToolID,
             colorHex: style.color.hex,
             customColorHex: customColor?.hex,
-            widthIndex: style.clampedWidthIndex
+            widthIndex: style.clampedWidthIndex,
+            hideToolID: lastToolIDs[.hide]?.rawValue ?? EditorPreferences.defaults.hideToolID
         )
     }
 
     func selectTool(_ id: ToolID) {
         guard let tool = tools.tool(for: id) else { return }
         currentTool = id
-        if tool.descriptor.group == .shapes {
-            lastShapeID = id
+        if let group = tool.descriptor.group {
+            lastToolIDs[group] = id
         }
     }
 
@@ -138,6 +173,33 @@ final class EditorModel {
     func fromToolbar(_ action: () -> Void) {
         action()
         onToolbarInteraction?()
+    }
+
+    func placeText(at point: CGPoint) {
+        let tool = activeTool
+        guard tool.interaction == .placeText, let note = tool.begin(at: point, style: style, modifiers: []) as? TextNote else { return }
+        textTool = tool
+        textDraft = note
+    }
+
+    func commitText(_ string: String) {
+        guard var note = textDraft, let tool = textTool else { return }
+        note.text = string
+        textDraft = nil
+        textTool = nil
+        if let finished = tool.finish(note) {
+            document.add(finished)
+        }
+    }
+
+    func cancelText() {
+        textDraft = nil
+        textTool = nil
+    }
+
+    func prepareForOutput() {
+        guard textDraft != nil else { return }
+        onCommitPendingText?()
     }
 
     func beginDraft(at point: CGPoint, modifiers: ToolModifiers) {

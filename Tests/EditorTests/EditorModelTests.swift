@@ -130,3 +130,91 @@ import StandardTools
         #expect(m.openMenu == .color)
     }
 }
+
+@MainActor
+@Suite struct EditorTextAndGroupTests {
+    let registry = try! ToolRegistry([BrushTool(), RectangleTool(), EllipseTool(), CircleTool(), ArrowTool(), TextTool(), RedactTool(), PixelateTool()])
+
+    func model() -> EditorModel {
+        EditorModel(tools: registry, pixelsPerPoint: 1)
+    }
+
+    func placedText(_ m: EditorModel) {
+        m.selectTool(TextTool.descriptor.id)
+        m.placeText(at: CGPoint(x: 5, y: 6))
+    }
+
+    @Test func toolbarFollowsRegistryOrder() {
+        #expect(model().toolbarItems == [.tool(BrushTool.descriptor.id), .group(.shapes), .tool(TextTool.descriptor.id), .group(.hide)])
+    }
+
+    @Test func hideGroupRemembersItsLastTool() {
+        let m = model()
+        #expect(m.lastTool(in: .hide)?.id == RedactTool.descriptor.id)
+        m.selectTool(PixelateTool.descriptor.id)
+        #expect(m.lastTool(in: .hide)?.id == PixelateTool.descriptor.id)
+        #expect(m.isCurrent(.hide) && !m.isCurrent(.shapes))
+        #expect(m.preferences.hideToolID == "pixelate")
+        let restored = EditorModel(tools: registry, pixelsPerPoint: 1, preferences: m.preferences)
+        #expect(restored.lastTool(in: .hide)?.id == PixelateTool.descriptor.id)
+    }
+
+    @Test func placingTextMakesASizedDraft() {
+        let m = model()
+        m.selectWidth(3)
+        placedText(m)
+        #expect(m.textDraft?.origin == CGPoint(x: 5, y: 6))
+        #expect(m.textDraft?.size == 26)
+        #expect(m.document.items.isEmpty)
+        #expect(m.annotationsToDraw.isEmpty)
+    }
+
+    @Test func placeTextNeedsTheTextTool() {
+        let m = model()
+        m.placeText(at: .zero)
+        #expect(m.textDraft == nil)
+    }
+
+    @Test func committedTextIsAdded() {
+        let m = model()
+        placedText(m)
+        m.commitText("hi\n")
+        #expect((m.document.items.last as? TextNote)?.text == "hi")
+        #expect(m.textDraft == nil)
+    }
+
+    @Test func whitespaceTextAddsNothing() {
+        let m = model()
+        placedText(m)
+        m.commitText("  \n")
+        #expect(m.document.items.isEmpty)
+        #expect(!m.canUndo)
+        #expect(m.textDraft == nil)
+    }
+
+    @Test func cancelKeepsEarlierMarks() {
+        let m = model()
+        m.selectTool(RectangleTool.descriptor.id)
+        m.beginDraft(at: .zero, modifiers: [])
+        m.endDraft(at: CGPoint(x: 30, y: 30), modifiers: [])
+        placedText(m)
+        m.cancelText()
+        #expect(m.document.items.count == 1)
+        #expect(m.textDraft == nil)
+    }
+
+    @Test func prepareForOutputCommitsPendingText() {
+        let m = model()
+        var calls = 0
+        m.onCommitPendingText = {
+            calls += 1
+            m.commitText("x")
+        }
+        m.prepareForOutput()
+        #expect(calls == 0)
+        placedText(m)
+        m.prepareForOutput()
+        #expect(calls == 1)
+        #expect(m.document.items.count == 1)
+    }
+}

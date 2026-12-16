@@ -85,25 +85,34 @@ struct MenuRow<Label: View>: View {
     }
 }
 
-struct ShapesButton: View {
+struct GroupButton: View {
     let model: EditorModel
+    let group: ToolGroup
+
+    static func title(_ group: ToolGroup) -> String {
+        switch group {
+        case .shapes: "Shapes"
+        case .hide: "Hide content"
+        }
+    }
 
     var body: some View {
         let model = model
+        let group = group
         HStack(spacing: 0) {
-            if let shape = model.lastShape {
-                ToolbarIconButton(symbol: shape.symbol, isOn: model.isShapeCurrent, isEnabled: true) {
-                    model.fromToolbar { model.selectTool(shape.id) }
+            if let last = model.lastTool(in: group) {
+                ToolbarIconButton(symbol: last.symbol, isOn: model.isCurrent(group), isEnabled: true) {
+                    model.fromToolbar { model.selectTool(last.id) }
                 }
-                .help("\(shape.name) (\(shape.key.uppercased()))")
+                .help("\(last.name) (\(last.key.uppercased()))")
             }
             MenuChevron {
-                model.fromToolbar { model.toggle(.shapes) }
+                model.fromToolbar { model.toggle(.group(group)) }
             }
-            .help("Shapes")
-            .popover(isPresented: model.isOpen(.shapes), arrowEdge: .bottom) {
+            .help(Self.title(group))
+            .popover(isPresented: model.isOpen(.group(group)), arrowEdge: .bottom) {
                 VStack(spacing: 2) {
-                    ForEach(model.shapeTools, id: \.id.rawValue) { descriptor in
+                    ForEach(model.tools(in: group), id: \.id.rawValue) { descriptor in
                         MenuRow(isOn: model.currentTool == descriptor.id) {
                             model.fromToolbar {
                                 model.selectTool(descriptor.id)
@@ -113,15 +122,23 @@ struct ShapesButton: View {
                             Image(systemName: descriptor.symbol)
                                 .font(.system(size: 15))
                                 .frame(width: 22)
-                            Text(descriptor.name)
-                                .font(.system(size: 13))
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(descriptor.name)
+                                    .font(.system(size: 13))
+                                if let note = descriptor.note {
+                                    Text(note)
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(Color.white.opacity(0.55))
+                                }
+                            }
+                            .padding(.vertical, 4)
                             Spacer(minLength: 8)
                             Keycap(text: descriptor.key.uppercased())
                         }
                     }
                 }
                 .padding(6)
-                .frame(width: 200)
+                .frame(width: 250)
                 .environment(\.colorScheme, .dark)
             }
         }

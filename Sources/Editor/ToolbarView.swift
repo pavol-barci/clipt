@@ -21,15 +21,8 @@ struct ToolbarView: View {
             .help("Close and discard (⌘W)")
             .padding(.trailing, 12)
 
-            ForEach(model.toolbarTools, id: \.id.rawValue) { descriptor in
-                ToolbarIconButton(symbol: descriptor.symbol, isOn: model.currentTool == descriptor.id, isEnabled: true) {
-                    model.fromToolbar { model.onCommand?(.selectTool(descriptor.key)) }
-                }
-                .help("\(descriptor.name) (\(descriptor.key.uppercased()))")
-            }
-
-            if !model.shapeTools.isEmpty {
-                ShapesButton(model: model)
+            ForEach(model.toolbarItems, id: \.self) { item in
+                ToolbarItemView(model: model, item: item)
             }
 
             ToolbarSeparator()
@@ -69,6 +62,26 @@ struct ToolbarView: View {
         .frame(maxWidth: .infinity, minHeight: 64, maxHeight: 64)
         .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture()))
         .environment(\.colorScheme, .dark)
+    }
+}
+
+struct ToolbarItemView: View {
+    let model: EditorModel
+    let item: ToolbarItem
+
+    var body: some View {
+        let model = model
+        switch item {
+        case .tool(let id):
+            if let descriptor = model.descriptor(id) {
+                ToolbarIconButton(symbol: descriptor.symbol, isOn: model.currentTool == id, isEnabled: true) {
+                    model.fromToolbar { model.selectTool(id) }
+                }
+                .help("\(descriptor.name) (\(descriptor.key.uppercased()))")
+            }
+        case .group(let group):
+            GroupButton(model: model, group: group)
+        }
     }
 }
 

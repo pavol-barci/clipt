@@ -9,7 +9,7 @@ public struct ToolID: RawRepresentable, Hashable, Sendable {
     }
 }
 
-public enum ToolGroup: String, Sendable {
+public enum ToolGroup: String, Sendable, CaseIterable {
     case shapes
     case hide
 }
