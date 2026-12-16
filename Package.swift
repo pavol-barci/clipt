@@ -15,6 +15,7 @@ let package = Package(
         .target(name: "ScreenCaptureKitCapture", dependencies: ["CaptureAPI", "Imaging", "CliptCore"]),
         .target(name: "Overlay", dependencies: ["Imaging", "CliptCore"]),
         .target(name: "Output", dependencies: ["Imaging"]),
+        .target(name: "PreviewAPI", dependencies: ["CliptCore"]),
         .executableTarget(
             name: "Clipt",
             dependencies: ["CliptCore", "Imaging", "CaptureAPI", "CarbonHotkey", "ScreenCaptureKitCapture", "Overlay", "Output"]
@@ -24,5 +25,6 @@ let package = Package(
         .testTarget(name: "CarbonHotkeyTests", dependencies: ["CarbonHotkey", "CaptureAPI", "CliptCore"]),
         .testTarget(name: "OverlayTests", dependencies: ["Overlay"]),
         .testTarget(name: "OutputTests", dependencies: ["Output"]),
+        .testTarget(name: "PreviewAPITests", dependencies: ["PreviewAPI"]),
     ]
 )
