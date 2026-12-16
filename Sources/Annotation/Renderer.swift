@@ -2,8 +2,12 @@ import CoreGraphics
 
 public enum Renderer {
     public static func draw(_ annotations: [any Annotation], in context: CGContext, imageSize: CGSize, source: CGImage) {
-        for annotation in annotations {
+        for (index, annotation) in annotations.enumerated() {
             annotation.draw(in: context, source: source)
+            guard annotation is Pixelation else { continue }
+            for earlier in annotations[..<index] where earlier is Redaction && earlier.bounds.intersects(annotation.bounds) {
+                earlier.draw(in: context, source: source)
+            }
         }
     }
 

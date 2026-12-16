@@ -35,6 +35,7 @@ final class TextEntryController: NSObject, NSTextViewDelegate {
     private var field: TextEntryView?
     private var top: CGFloat = 0
     private var lineHeight: CGFloat = 0
+    private var typingUndo: UndoManager?
     var onFinish: (@MainActor (_ refocus: Bool) -> Void)?
 
     init(model: EditorModel, imageSize: CGSize) {
@@ -74,6 +75,7 @@ final class TextEntryController: NSObject, NSTextViewDelegate {
         field.textColor = color
         field.insertionPointColor = color
         field.typingAttributes = [.font: font, .foregroundColor: color]
+        typingUndo = UndoManager()
         field.delegate = self
         field.onResign = { [weak self] in
             self?.commit(refocus: false)
@@ -106,20 +108,31 @@ final class TextEntryController: NSObject, NSTextViewDelegate {
     }
 
     func undoTyping() {
-        field?.undoManager?.undo()
+        typingUndo?.undo()
     }
 
     func redoTyping() {
-        field?.undoManager?.redo()
+        typingUndo?.redo()
+    }
+
+    func undoManager(for view: NSTextView) -> UndoManager? {
+        typingUndo
     }
 
     private func remove() {
         let box = self.box
+        let field = self.field
+        typingUndo?.removeAllActions()
+        typingUndo = nil
         field?.onResign = nil
         field?.delegate = nil
-        field = nil
+        self.field = nil
         self.box = nil
-        box?.removeFromSuperview()
+        box?.isHidden = true
+        Task { @MainActor in
+            _ = field
+            box?.removeFromSuperview()
+        }
     }
 
     private func resize() {

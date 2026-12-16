@@ -61,10 +61,10 @@ public struct TextNote: Annotation, Equatable {
     }
 
     private func makeLine(_ string: String, font: CTFont) -> CTLine {
-        let attributes = [
-            kCTFontAttributeName: font,
-            kCTForegroundColorAttributeName: color.cgColor,
-        ] as [CFString: Any] as CFDictionary
-        return CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, string as CFString, attributes))
+        let attributes: [NSAttributedString.Key: Any] = [
+            NSAttributedString.Key(kCTFontAttributeName as String): font,
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): color.cgColor,
+        ]
+        return CTLineCreateWithAttributedString(NSAttributedString(string: string, attributes: attributes) as CFAttributedString)
     }
 }

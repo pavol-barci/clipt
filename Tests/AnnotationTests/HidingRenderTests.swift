@@ -43,4 +43,11 @@ import Testing
         let out = try #require(Renderer.flatten(source, annotations: [pixelation(CGPoint(x: 2, y: 2), CGPoint(x: 6, y: 6))]))
         #expect(TestImages.rgb(out, x: 2, y: 2) == TestImages.rgb(out, x: 5, y: 5))
     }
+
+    @Test func pixelationNeverUncoversARedaction() throws {
+        let redaction = Redaction(start: CGPoint(x: 5, y: 5), end: CGPoint(x: 30, y: 15), constrained: false, pixelsPerPoint: 1)
+        let out = try #require(Renderer.flatten(source, annotations: [redaction, pixelation(.zero, CGPoint(x: 40, y: 20))]))
+        #expect(TestImages.rgb(out, x: 10, y: 10) == [0, 0, 0])
+        #expect(TestImages.rgb(out, x: 29, y: 14) == [0, 0, 0])
+    }
 }
