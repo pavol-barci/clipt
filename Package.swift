@@ -9,7 +9,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "CliptCore"),
+        .target(name: "Imaging", dependencies: ["CliptCore"]),
         .executableTarget(name: "Clipt", dependencies: ["CliptCore"]),
         .testTarget(name: "CliptCoreTests", dependencies: ["CliptCore"]),
+        .testTarget(name: "ImagingTests", dependencies: ["Imaging", "CliptCore"]),
     ]
 )
