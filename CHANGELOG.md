@@ -21,6 +21,7 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - The toolbar is built in tool order: brush · shapes ▾ · text · hide ▾.
+- Arrows look softer: the head has rounded corners and a swept-back base.
 - Editor preferences moved to schema 2; saved 0.5.0 preferences carry over.
 
 ## [0.5.0] - 2026-12-16

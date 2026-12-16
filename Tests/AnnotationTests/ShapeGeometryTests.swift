@@ -32,6 +32,22 @@ import Testing
         #expect(abs(a.left.x - 72) < 0.0001 && abs(abs(a.left.y) - 15.4) < 0.0001 && abs(a.left.y + a.right.y) < 0.0001)
     }
 
+    @Test func arrowHeadHasASweptBack() throws {
+        let a = try #require(ShapeGeometry.arrow(from: .zero, to: CGPoint(x: 100, y: 0), width: 5, minimumHead: 28))
+        #expect(abs(a.notch.x - 79) < 0.0001 && abs(a.notch.y) < 0.0001)
+        #expect(a.notch.x < a.shaftEnd.x && a.shaftEnd.x < a.tip.x)
+    }
+
+    @Test func arrowHeadPathIsRoundedAndCoversTheShaftEnd() throws {
+        let a = try #require(ShapeGeometry.arrow(from: .zero, to: CGPoint(x: 100, y: 0), width: 5, minimumHead: 28))
+        let path = ShapeGeometry.arrowHeadPath(a, width: 5)
+        #expect(path.contains(CGPoint(x: 95, y: 0)))
+        #expect(path.contains(a.shaftEnd))
+        #expect(!path.contains(CGPoint(x: 99.9, y: 0)))
+        #expect(!path.contains(CGPoint(x: 75, y: 0)))
+        #expect(path.boundingBox.maxX < 100)
+    }
+
     @Test func shortArrowHeadIsCapped() throws {
         #expect(try #require(ShapeGeometry.arrow(from: .zero, to: CGPoint(x: 20, y: 0), width: 5, minimumHead: 28)).headLength == 20)
     }

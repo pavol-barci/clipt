@@ -77,12 +77,8 @@ public struct Shape: Annotation, Equatable {
             context.move(to: start)
             context.addLine(to: parts.shaftEnd)
             context.strokePath()
-            context.move(to: parts.tip)
-            context.addLine(to: parts.left)
-            context.addLine(to: parts.right)
-            context.closePath()
-            context.setLineWidth(max(1, width * 0.4))
-            context.drawPath(using: .fillStroke)
+            context.addPath(ShapeGeometry.arrowHeadPath(parts, width: width))
+            context.fillPath()
         }
     }
 }
