@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
+### Added
+
+- Text tool (T): click to place, type, Enter keeps, Shift+Enter adds a line,
+  Esc drops, clicking elsewhere keeps. Current colour; sizes 13–44 pt follow
+  the width. ⌘Z, ⌘V, ⌘X and ⌘A work while typing; ⌘C or Copy keeps the text
+  and copies.
+- Hide content ▾: Redact (X), a solid black box, and Pixelate (P), blocks taken
+  from the original screenshot, labelled as reversible.
+- The hide button shows the last hide tool used, and it is remembered.
+
+### Changed
+
+- The toolbar is built in tool order: brush · shapes ▾ · text · hide ▾.
+- Editor preferences moved to schema 2; saved 0.5.0 preferences carry over.
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

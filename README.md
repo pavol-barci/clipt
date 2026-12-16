@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.5.0
+**Version:** 0.6.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -40,22 +40,33 @@ So far:
   for a big one. Draw with the brush (a click leaves a dot) or the shapes:
   rectangle, ellipse, circle and arrow, each dragged from where you press to
   where you release (hold Shift for a square, a circle or an arrow in 45°
-  steps; a drag shorter than 3 pt adds nothing). Undo and redo, then **Copy** (⌘C) to put the marked-up image on the clipboard and
+  steps; a drag shorter than 3 pt adds nothing), text, and the hide tools.
+  Undo and redo, then **Copy** (⌘C) to put the marked-up image on the clipboard and
   close. × or ⌘W discards everything; the clipboard keeps the original capture.
   Esc closes too and, by default, discards (a stored setting can make it copy
   instead; the Settings window will show it). Drag the toolbar's empty area or
   the glass border to move the window. Closing returns you to the app you were
-  in. The shortcut does nothing while the editor is open. Text and hiding come
-  in the next version.
+  in. The shortcut does nothing while the editor is open.
 - **Toolbar:** × · brush · shapes (shows the last shape used; ▾ lists all four)
-  · width ▾ (six line widths) · colour control · undo · redo · **Copy**.
+  · text · hide (shows the last hide tool used; ▾ lists both) · width ▾ (six
+  line widths) · colour control · undo · redo · **Copy**.
+- **Text:** with the text tool (T), click on the image and type. Enter keeps
+  it, Shift+Enter starts a new line, Esc drops it, and clicking elsewhere keeps
+  it. The text uses the current colour, and widths 1–6 give sizes 13, 16, 20,
+  26, 34 and 44 pt. While typing, ⌘Z undoes typing and ⌘V pastes plain text;
+  ⌘C or **Copy** keeps the text and copies. Typed text is never logged.
+- **Hide content:** **Redact** (X) covers the dragged box with solid black and
+  is safe for secrets. **Pixelate** (P) turns it into blocks of at least 9 pt;
+  it can sometimes be reversed, so use Redact for passwords. Pixelate always
+  works from the original screenshot, so marks drawn earlier under it don't
+  show through. Shift makes a square.
 - **Colours:** the colour ▾ has 8 base colours, the last custom colour as a
   ninth swatch, and **More Colours…** for the macOS colour picker. The colour
   control shows the current colour and its HEX code (click the HEX to copy it
   as text). With the pointer over the screenshot it also shows the colour and
   HEX under the pointer, with no magnifier and the normal cursor; **Tab** takes
   it. HEX codes are sRGB.
-- The editor remembers the last tool, shape, colour and width.
+- The editor remembers the last tool, shape, hide tool, colour and width.
 
   | Key | In the editor |
   |---|---|
@@ -65,6 +76,8 @@ So far:
   | Esc | Close: discard (default) or copy, per setting |
   | B | Brush |
   | R / O / C / A | Rectangle / ellipse / circle / arrow |
+  | T | Text (Enter keeps, Shift+Enter new line, Esc drops) |
+  | X / P | Redact / pixelate |
   | Shift while dragging | Square, circle, arrow in 45° steps |
   | 1–6 | Line width |
   | Tab | Take the colour under the pointer |
@@ -227,7 +240,7 @@ Build order from the design:
 5. ~~Shapes, widths, colours~~ (0.5.0): base colours plus the full system colour
    picker; the toolbar's colour control shows the HEX code and previews the
    colour under the pointer (no magnifier), Tab takes it
-6. Text and hiding (0.6.0): text, Redact, Pixelate
+6. ~~Text and hiding~~ (0.6.0): text, Redact, Pixelate
 7. Share and save (0.7.0), then a customisable toolbar (reorder, hide; hidden
    tools in a ▾ menu) and, if it stays small, selecting text in the screenshot
    with macOS's own Live Text
