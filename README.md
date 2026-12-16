@@ -187,7 +187,8 @@ Build order from the design:
 4. Editor shell (0.4.0): glass window, toolbar, canvas, brush, undo/redo,
    Copy/⌘C, close/⌘W discards, Esc closes (discards or copies, per setting)
 5. Shapes, widths, colours (0.5.0): base colours plus the full system colour
-   picker, and a colour picker (eyedropper) with a HEX code readout
+   picker; the colour control shows the HEX code, and hovering over the
+   screenshot previews the colour under the pointer, Tab takes it
 6. Text and hiding (0.6.0): text, Redact, Pixelate
 7. Share and save (0.7.0), then a customisable toolbar (reorder, hide; hidden
    tools in a ▾ menu) and, if it stays small, selecting text in the screenshot
