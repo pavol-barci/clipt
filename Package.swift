@@ -14,10 +14,15 @@ let package = Package(
         .target(name: "CarbonHotkey", dependencies: ["CaptureAPI", "CliptCore"]),
         .target(name: "ScreenCaptureKitCapture", dependencies: ["CaptureAPI", "Imaging", "CliptCore"]),
         .target(name: "Overlay", dependencies: ["Imaging", "CliptCore"]),
-        .executableTarget(name: "Clipt", dependencies: ["CliptCore"]),
+        .target(name: "Output", dependencies: ["Imaging"]),
+        .executableTarget(
+            name: "Clipt",
+            dependencies: ["CliptCore", "Imaging", "CaptureAPI", "CarbonHotkey", "ScreenCaptureKitCapture", "Overlay", "Output"]
+        ),
         .testTarget(name: "CliptCoreTests", dependencies: ["CliptCore"]),
         .testTarget(name: "ImagingTests", dependencies: ["Imaging", "CliptCore"]),
         .testTarget(name: "CarbonHotkeyTests", dependencies: ["CarbonHotkey", "CaptureAPI", "CliptCore"]),
         .testTarget(name: "OverlayTests", dependencies: ["Overlay"]),
+        .testTarget(name: "OutputTests", dependencies: ["Output"]),
     ]
 )
