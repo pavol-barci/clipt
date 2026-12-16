@@ -19,13 +19,18 @@ enum TestImages {
     }
 
     static func rgb(_ image: CGImage, x: Int, y: Int) -> [UInt8] {
+        let pixels = rgba(image)
+        let offset = (y * image.width + x) * 4
+        return Array(pixels[offset..<offset + 3])
+    }
+
+    static func rgba(_ image: CGImage) -> [UInt8] {
         let space = CGColorSpace(name: CGColorSpace.sRGB)!
         var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
         pixels.withUnsafeMutableBytes { buffer in
             let context = CGContext(data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
             context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         }
-        let offset = (y * image.width + x) * 4
-        return Array(pixels[offset..<offset + 3])
+        return pixels
     }
 }
