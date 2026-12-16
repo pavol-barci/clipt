@@ -30,9 +30,15 @@ final class EditorModel {
     var openMenu: ToolbarMenu?
     var draft: (any Annotation)?
     var textDraft: TextNote?
+    var hovered: String?
+    var tip: ToolbarTip?
+    @ObservationIgnored var pendingTip: ToolbarTip?
+    @ObservationIgnored var tipHiddenAt: Date?
+    @ObservationIgnored var scheduleTip: (@MainActor (String) -> Void)?
+    @ObservationIgnored var onTipChanged: (@MainActor (ToolbarTip?) -> Void)?
     @ObservationIgnored private var draftTool: (any Tool)?
     @ObservationIgnored private var textTool: (any Tool)?
-    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored let now: () -> Date
     @ObservationIgnored private var lastDismissal: (menu: ToolbarMenu, at: Date)?
     @ObservationIgnored var onCommand: (@MainActor (EditorCommand) -> Void)?
     @ObservationIgnored var onToolbarInteraction: (@MainActor () -> Void)?
@@ -173,6 +179,7 @@ final class EditorModel {
     }
 
     func fromToolbar(_ action: () -> Void) {
+        hideTip()
         action()
         onToolbarInteraction?()
     }

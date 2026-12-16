@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows
 - Save (⌘S): a Save sheet named `Clipt YYYY-MM-DD at HH.MM.SS`, PNG or JPEG
   (quality 0.9) from its Format menu. The editor closes after the file is
   written and stays open on Cancel or a failed write.
+- Toolbar buttons and menu rows light up under the pointer. Resting on a
+  button for a moment shows a glass tip with its name, shortcut and what it
+  does; moving along the toolbar switches tips at once.
 - The `com.apple.security.files.user-selected.read-write` entitlement, so Save
   can write the file you pick. Logs never contain file names, paths or share
   targets.

@@ -36,14 +36,16 @@ public struct ToolDescriptor: Sendable {
     public let key: Character
     public let group: ToolGroup?
     public let note: String?
+    public let summary: String?
 
-    public init(id: ToolID, name: String, symbol: String, key: Character, group: ToolGroup? = nil, note: String? = nil) {
+    public init(id: ToolID, name: String, symbol: String, key: Character, group: ToolGroup? = nil, note: String? = nil, summary: String? = nil) {
         self.id = id
         self.name = name
         self.symbol = symbol
         self.key = key
         self.group = group
         self.note = note
+        self.summary = summary
     }
 }
 

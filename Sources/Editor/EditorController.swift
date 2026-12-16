@@ -23,6 +23,7 @@ public final class EditorController {
     private let onClose: @MainActor (EditorOutcome) -> Void
     private let onPreferencesChanged: @MainActor (EditorPreferences) -> Void
     private let colorPanel = ColorPanelBridge()
+    private let tips = TipController()
     private let textEntry: TextEntryController
     private let log = Log.logger("editor")
     private let openedAt = Date()
@@ -89,6 +90,15 @@ public final class EditorController {
         model.onMoreColors = { [weak self] in
             self?.showColorPanel()
         }
+        model.scheduleTip = { [weak model] id in
+            Task { @MainActor in
+                try? await Task.sleep(for: EditorModel.tipDelay)
+                model?.tipDue(id)
+            }
+        }
+        model.onTipChanged = { [weak self] tip in
+            self?.tipChanged(tip)
+        }
     }
 
     public func show() {
@@ -101,6 +111,8 @@ public final class EditorController {
     public func close(_ outcome: EditorOutcome) {
         guard !closed else { return }
         closed = true
+        model.hideTip()
+        tips.hide()
         runner.cancelAll()
         colorPanel.close()
         model.openMenu = nil
@@ -164,6 +176,14 @@ public final class EditorController {
             model.takeHoverColor()
         }
         return true
+    }
+
+    private func tipChanged(_ tip: ToolbarTip?) {
+        guard !closed, let tip, window.isKeyWindow else {
+            tips.hide()
+            return
+        }
+        tips.show(tip, below: window, toolbarHeight: EditorGeometry.toolbarHeight)
     }
 
     private func focusCanvas() {

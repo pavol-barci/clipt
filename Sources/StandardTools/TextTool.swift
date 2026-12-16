@@ -3,7 +3,7 @@ import CoreGraphics
 import ToolAPI
 
 public struct TextTool: Tool {
-    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "text"), name: "Text", symbol: "textformat", key: "t")
+    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "text"), name: "Text", symbol: "textformat", key: "t", summary: "Click and type. Enter keeps it, Shift+Enter adds a line.")
 
     public init() {}
 

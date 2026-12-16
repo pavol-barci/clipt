@@ -28,17 +28,22 @@ extension EditorModel {
 }
 
 struct MenuChevron: View {
+    let model: EditorModel
+    let tip: ToolbarTip
+    let isOpen: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.down")
                 .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(Color.white.opacity(0.7))
+                .foregroundStyle(Color.white.opacity(model.hovered == tip.id || isOpen ? 0.95 : 0.7))
                 .frame(width: 16, height: 36)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOpen, hovered: model.hovered == tip.id))))
                 .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle())
+        .toolbarTip(model, tip)
     }
 }
 
@@ -68,6 +73,8 @@ struct Swatch: View {
 }
 
 struct MenuRow<Label: View>: View {
+    let model: EditorModel
+    let id: String
     let isOn: Bool
     let action: () -> Void
     @ViewBuilder let label: () -> Label
@@ -78,10 +85,11 @@ struct MenuRow<Label: View>: View {
                 .foregroundStyle(isOn ? Color.accentColor : Color.white.opacity(0.9))
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(isOn ? 0.1 : 0)))
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOn, hovered: model.hovered == id))))
                 .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle())
+        .rowHover(model, id)
     }
 }
 
@@ -101,19 +109,17 @@ struct GroupButton: View {
         let group = group
         HStack(spacing: 0) {
             if let last = model.lastTool(in: group) {
-                ToolbarIconButton(symbol: last.symbol, isOn: model.isCurrent(group), isEnabled: true) {
+                ToolbarIconButton(model: model, tip: .tool(last), symbol: last.symbol, isOn: model.isCurrent(group), isEnabled: true) {
                     model.fromToolbar { model.selectTool(last.id) }
                 }
-                .help("\(last.name) (\(last.key.uppercased()))")
             }
-            MenuChevron {
+            MenuChevron(model: model, tip: .group(group), isOpen: model.openMenu == .group(group)) {
                 model.fromToolbar { model.toggle(.group(group)) }
             }
-            .help(Self.title(group))
             .popover(isPresented: model.isOpen(.group(group)), arrowEdge: .bottom) {
                 VStack(spacing: 2) {
                     ForEach(model.tools(in: group), id: \.id.rawValue) { descriptor in
-                        MenuRow(isOn: model.currentTool == descriptor.id) {
+                        MenuRow(model: model, id: "row.\(descriptor.id.rawValue)", isOn: model.currentTool == descriptor.id) {
                             model.fromToolbar {
                                 model.selectTool(descriptor.id)
                                 model.openMenu = nil
@@ -167,14 +173,15 @@ struct WidthButton: View {
                     .foregroundStyle(Color.white.opacity(0.7))
             }
             .padding(.horizontal, 8)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: model.openMenu == .width, hovered: model.hovered == ToolbarTip.width.id))))
             .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle())
-        .help("Line width (1–6)")
+        .toolbarTip(model, .width)
         .popover(isPresented: model.isOpen(.width), arrowEdge: .bottom) {
             VStack(spacing: 2) {
                 ForEach(Array(Style.widths.indices), id: \.self) { index in
-                    MenuRow(isOn: model.style.clampedWidthIndex == index) {
+                    MenuRow(model: model, id: "row.width.\(index)", isOn: model.style.clampedWidthIndex == index) {
                         model.fromToolbar {
                             model.selectWidth(index)
                             model.openMenu = nil
@@ -219,10 +226,11 @@ struct ColorControl: View {
                 }
                 .padding(.horizontal, 6)
                 .frame(height: 36)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: false, hovered: model.hovered == ToolbarTip.hex.id))))
                 .contentShape(Rectangle())
             }
             .buttonStyle(ToolbarPressStyle())
-            .help("Copy HEX")
+            .toolbarTip(model, .hex)
 
             if let hover = model.hoverColor {
                 Circle()
@@ -235,10 +243,9 @@ struct ColorControl: View {
                 Keycap(text: "Tab")
             }
 
-            MenuChevron {
+            MenuChevron(model: model, tip: .colors, isOpen: model.openMenu == .color) {
                 model.fromToolbar { model.toggle(.color) }
             }
-            .help("Colours")
             .popover(isPresented: model.isOpen(.color), arrowEdge: .bottom) {
                 ColorMenu(model: model)
             }
@@ -280,9 +287,11 @@ struct ColorMenu: View {
                     .foregroundStyle(Color.white.opacity(0.9))
                     .padding(.horizontal, 10)
                     .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: false, hovered: model.hovered == "row.more-colours"))))
                     .contentShape(Rectangle())
             }
             .buttonStyle(ToolbarPressStyle())
+            .rowHover(model, "row.more-colours")
         }
         .padding(12)
         .environment(\.colorScheme, .dark)
@@ -308,10 +317,11 @@ struct ColorDot: View {
                 .frame(width: 28, height: 28)
                 .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1))
                 .padding(3)
-                .overlay(Circle().stroke(isOn ? Color.white : Color.clear, lineWidth: 2))
+                .overlay(Circle().stroke(isOn ? Color.white : (model.hovered == "row.color.\(color.hex)" ? Color.white.opacity(0.45) : Color.clear), lineWidth: 2))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .help(color.hex)
+        .rowHover(model, "row.color.\(color.hex)")
     }
 }

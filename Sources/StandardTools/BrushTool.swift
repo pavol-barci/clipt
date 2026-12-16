@@ -3,7 +3,7 @@ import CoreGraphics
 import ToolAPI
 
 public struct BrushTool: Tool {
-    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "brush"), name: "Brush", symbol: "pencil.tip", key: "b")
+    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "brush"), name: "Brush", symbol: "pencil.tip", key: "b", summary: "Draw freehand. A click leaves a dot.")
     static let minimumStep: CGFloat = 0.5
 
     public init() {}

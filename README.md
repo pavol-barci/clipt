@@ -54,7 +54,9 @@ So far:
   in. The shortcut does nothing while the editor is open.
 - **Toolbar:** × · brush · shapes (shows the last shape used; ▾ lists all four)
   · text · hide (shows the last hide tool used; ▾ lists both) · width ▾ (six
-  line widths) · colour control · undo · redo · share · save · **Copy**.
+  line widths) · colour control · undo · redo · share · save · **Copy**. Buttons
+  light up under the pointer; rest on one to see its name, shortcut and what
+  it does.
 - **Text:** with the text tool (T), click on the image and type. Enter keeps
   it, Shift+Enter starts a new line, Esc drops it, and clicking elsewhere keeps
   it. The text uses the current colour, and widths 1–6 give sizes 13, 16, 20,

@@ -3,7 +3,7 @@ import CoreGraphics
 import ToolAPI
 
 public struct RedactTool: Tool {
-    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "redact"), name: "Redact", symbol: "rectangle.inset.filled", key: "x", group: .hide, note: "Solid block, safe for secrets")
+    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "redact"), name: "Redact", symbol: "rectangle.inset.filled", key: "x", group: .hide, note: "Solid block, safe for secrets", summary: "Covers an area with solid black. Safe for secrets.")
 
     public init() {}
 
@@ -28,7 +28,7 @@ public struct RedactTool: Tool {
 }
 
 public struct PixelateTool: Tool {
-    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "pixelate"), name: "Pixelate", symbol: "checkerboard.rectangle", key: "p", group: .hide, note: "Can sometimes be reversed")
+    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "pixelate"), name: "Pixelate", symbol: "checkerboard.rectangle", key: "p", group: .hide, note: "Can sometimes be reversed", summary: "Blocks from the original screenshot. Can sometimes be reversed.")
 
     public init() {}
 

@@ -14,11 +14,11 @@ struct ToolbarView: View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(Color(white: 0.12).opacity(0.9))
                     .frame(width: 26, height: 26)
-                    .background(Circle().fill(Color(white: 0.92).opacity(0.78)))
+                    .background(Circle().fill(Color(white: 0.92).opacity(model.hovered == ToolbarTip.close.id ? 0.96 : 0.78)))
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help("Close and discard (⌘W)")
+            .toolbarTip(model, .close)
             .padding(.trailing, 12)
 
             ForEach(model.toolbarItems, id: \.self) { item in
@@ -32,26 +32,22 @@ struct ToolbarView: View {
 
             ToolbarSeparator()
 
-            ToolbarIconButton(symbol: "arrow.uturn.backward", isOn: false, isEnabled: model.canUndo) {
+            ToolbarIconButton(model: model, tip: .undo, symbol: "arrow.uturn.backward", isOn: false, isEnabled: model.canUndo) {
                 model.fromToolbar { model.onCommand?(.undo) }
             }
-            .help("Undo (⌘Z)")
-            ToolbarIconButton(symbol: "arrow.uturn.forward", isOn: false, isEnabled: model.canRedo) {
+            ToolbarIconButton(model: model, tip: .redo, symbol: "arrow.uturn.forward", isOn: false, isEnabled: model.canRedo) {
                 model.fromToolbar { model.onCommand?(.redo) }
             }
-            .help("Redo (⇧⌘Z)")
 
             Spacer(minLength: 12)
 
-            ToolbarIconButton(symbol: "square.and.arrow.up", isOn: false, isEnabled: true) {
+            ToolbarIconButton(model: model, tip: .share, symbol: "square.and.arrow.up", isOn: false, isEnabled: true) {
                 model.fromToolbar { model.onCommand?(.share) }
             }
             .background(ShareAnchorView(model: model))
-            .help("Share")
-            ToolbarIconButton(symbol: "square.and.arrow.down", isOn: false, isEnabled: true) {
+            ToolbarIconButton(model: model, tip: .save, symbol: "square.and.arrow.down", isOn: false, isEnabled: true) {
                 model.fromToolbar { model.onCommand?(.save) }
             }
-            .help("Save (⌘S)")
             .padding(.trailing, 6)
 
             Button {
@@ -63,10 +59,11 @@ struct ToolbarView: View {
                     .padding(.horizontal, 16)
                     .frame(height: 30)
                     .background(Capsule().fill(Color.accentColor))
+                    .overlay(Capsule().fill(Color.white.opacity(model.hovered == ToolbarTip.copy.id ? 0.14 : 0)))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .help("Copy and close (⌘C)")
+            .toolbarTip(model, .copy)
         }
         .padding(.leading, 18)
         .padding(.trailing, 14)
@@ -85,10 +82,9 @@ struct ToolbarItemView: View {
         switch item {
         case .tool(let id):
             if let descriptor = model.descriptor(id) {
-                ToolbarIconButton(symbol: descriptor.symbol, isOn: model.currentTool == id, isEnabled: true) {
+                ToolbarIconButton(model: model, tip: .tool(descriptor), symbol: descriptor.symbol, isOn: model.currentTool == id, isEnabled: true) {
                     model.fromToolbar { model.selectTool(id) }
                 }
-                .help("\(descriptor.name) (\(descriptor.key.uppercased()))")
             }
         case .group(let group):
             GroupButton(model: model, group: group)
@@ -105,7 +101,33 @@ struct ToolbarSeparator: View {
     }
 }
 
+extension View {
+    func toolbarTip(_ model: EditorModel, _ tip: ToolbarTip) -> some View {
+        onHover { inside in
+            if inside {
+                model.hoverBegan(tip)
+            } else {
+                model.hoverEnded(tip.id)
+            }
+        }
+    }
+
+    func rowHover(_ model: EditorModel, _ id: String) -> some View {
+        onHover { inside in
+            model.hoverRow(id, inside: inside)
+        }
+    }
+}
+
+enum Highlight {
+    static func opacity(on: Bool, hovered: Bool) -> Double {
+        (on ? 0.1 : 0) + (hovered ? 0.07 : 0)
+    }
+}
+
 struct ToolbarIconButton: View {
+    let model: EditorModel
+    let tip: ToolbarTip
     let symbol: String
     let isOn: Bool
     let isEnabled: Bool
@@ -117,12 +139,13 @@ struct ToolbarIconButton: View {
                 .font(.system(size: 18, weight: .regular))
                 .foregroundStyle(isOn ? Color.accentColor : Color.white.opacity(0.84))
                 .frame(minWidth: 38, minHeight: 36)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(isOn ? 0.1 : 0)))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOn, hovered: isEnabled && model.hovered == tip.id))))
                 .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle())
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.3)
+        .toolbarTip(model, tip)
     }
 }
 

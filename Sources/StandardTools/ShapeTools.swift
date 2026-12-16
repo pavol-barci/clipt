@@ -22,7 +22,7 @@ enum ShapeToolBehavior {
 }
 
 public struct RectangleTool: Tool {
-    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "rectangle"), name: "Rectangle", symbol: "rectangle", key: "r", group: .shapes)
+    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "rectangle"), name: "Rectangle", symbol: "rectangle", key: "r", group: .shapes, summary: "Drag a box. Hold Shift for a square.")
 
     public init() {}
 
@@ -42,7 +42,7 @@ public struct RectangleTool: Tool {
 }
 
 public struct EllipseTool: Tool {
-    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "ellipse"), name: "Ellipse", symbol: "oval", key: "o", group: .shapes)
+    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "ellipse"), name: "Ellipse", symbol: "oval", key: "o", group: .shapes, summary: "Drag an oval. Hold Shift for a circle.")
 
     public init() {}
 
@@ -62,7 +62,7 @@ public struct EllipseTool: Tool {
 }
 
 public struct CircleTool: Tool {
-    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "circle"), name: "Circle", symbol: "circle", key: "c", group: .shapes)
+    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "circle"), name: "Circle", symbol: "circle", key: "c", group: .shapes, summary: "Drag a circle.")
 
     public init() {}
 
@@ -82,7 +82,7 @@ public struct CircleTool: Tool {
 }
 
 public struct ArrowTool: Tool {
-    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "arrow"), name: "Arrow", symbol: "arrow.up.right", key: "a", group: .shapes)
+    public static let descriptor = ToolDescriptor(id: ToolID(rawValue: "arrow"), name: "Arrow", symbol: "arrow.up.right", key: "a", group: .shapes, summary: "Drag from tail to tip. Hold Shift for 45° steps.")
 
     public init() {}
 
