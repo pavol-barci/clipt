@@ -27,8 +27,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let flow = CaptureFlow(
             capturer: capturer,
             presenter: NotchPresenter(),
-            tools: try! ToolRegistry([BrushTool()]),
+            tools: try! ToolRegistry([BrushTool(), RectangleTool(), EllipseTool(), CircleTool(), ArrowTool()]),
             settings: { [weak self] in self?.settings ?? .defaults },
+            editorSlot: SettingsSlot.editor(store: UserDefaultsSettingsStore()),
             openSettings: { _ = NSWorkspace.shared.open(Self.screenRecordingPane) }
         )
         self.flow = flow

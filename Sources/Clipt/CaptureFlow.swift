@@ -17,6 +17,7 @@ final class CaptureFlow {
     private let tools: ToolRegistry
     private let settings: @MainActor () -> AppSettings
     private let openSettings: @MainActor () -> Void
+    private let editorSlot: SettingsSlot
     private let log = Log.logger("flow")
     private var session = CaptureSession()
     private var frame: Frame?
@@ -35,6 +36,7 @@ final class CaptureFlow {
         presenter: any PreviewPresenter,
         tools: ToolRegistry,
         settings: @escaping @MainActor () -> AppSettings,
+        editorSlot: SettingsSlot,
         openSettings: @escaping @MainActor () -> Void
     ) {
         self.capturer = capturer
@@ -42,6 +44,7 @@ final class CaptureFlow {
         self.tools = tools
         self.settings = settings
         self.openSettings = openSettings
+        self.editorSlot = editorSlot
     }
 
     func shortcutPressed() {
@@ -187,7 +190,11 @@ final class CaptureFlow {
             visibleFrame: visibleFrame,
             tools: tools,
             copy: CopyAction(),
-            escapeAction: settings().escapeAction
+            escapeAction: settings().escapeAction,
+            preferences: editorSlot.load(EditorPreferences.self),
+            onPreferencesChanged: { [editorSlot] preferences in
+                editorSlot.save(preferences)
+            }
         ) { [weak self] _ in
             guard let self else { return }
             self.editor = nil
