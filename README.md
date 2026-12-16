@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.4.0
+**Version:** 0.5.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -37,14 +37,25 @@ So far:
 - **Markup editor:** a Liquid Glass window, centred on the display you
   captured, always on top until you close it, with no Dock icon and not in ⌘Tab.
   It shows the capture at its real size, or scaled to fit 88 % of the screen
-  for a big one. Draw with the brush (red, 5 pt; a click leaves a dot), undo
-  and redo, then **Copy** (⌘C) to put the marked-up image on the clipboard and
+  for a big one. Draw with the brush (a click leaves a dot) or the shapes:
+  rectangle, ellipse, circle and arrow, each dragged from where you press to
+  where you release (hold Shift for a square, a circle or an arrow in 45°
+  steps; a drag shorter than 3 pt adds nothing). Undo and redo, then **Copy** (⌘C) to put the marked-up image on the clipboard and
   close. × or ⌘W discards everything; the clipboard keeps the original capture.
   Esc closes too and, by default, discards (a stored setting can make it copy
   instead; the Settings window will show it). Drag the toolbar's empty area or
   the glass border to move the window. Closing returns you to the app you were
-  in. The shortcut does nothing while the editor is open. Shapes, text, hiding,
-  widths and colours come in the next versions.
+  in. The shortcut does nothing while the editor is open. Text and hiding come
+  in the next version.
+- **Toolbar:** × · brush · shapes (shows the last shape used; ▾ lists all four)
+  · width ▾ (six line widths) · colour control · undo · redo · **Copy**.
+- **Colours:** the colour ▾ has 8 base colours, the last custom colour as a
+  ninth swatch, and **More Colours…** for the macOS colour picker. The colour
+  control shows the current colour and its HEX code (click the HEX to copy it
+  as text). With the pointer over the screenshot it also shows the colour and
+  HEX under the pointer, with no magnifier and the normal cursor; **Tab** takes
+  it. HEX codes are sRGB.
+- The editor remembers the last tool, shape, colour and width.
 
   | Key | In the editor |
   |---|---|
@@ -53,6 +64,10 @@ So far:
   | ⌘W | Discard and close |
   | Esc | Close: discard (default) or copy, per setting |
   | B | Brush |
+  | R / O / C / A | Rectangle / ellipse / circle / arrow |
+  | Shift while dragging | Square, circle, arrow in 45° steps |
+  | 1–6 | Line width |
+  | Tab | Take the colour under the pointer |
 - Pressing the shortcut again while a capture is open does nothing; while the
   preview shows, it closes the preview and starts a new capture.
 - Menu-bar icon (Clipt's corner-bracket mark) with **Capture ⇧⌘2**, **Hide Menu
@@ -144,8 +159,11 @@ log show --last 5m --info --debug --predicate 'subsystem == "net.barci.clipt"'
 ## Test
 
 ```bash
-swift test
+swift test --build-system native
 ```
+
+The new build system in Command Line Tools 27.2 can't find Swift Testing's
+macros, so the tests use the native one.
 
 ## Uninstall
 
@@ -180,7 +198,8 @@ swift test
   Clipt is running with `pgrep -x Clipt`.
 - **`swift test` fails with `plugin for module 'TestingMacros' not found`:** a
   stale build cache; it happens after new test targets are added. Run
-  `rm -rf .build` and test again.
+  `rm -rf .build` and test again, with `--build-system native` (without it the
+  error stays).
 - **`ld: warning: search path '/Library/Developer/CommandLineTools/Developer/…' not found`:**
   harmless. SwiftPM adds linker search paths that only exist with full Xcode.
   The build and tests are unaffected.
@@ -205,7 +224,7 @@ Build order from the design:
    and ×, pill on screens without a notch; logo icon; hideable menu bar icon
 4. ~~Editor shell~~ (0.4.0): glass window, toolbar, canvas, brush, undo/redo,
    Copy/⌘C, close/⌘W discards, Esc closes (discards or copies, per setting)
-5. Shapes, widths, colours (0.5.0): base colours plus the full system colour
+5. ~~Shapes, widths, colours~~ (0.5.0): base colours plus the full system colour
    picker; the toolbar's colour control shows the HEX code and previews the
    colour under the pointer (no magnifier), Tab takes it
 6. Text and hiding (0.6.0): text, Redact, Pixelate

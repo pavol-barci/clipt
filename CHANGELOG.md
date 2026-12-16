@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
+### Added
+
+- Shapes: rectangle (R), ellipse (O), circle (C) and arrow (A), dragged from
+  start to end. Shift makes a square or a circle and snaps arrows to 45°, live
+  while dragging. A drag under 3 pt adds nothing.
+- Six line widths: the width ▾ menu or keys 1–6.
+- Colours: 8 base colours, the last custom colour, and **More Colours…** with
+  the macOS colour picker.
+- Colour control: the current colour and HEX (click to copy the HEX); over the
+  screenshot it previews the colour under the pointer, and Tab takes it.
+- The editor remembers the last tool, shape, colour and width.
+
+### Fixed
+
+- A tool key pressed mid-drag no longer changes the mark being drawn.
+- Keys keep working after clicking a toolbar control.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added
