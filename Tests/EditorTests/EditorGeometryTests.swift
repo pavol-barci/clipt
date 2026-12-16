@@ -1,0 +1,29 @@
+import CoreGraphics
+import Testing
+@testable import Editor
+
+@Suite struct EditorGeometryTests {
+    let visible = CGRect(x: 0, y: 0, width: 1500, height: 1000)
+
+    @Test func smallImageAtOneToOne() {
+        let l = EditorGeometry.layout(imagePoints: CGSize(width: 400, height: 300), visibleFrame: visible)
+        #expect(l.windowFrame == CGRect(x: 340, y: 306, width: 820, height: 388))
+        #expect(l.imageRect == CGRect(x: 210, y: 22, width: 400, height: 300))
+    }
+
+    @Test func largeImageScalesToFit() {
+        let l = EditorGeometry.layout(imagePoints: CGSize(width: 2552, height: 1276), visibleFrame: visible)
+        #expect(l.imageRect.size == CGSize(width: 1276, height: 638))
+        #expect(l.windowFrame.size == CGSize(width: 1320, height: 726))
+    }
+
+    @Test func tallImageScalesToFit() {
+        let l = EditorGeometry.layout(imagePoints: CGSize(width: 396, height: 1584), visibleFrame: visible)
+        #expect(l.imageRect.size == CGSize(width: 198, height: 792))
+        #expect(l.windowFrame.size == CGSize(width: 820, height: 880))
+    }
+
+    @Test func viewPointMapsToImagePixel() {
+        #expect(EditorGeometry.imagePixel(for: CGPoint(x: 50, y: 25), viewSize: CGSize(width: 200, height: 100), imagePixels: CGSize(width: 400, height: 200)) == CGPoint(x: 100, y: 150))
+    }
+}
