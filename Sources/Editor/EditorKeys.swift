@@ -7,6 +7,8 @@ public enum EditorCommand: Equatable, Sendable {
     case redo
     case escape
     case selectTool(Character)
+    case selectWidth(Int)
+    case takeHoverColor
 }
 
 public enum EditorKeys {
@@ -15,10 +17,15 @@ public enum EditorKeys {
     }
 
     static let escapeKeyCode: UInt16 = 53
+    static let tabKeyCode: UInt16 = 48
+    static let widthKeys: [Character] = ["1", "2", "3", "4", "5", "6"]
 
     public static func command(characters: String, keyCode: UInt16, command: Bool, shift: Bool, option: Bool, control: Bool) -> EditorCommand? {
         if keyCode == escapeKeyCode, !command, !option, !control {
             return .escape
+        }
+        if keyCode == tabKeyCode, !command, !shift, !option, !control {
+            return .takeHoverColor
         }
         let key = characters.lowercased()
         if command, !option, !control {
@@ -28,6 +35,9 @@ public enum EditorKeys {
             case "z": return shift ? .redo : .undo
             default: return nil
             }
+        }
+        if !command, !option, !control, key.count == 1, let digit = key.first, let index = widthKeys.firstIndex(of: digit) {
+            return .selectWidth(index)
         }
         if !command, !option, !control, key.count == 1, let letter = key.first, letter.isLetter {
             return .selectTool(letter)

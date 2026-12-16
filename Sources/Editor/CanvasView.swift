@@ -19,6 +19,7 @@ final class CanvasView: NSView {
         layer?.shadowRadius = 15
         layer?.shadowOffset = CGSize(width: 0, height: -10)
         layer?.masksToBounds = false
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self))
     }
 
     required init?(coder: NSCoder) {
@@ -43,23 +44,32 @@ final class CanvasView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        model.draft = model.activeTool.begin(at: pixel(for: event), style: model.style, modifiers: modifiers(event))
+        model.beginDraft(at: pixel(for: event), modifiers: modifiers(event))
         needsDisplay = true
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let draft = model.draft else { return }
-        model.draft = model.activeTool.update(draft, to: pixel(for: event), modifiers: modifiers(event))
+        model.moveDraft(to: pixel(for: event), modifiers: modifiers(event))
         needsDisplay = true
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard let draft = model.draft else { return }
-        let updated = model.activeTool.update(draft, to: pixel(for: event), modifiers: modifiers(event))
-        model.draft = nil
-        if let finished = model.activeTool.finish(updated) {
-            model.document.add(finished)
-        }
+        model.endDraft(at: pixel(for: event), modifiers: modifiers(event))
+        needsDisplay = true
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        model.setHoverColor(PixelSampler.color(in: image, atPixel: pixel(for: event)))
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        model.setHoverColor(nil)
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        guard model.draft != nil, let location = window?.mouseLocationOutsideOfEventStream else { return super.flagsChanged(with: event) }
+        let point = EditorGeometry.imagePixel(for: convert(location, from: nil), viewSize: bounds.size, imagePixels: CGSize(width: image.width, height: image.height))
+        model.moveDraft(to: point, modifiers: modifiers(event))
         needsDisplay = true
     }
 

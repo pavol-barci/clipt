@@ -109,7 +109,11 @@ public final class EditorController {
             return handle(EditorKeys.resolveEscape(escapeAction))
         case .selectTool(let key):
             guard let tool = model.tools.tool(forKey: key) else { return false }
-            model.currentTool = tool.descriptor.id
+            model.selectTool(tool.descriptor.id)
+        case .selectWidth(let index):
+            model.selectWidth(index)
+        case .takeHoverColor:
+            model.takeHoverColor()
         }
         return true
     }
