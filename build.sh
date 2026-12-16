@@ -43,9 +43,16 @@ fi
 swift build -c release --product Clipt
 bin=$(swift build -c release --show-bin-path)
 
+if [ ! -f build/AppIcon.icns ] || [ scripts/make-icon.swift -nt build/AppIcon.icns ]; then
+  rm -rf build/AppIcon.iconset
+  swift scripts/make-icon.swift build/AppIcon.iconset
+  iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
+fi
+
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$bin/Clipt" "$APP/Contents/MacOS/Clipt"
+cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 sed -e "s/__VERSION__/$version/g" -e "s/__COMMIT__/$commit/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 
 codesign --force --options runtime --timestamp=none \

@@ -11,9 +11,7 @@ final class StatusMenu: NSObject {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
 
-        let image = NSImage(systemSymbolName: "scissors", accessibilityDescription: "Clipt")
-        image?.isTemplate = true
-        item.button?.image = image
+        item.button?.image = LogoMark.menuBarImage()
 
         let menu = NSMenu()
         menu.autoenablesItems = false

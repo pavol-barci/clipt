@@ -6,6 +6,8 @@
 	<string>net.barci.clipt</string>
 	<key>CFBundleName</key>
 	<string>Clipt</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleExecutable</key>
 	<string>Clipt</string>
 	<key>CFBundlePackageType</key>
