@@ -6,6 +6,7 @@ import ToolAPI
 final class CanvasView: NSView {
     private let image: CGImage
     private let model: EditorModel
+    var onPlaceText: (@MainActor (CGPoint) -> Void)?
 
     init(frame: CGRect, image: CGImage, model: EditorModel) {
         self.image = image
@@ -30,7 +31,9 @@ final class CanvasView: NSView {
     override var acceptsFirstResponder: Bool { true }
     override var mouseDownCanMoveWindow: Bool { false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-    override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: model.activeTool.interaction == .placeText ? .iBeam : .crosshair)
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
@@ -44,6 +47,10 @@ final class CanvasView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        if model.activeTool.interaction == .placeText {
+            onPlaceText?(pixel(for: event))
+            return
+        }
         model.beginDraft(at: pixel(for: event), modifiers: modifiers(event))
         needsDisplay = true
     }

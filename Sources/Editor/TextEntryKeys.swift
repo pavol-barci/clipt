@@ -15,7 +15,7 @@ enum TextEntryKeys {
             return shift ? .newline : .commit
         case #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)):
             return .newline
-        case #selector(NSResponder.cancelOperation(_:)):
+        case #selector(NSResponder.cancelOperation(_:)), #selector(NSTextView.complete(_:)):
             return .cancel
         case #selector(NSResponder.insertTab(_:)), #selector(NSResponder.insertBacktab(_:)):
             return .ignore

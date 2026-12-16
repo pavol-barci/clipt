@@ -11,6 +11,7 @@ import Testing
 
     @Test func escapeCancels() {
         #expect(TextEntryKeys.action(for: #selector(NSResponder.cancelOperation(_:)), shift: false) == .cancel)
+        #expect(TextEntryKeys.action(for: #selector(NSTextView.complete(_:)), shift: false) == .cancel)
         #expect(TextEntryKeys.action(for: #selector(NSResponder.insertTab(_:)), shift: false) == .ignore)
         #expect(TextEntryKeys.action(for: #selector(NSResponder.insertBacktab(_:)), shift: true) == .ignore)
         #expect(TextEntryKeys.action(for: #selector(NSResponder.moveLeft(_:)), shift: false) == .pass)

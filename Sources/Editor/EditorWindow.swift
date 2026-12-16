@@ -21,6 +21,21 @@ final class EditorWindow: NSWindow {
     override var canBecomeMain: Bool { true }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if let text = firstResponder as? NSTextView, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "v":
+                text.pasteAsPlainText(nil)
+                return true
+            case "x":
+                text.cut(nil)
+                return true
+            case "a":
+                text.selectAll(nil)
+                return true
+            default:
+                break
+            }
+        }
         if event.modifierFlags.contains(.command), let command = Self.command(for: event), onCommand?(command) == true {
             return true
         }

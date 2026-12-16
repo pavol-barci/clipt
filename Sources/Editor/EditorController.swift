@@ -21,6 +21,7 @@ public final class EditorController {
     private let onClose: @MainActor (EditorOutcome) -> Void
     private let onPreferencesChanged: @MainActor (EditorPreferences) -> Void
     private let colorPanel = ColorPanelBridge()
+    private let textEntry: TextEntryController
     private let log = Log.logger("editor")
     private let openedAt = Date()
     private var closed = false
@@ -64,6 +65,17 @@ public final class EditorController {
         self.model = model
         self.window = window
         self.canvas = canvas
+        let textEntry = TextEntryController(model: model, imageSize: CGSize(width: image.width, height: image.height))
+        self.textEntry = textEntry
+        textEntry.onFinish = { [weak self] refocus in
+            self?.textFinished(refocus: refocus)
+        }
+        canvas.onPlaceText = { [weak self] point in
+            self?.placeText(at: point)
+        }
+        model.onCommitPendingText = { [weak textEntry] in
+            textEntry?.commit()
+        }
         model.onCommand = { [weak self] command in
             _ = self?.handle(command)
         }
@@ -114,13 +126,25 @@ public final class EditorController {
         case .close:
             close(.discarded)
         case .undo:
+            if textEntry.isActive {
+                textEntry.undoTyping()
+                return true
+            }
             model.document.undo()
             canvas.needsDisplay = true
         case .redo:
+            if textEntry.isActive {
+                textEntry.redoTyping()
+                return true
+            }
             model.document.redo()
             canvas.needsDisplay = true
         case .escape:
             if model.dismissMenu() {
+                return true
+            }
+            if textEntry.isActive {
+                textEntry.cancel()
                 return true
             }
             if colorPanel.isVisible {
@@ -131,6 +155,7 @@ public final class EditorController {
         case .selectTool(let key):
             guard let tool = model.tools.tool(forKey: key) else { return false }
             model.selectTool(tool.descriptor.id)
+            window.invalidateCursorRects(for: canvas)
         case .selectWidth(let index):
             model.selectWidth(index)
         case .takeHoverColor:
@@ -142,6 +167,24 @@ public final class EditorController {
     private func focusCanvas() {
         guard !closed else { return }
         window.makeFirstResponder(canvas)
+        window.invalidateCursorRects(for: canvas)
+    }
+
+    private func placeText(at point: CGPoint) {
+        guard !closed else { return }
+        textEntry.commit(refocus: false)
+        model.placeText(at: point)
+        if let note = model.textDraft {
+            textEntry.begin(note: note, in: canvas)
+        }
+    }
+
+    private func textFinished(refocus: Bool) {
+        guard !closed else { return }
+        canvas.needsDisplay = true
+        if refocus {
+            focusCanvas()
+        }
     }
 
     private func showColorPanel() {
@@ -154,6 +197,7 @@ public final class EditorController {
 
     private func copyAndClose() {
         guard !copying else { return }
+        model.prepareForOutput()
         guard let flattened = Renderer.flatten(image, annotations: model.document.items) else {
             log.error("Flatten failed; the editor stays open")
             return
