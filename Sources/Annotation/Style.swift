@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 public struct StyleColor: Codable, Sendable, Hashable {
     public var red: Double
@@ -25,6 +26,19 @@ public struct StyleColor: Codable, Sendable, Hashable {
 
     public var cgColor: CGColor {
         CGColor(srgbRed: red, green: green, blue: blue, alpha: alpha)
+    }
+
+    public var hex: String {
+        let digits = [red, green, blue].map { component in
+            String(format: "%02X", Int(min(max((component * 255).rounded(), 0), 255)))
+        }
+        return "#" + digits.joined()
+    }
+
+    public init?(hex: String) {
+        let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
+        guard digits.count == 6, digits.allSatisfy(\.isHexDigit), let value = UInt32(digits, radix: 16) else { return nil }
+        self.init(hex: value)
     }
 }
 
