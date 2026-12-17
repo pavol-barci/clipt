@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-26
+    env:
+      KEYCHAIN: ${{ runner.temp }}/clipt-signing.keychain-db
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Stop if this version is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "::error::Release ${{ steps.version.outputs.tag }} already exists. Bump VERSION and add a CHANGELOG entry first."
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/${{ steps.version.outputs.tag }}" >/dev/null; then
+            if [ "$(git rev-list -n 1 "${{ steps.version.outputs.tag }}")" != "$GITHUB_SHA" ]; then
+              echo "::notice::Tag ${{ steps.version.outputs.tag }} exists on another commit; the release uses that tag."
+            fi
+          fi
+
+      - name: Release notes from the CHANGELOG
+        run: |
+          awk -v v="${{ steps.version.outputs.version }}" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/changes.md"
+          if [ ! -s "$RUNNER_TEMP/changes.md" ]; then
+            echo "::error::CHANGELOG.md has no entry for ${{ steps.version.outputs.version }}"
+            exit 1
+          fi
+          {
+            echo "**Install:** open the DMG, drag Clipt to Applications and open it from there. Clipt isn't notarised, so macOS blocks the first open: choose **Done**, then System Settings → Privacy & Security → **Open Anyway**. On the first capture, allow Screen Recording. Requires macOS 26 or later."
+            echo
+            cat "$RUNNER_TEMP/changes.md"
+          } > "$RUNNER_TEMP/notes.md"
+
+      - name: Run the tests
+        run: swift test --build-system native
+
+      - name: Import the signing certificate
+        env:
+          P12: ${{ secrets.CLIPT_SIGNING_P12 }}
+          P12_PASSWORD: ${{ secrets.CLIPT_SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$P12" ]; then
+            echo "::error::The CLIPT_SIGNING_P12 secret is missing; see DOCS.md → Releasing"
+            exit 1
+          fi
+          keychain_password=$(openssl rand -hex 16)
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/identity.p12"
+          security create-keychain -p "$keychain_password" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$keychain_password" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/identity.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          security find-certificate -c "Clipt Local Signing" -p "$KEYCHAIN" > "$RUNNER_TEMP/cert.pem"
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain "$RUNNER_TEMP/cert.pem"
+          rm -f "$RUNNER_TEMP/identity.p12"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+
+      - name: Build the DMG
+        run: scripts/make-dmg.sh
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            "build/Clipt-${{ steps.version.outputs.version }}.dmg" \
+            --title "Clipt ${{ steps.version.outputs.version }}" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --target "$GITHUB_SHA"
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$KEYCHAIN" 2>/dev/null || true

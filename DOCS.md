@@ -7,6 +7,7 @@ is in the [README](README.md).
   - [Settings](#settings)
   - [Permissions and entitlements](#permissions-and-entitlements)
 - [Build from source](#build-from-source)
+- [Releasing](#releasing)
 - [Uninstall](#uninstall)
 - [Troubleshooting](#troubleshooting)
 
@@ -244,6 +245,45 @@ swift test --build-system native
 
 The new build system in Command Line Tools 27.2 can't find Swift Testing's
 macros, so the tests use the native one.
+
+## Releasing
+
+Two GitHub Actions workflows live in `.github/workflows/`:
+
+- **Test** runs `swift test` on every push to `main` and on every pull request.
+- **Release** runs only when you start it: GitHub → **Actions** → **Release**
+  → **Run workflow**. It reads `VERSION`, stops if that version is already
+  released or has no `CHANGELOG.md` entry, runs the tests, builds the DMG with
+  `scripts/make-dmg.sh`, and publishes a GitHub release `v<version>` with the
+  DMG attached and that version's CHANGELOG entry as the notes. The tag is
+  created if it doesn't exist yet.
+
+So a release is: bump `VERSION`, add the CHANGELOG entry, push to `main`, then
+press **Run workflow**.
+
+### One-time setup: the signing certificate
+
+The workflow signs the app with the same **Clipt Local Signing** certificate as
+your Mac, so people who update keep their Screen Recording permission. Give it
+to GitHub as two repository secrets:
+
+1. Open **Keychain Access**, choose the **login** keychain and **My
+   Certificates**, right-click **Clipt Local Signing** → **Export…**, save it
+   as `clipt-signing.p12` and set a password.
+2. Copy it as text:
+
+   ```bash
+   base64 -i clipt-signing.p12 | pbcopy
+   ```
+
+3. On GitHub: the repository → **Settings** → **Secrets and variables** →
+   **Actions** → **New repository secret**:
+   - `CLIPT_SIGNING_P12`: paste the text.
+   - `CLIPT_SIGNING_PASSWORD`: the password from step 1.
+4. Delete `clipt-signing.p12`.
+
+Secrets are never shown in logs and aren't available to pull requests from
+forks. The certificate only signs Clipt; it can't publish anything on its own.
 
 ## Uninstall
 

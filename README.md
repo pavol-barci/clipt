@@ -58,8 +58,8 @@ On the first capture macOS asks for Screen Recording; allow it.
 | ⌥ (hold) | Select text |
 | ⌘Z · ⇧⌘Z | Undo · Redo |
 
-The full guide, every setting, building, making a disk image and
-troubleshooting are in **[DOCS.md](DOCS.md)**.
+The full guide, every setting, building, releasing and troubleshooting are
+in **[DOCS.md](DOCS.md)**.
 
 ## Roadmap
 
