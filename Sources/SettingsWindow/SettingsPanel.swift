@@ -12,7 +12,6 @@ final class SettingsPanel: NSWindow {
         backgroundColor = .clear
         hasShadow = false
         isMovableByWindowBackground = true
-        level = .floating
         isReleasedWhenClosed = false
         animationBehavior = .none
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
