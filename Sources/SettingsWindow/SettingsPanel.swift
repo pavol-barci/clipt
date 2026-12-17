@@ -21,6 +21,10 @@ final class SettingsPanel: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 
+    static func isCommandOnly(_ flags: NSEvent.ModifierFlags) -> Bool {
+        flags.intersection([.command, .option, .control, .shift]) == .command
+    }
+
     static func modifiers(_ flags: NSEvent.ModifierFlags) -> ShortcutModifiers {
         var result: ShortcutModifiers = []
         if flags.contains(.command) { result.insert(.command) }
@@ -46,7 +50,7 @@ final class SettingsPanel: NSWindow {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command, event.charactersIgnoringModifiers?.lowercased() == "w" {
+        if Self.isCommandOnly(event.modifierFlags), event.charactersIgnoringModifiers?.lowercased() == "w" {
             onClose?()
             return true
         }

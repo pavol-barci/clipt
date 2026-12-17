@@ -33,6 +33,10 @@ final class EditorWindow: NSWindow {
         onOptionChanged?(false)
     }
 
+    static func isCommandOnly(_ flags: NSEvent.ModifierFlags) -> Bool {
+        flags.intersection([.command, .option, .control, .shift]) == .command
+    }
+
     static func routesCommands(sheet: NSWindow?) -> Bool {
         sheet == nil
     }
@@ -41,7 +45,7 @@ final class EditorWindow: NSWindow {
         guard Self.routesCommands(sheet: attachedSheet) else {
             return super.performKeyEquivalent(with: event)
         }
-        if let text = firstResponder as? NSTextView, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
+        if let text = firstResponder as? NSTextView, Self.isCommandOnly(event.modifierFlags) {
             switch event.charactersIgnoringModifiers?.lowercased() {
             case "v":
                 text.pasteAsPlainText(nil)
