@@ -12,8 +12,9 @@ All notable changes to this project are documented here. The format follows
 
 - No faint square corners behind the editor's rounded glass: the glass sits in
   a view clipped to the same rounded shape.
-- Hover tips are drawn with SwiftUI's glass in a rounded shape, without the
-  thin dark outline.
+- Hover tips are a plain dark rounded card with a faint light edge instead of
+  glass, so they no longer show a dark outline where they sit over the
+  editor's glass.
 
 ## [0.9.1] - 2026-12-17
 

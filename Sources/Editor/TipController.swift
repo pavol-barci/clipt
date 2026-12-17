@@ -25,7 +25,8 @@ struct TipView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .frame(width: TipController.width, alignment: .leading)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(white: 0.2).opacity(0.94)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
         .environment(\.colorScheme, .dark)
     }
 }
