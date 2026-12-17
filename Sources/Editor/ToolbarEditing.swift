@@ -268,64 +268,95 @@ struct OverflowButton: View {
 
     var body: some View {
         let model = model
-        MenuChevron(model: model, tip: .overflow, isOpen: model.openMenu == .overflow || model.isCurrentHidden, isActive: model.isCurrentHidden) {
+        let isOpen = model.openMenu == .overflow
+        Button {
             model.fromToolbar { model.toggle(.overflow) }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 16, weight: .regular))
+                .foregroundStyle(model.isCurrentHidden ? Color.accentColor : Color.white.opacity(0.84))
+                .frame(minWidth: 38, minHeight: 36)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOpen, hovered: model.hovered == ToolbarTip.overflow.id))))
+                .contentShape(Rectangle())
         }
+        .buttonStyle(ToolbarPressStyle())
+        .toolbarTip(model, .overflow)
         .background {
             if model.hiddenItems.contains(.control(.share)) {
                 ShareAnchorView(model: model)
             }
         }
         .popover(isPresented: model.isOpen(.overflow), arrowEdge: .bottom) {
-            let entries = model.overflowEntries
-            ScrollView(.vertical) {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(entries, id: \.self) { entry in
-                        switch entry {
-                        case .section(let section):
-                            if entry != entries.first {
-                                Divider()
-                                    .padding(.vertical, 4)
-                            }
-                            Text(section.title.uppercased())
-                                .font(.system(size: 10, weight: .semibold))
-                                .foregroundStyle(Color.white.opacity(0.45))
-                                .padding(.horizontal, 10)
-                                .padding(.top, 2)
-                        case .groupHeader(let group):
-                            Text(GroupButton.title(group))
-                                .font(.system(size: 11))
-                                .foregroundStyle(Color.white.opacity(0.5))
-                                .padding(.horizontal, 10)
-                                .padding(.top, 6)
-                        case .tool(let id):
-                            if let descriptor = model.descriptor(id) {
-                                MenuRow(model: model, id: "row.overflow.\(id.rawValue)", isOn: model.currentTool == id) {
-                                    model.fromToolbar {
-                                        model.selectTool(id)
-                                        model.openMenu = nil
-                                    }
-                                } label: {
-                                    Image(systemName: descriptor.symbol)
-                                        .font(.system(size: 15))
-                                        .frame(width: 22)
-                                    Text(descriptor.name)
-                                        .font(.system(size: 13))
-                                    Spacer(minLength: 8)
-                                    Keycap(text: descriptor.key.uppercased())
-                                }
-                            }
-                        case .control(let control):
-                            OverflowControlRow(model: model, control: control)
+            let hasCustom = model.customColor != nil
+            let columns = OverflowColumns.split(model.overflowEntries, limit: Self.maxHeight) { entry, first in
+                OverflowColumns.height(entry, isFirst: first, hasCustomColour: hasCustom)
+            }
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(columns.enumerated()), id: \.offset) { index, column in
+                    if index > 0 {
+                        Rectangle()
+                            .fill(Color.white.opacity(0.1))
+                            .frame(width: 1)
+                            .padding(.vertical, 10)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(Array(column.enumerated()), id: \.element) { offset, entry in
+                            OverflowEntryView(model: model, entry: entry, isFirst: offset == 0)
                         }
                     }
+                    .padding(MenuMetrics.padding)
+                    .frame(width: 220, alignment: .top)
                 }
-                .padding(MenuMetrics.padding)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(width: 220)
-            .frame(maxHeight: OverflowButton.maxHeight)
+            .fixedSize(horizontal: false, vertical: true)
             .environment(\.colorScheme, .dark)
+        }
+    }
+}
+
+struct OverflowEntryView: View {
+    let model: EditorModel
+    let entry: OverflowEntry
+    let isFirst: Bool
+
+    var body: some View {
+        let model = model
+        switch entry {
+        case .section(let section):
+            if !isFirst {
+                Divider()
+                    .padding(.vertical, 4)
+            }
+            Text(section.title.uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.45))
+                .padding(.horizontal, 10)
+                .padding(.top, 2)
+        case .groupHeader(let group):
+            Text(GroupButton.title(group))
+                .font(.system(size: 11))
+                .foregroundStyle(Color.white.opacity(0.5))
+                .padding(.horizontal, 10)
+                .padding(.top, 6)
+        case .tool(let id):
+            if let descriptor = model.descriptor(id) {
+                MenuRow(model: model, id: "row.overflow.\(id.rawValue)", isOn: model.currentTool == id) {
+                    model.fromToolbar {
+                        model.selectTool(id)
+                        model.openMenu = nil
+                    }
+                } label: {
+                    Image(systemName: descriptor.symbol)
+                        .font(.system(size: 15))
+                        .frame(width: 22)
+                    Text(descriptor.name)
+                        .font(.system(size: 13))
+                    Spacer(minLength: 8)
+                    Keycap(text: descriptor.key.uppercased())
+                }
+            }
+        case .control(let control):
+            OverflowControlRow(model: model, control: control)
         }
     }
 }
