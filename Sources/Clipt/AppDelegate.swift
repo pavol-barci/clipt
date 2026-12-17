@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var flow: CaptureFlow?
     private var capturer: ScreenCaptureKitCapturer?
     private var settingsWindow: SettingsWindowController?
+    private let installCleanup = InstallCleanup()
     private let hotkeys = CarbonHotkeyRegistrar()
     private var statusMenu: StatusMenu?
     private let settingsSlot = SettingsSlot.app(store: UserDefaultsSettingsStore())
@@ -49,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onHide: { [weak self] in self?.setMenuBarIconShown(false) }
         )
         settingsWindow = SettingsWindowController(model: SettingsModel(host: self, loginItem: SystemLoginItem(), build: build))
+        installCleanup.run()
         if !settings.showMenuBarIcon {
             log.notice("Menu bar icon hidden; open Clipt again to show it")
         }
