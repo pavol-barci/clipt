@@ -199,25 +199,32 @@ struct EditingToolbarContent: View {
 
     var body: some View {
         let model = model
-        ForEach(model.toolbarItems, id: \.self) { item in
-            EditableItemView(model: model, item: item)
-        }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 2) {
+                ForEach(model.toolbarItems, id: \.self) { item in
+                    EditableItemView(model: model, item: item)
+                }
 
-        ToolbarSeparator()
+                ToolbarSeparator()
 
-        Text("Hidden")
-            .font(.system(size: 11))
-            .foregroundStyle(Color.white.opacity(0.5))
-            .padding(.trailing, 6)
+                Text("Hidden")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color.white.opacity(0.5))
+                    .fixedSize()
+                    .padding(.trailing, 6)
 
-        if model.hiddenItems.isEmpty {
-            Text("Click − to hide an item")
-                .font(.system(size: 12))
-                .foregroundStyle(Color.white.opacity(0.6))
-        } else {
-            ForEach(model.hiddenItems, id: \.self) { item in
-                HiddenItemView(model: model, item: item)
+                if model.hiddenItems.isEmpty {
+                    Text("Click − to hide an item")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.white.opacity(0.6))
+                        .fixedSize()
+                } else {
+                    ForEach(model.hiddenItems, id: \.self) { item in
+                        HiddenItemView(model: model, item: item)
+                    }
+                }
             }
+            .padding(.vertical, 8)
         }
 
         Spacer(minLength: 12)
@@ -227,6 +234,7 @@ struct EditingToolbarContent: View {
         } label: {
             Text("Reset to Default")
                 .font(.system(size: 12))
+                .fixedSize()
                 .foregroundStyle(Color.white.opacity(0.8))
                 .padding(.horizontal, 8)
                 .frame(height: 30)
@@ -240,6 +248,7 @@ struct EditingToolbarContent: View {
         } label: {
             Text("Done")
                 .font(.system(size: 13, weight: .semibold))
+                .fixedSize()
                 .foregroundStyle(.white)
                 .padding(.horizontal, 16)
                 .frame(height: 30)
@@ -251,6 +260,7 @@ struct EditingToolbarContent: View {
 }
 
 struct OverflowButton: View {
+    static let maxHeight: CGFloat = 440
     let model: EditorModel
 
     var body: some View {
@@ -265,49 +275,53 @@ struct OverflowButton: View {
         }
         .popover(isPresented: model.isOpen(.overflow), arrowEdge: .bottom) {
             let entries = model.overflowEntries
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(entries, id: \.self) { entry in
-                    switch entry {
-                    case .section(let section):
-                        if entry != entries.first {
-                            Divider()
-                                .padding(.vertical, 4)
-                        }
-                        Text(section.title.uppercased())
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(Color.white.opacity(0.45))
-                            .padding(.horizontal, 10)
-                            .padding(.top, 2)
-                    case .groupHeader(let group):
-                        Text(GroupButton.title(group))
-                            .font(.system(size: 11))
-                            .foregroundStyle(Color.white.opacity(0.5))
-                            .padding(.horizontal, 10)
-                            .padding(.top, 6)
-                    case .tool(let id):
-                        if let descriptor = model.descriptor(id) {
-                            MenuRow(model: model, id: "row.overflow.\(id.rawValue)", isOn: model.currentTool == id) {
-                                model.fromToolbar {
-                                    model.selectTool(id)
-                                    model.openMenu = nil
-                                }
-                            } label: {
-                                Image(systemName: descriptor.symbol)
-                                    .font(.system(size: 15))
-                                    .frame(width: 22)
-                                Text(descriptor.name)
-                                    .font(.system(size: 13))
-                                Spacer(minLength: 8)
-                                Keycap(text: descriptor.key.uppercased())
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(entries, id: \.self) { entry in
+                        switch entry {
+                        case .section(let section):
+                            if entry != entries.first {
+                                Divider()
+                                    .padding(.vertical, 4)
                             }
+                            Text(section.title.uppercased())
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(Color.white.opacity(0.45))
+                                .padding(.horizontal, 10)
+                                .padding(.top, 2)
+                        case .groupHeader(let group):
+                            Text(GroupButton.title(group))
+                                .font(.system(size: 11))
+                                .foregroundStyle(Color.white.opacity(0.5))
+                                .padding(.horizontal, 10)
+                                .padding(.top, 6)
+                        case .tool(let id):
+                            if let descriptor = model.descriptor(id) {
+                                MenuRow(model: model, id: "row.overflow.\(id.rawValue)", isOn: model.currentTool == id) {
+                                    model.fromToolbar {
+                                        model.selectTool(id)
+                                        model.openMenu = nil
+                                    }
+                                } label: {
+                                    Image(systemName: descriptor.symbol)
+                                        .font(.system(size: 15))
+                                        .frame(width: 22)
+                                    Text(descriptor.name)
+                                        .font(.system(size: 13))
+                                    Spacer(minLength: 8)
+                                    Keycap(text: descriptor.key.uppercased())
+                                }
+                            }
+                        case .control(let control):
+                            OverflowControlRow(model: model, control: control)
                         }
-                    case .control(let control):
-                        OverflowControlRow(model: model, control: control)
                     }
                 }
+                .padding(6)
             }
-            .padding(6)
+            .scrollBounceBehavior(.basedOnSize)
             .frame(width: 220)
+            .frame(maxHeight: OverflowButton.maxHeight)
             .environment(\.colorScheme, .dark)
         }
     }
@@ -332,7 +346,7 @@ struct OverflowControlRow: View {
         case .width:
             WidthRows(model: model)
         case .colour:
-            ColorMenu(model: model)
+            ColorMenu(model: model, inset: 10)
         case .pointerColour:
             HStack(spacing: 10) {
                 ColorReadout(color: model.hoverColor, textOpacity: 0.7)

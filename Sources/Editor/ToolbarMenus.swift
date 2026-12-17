@@ -288,6 +288,7 @@ struct ColorReadout: View {
 
 struct ColorMenu: View {
     let model: EditorModel
+    var inset: CGFloat = 12
 
     var body: some View {
         let model = model
@@ -326,7 +327,7 @@ struct ColorMenu: View {
             .buttonStyle(ToolbarPressStyle())
             .rowHover(model, "row.more-colours")
         }
-        .padding(12)
+        .padding(inset)
         .environment(\.colorScheme, .dark)
     }
 }
