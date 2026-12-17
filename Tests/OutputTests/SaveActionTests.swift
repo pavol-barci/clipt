@@ -26,6 +26,11 @@ final class FakeDestination: SaveDestination {
     }
 }
 
+@MainActor
+final class FailureCount {
+    var value = 0
+}
+
 @Suite struct SaveActionTests {
     private func folder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("clipt-test-\(UUID().uuidString)")
@@ -38,8 +43,10 @@ final class FakeDestination: SaveDestination {
         defer { try? FileManager.default.removeItem(at: dir) }
         let file = dir.appendingPathComponent("a.png")
         let destination = FakeDestination((file, .png))
-        let result = await SaveAction(destination: destination).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
+        let failures = FailureCount()
+        let result = await SaveAction(destination: destination, failed: { _ in failures.value += 1 }).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
         #expect(result == .close)
+        #expect(failures.value == 0)
         #expect(try Data(contentsOf: file).prefix(4) == Data([0x89, 0x50, 0x4E, 0x47]))
         let name = try #require(destination.suggestedName)
         #expect(name.hasPrefix("Clipt "))
@@ -51,28 +58,32 @@ final class FakeDestination: SaveDestination {
         let dir = try folder()
         defer { try? FileManager.default.removeItem(at: dir) }
         let file = dir.appendingPathComponent("a.jpg")
-        let result = await SaveAction(destination: FakeDestination((file, .jpeg))).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
+        let result = await SaveAction(destination: FakeDestination((file, .jpeg)), failed: { _ in }).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
         #expect(result == .close)
         #expect(try Data(contentsOf: file).prefix(3) == Data([0xFF, 0xD8, 0xFF]))
     }
 
     @Test @MainActor func cancelStays() async {
-        let result = await SaveAction(destination: FakeDestination(nil)).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
+        let failures = FailureCount()
+        let result = await SaveAction(destination: FakeDestination(nil), failed: { _ in failures.value += 1 }).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
         #expect(result == .stay)
+        #expect(failures.value == 0)
     }
 
     @Test @MainActor func failedWriteStays() async throws {
         let dir = try folder()
         defer { try? FileManager.default.removeItem(at: dir) }
         let file = dir.appendingPathComponent("missing-dir").appendingPathComponent("a.png")
-        let result = await SaveAction(destination: FakeDestination((file, .png))).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
+        let failures = FailureCount()
+        let result = await SaveAction(destination: FakeDestination((file, .png)), failed: { _ in failures.value += 1 }).perform(image: TestImage.solid(width: 6, height: 3), context: ActionContext(window: nil))
         #expect(result == .stay)
+        #expect(failures.value == 1)
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 
     @Test @MainActor func cancelForwardsToTheDestination() {
         let destination = FakeDestination(nil)
-        SaveAction(destination: destination).cancel()
+        SaveAction(destination: destination, failed: { _ in }).cancel()
         #expect(destination.cancels == 1)
     }
 }

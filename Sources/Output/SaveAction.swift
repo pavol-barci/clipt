@@ -17,11 +17,25 @@ public final class SaveAction: EditorAction {
 
     private let destination: any SaveDestination
     private let now: @MainActor () -> Date
+    private let failed: @MainActor (NSWindow?) -> Void
     private let log = Log.logger("output")
 
-    public init(destination: any SaveDestination = SavePanelDestination(), now: @escaping @MainActor () -> Date = Date.init) {
+    public init(destination: any SaveDestination = SavePanelDestination(), now: @escaping @MainActor () -> Date = Date.init, failed: @escaping @MainActor (NSWindow?) -> Void = SaveAction.showFailure) {
         self.destination = destination
         self.now = now
+        self.failed = failed
+    }
+
+    public static func showFailure(_ window: NSWindow?) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Couldn't save the image"
+        alert.informativeText = "Clipt couldn't write the file. Try another folder or name."
+        if let window {
+            alert.beginSheetModal(for: window, completionHandler: nil)
+        } else {
+            alert.runModal()
+        }
     }
 
     public func cancel() {
@@ -36,12 +50,14 @@ public final class SaveAction: EditorAction {
         }
         guard let data = ImageEncoder.encode(image, as: choice.format) else {
             log.error("Save failed: \(choice.format.title, privacy: .public) encoding")
+            failed(context.window)
             return .stay
         }
         do {
             try data.write(to: choice.url)
         } catch {
             log.error("Save failed: write error")
+            failed(context.window)
             return .stay
         }
         log.info("Saved \(choice.format.title, privacy: .public) \(image.width, privacy: .public)×\(image.height, privacy: .public) px, \(data.count / 1024, privacy: .public) KB")
