@@ -87,7 +87,7 @@ import StandardTools
         m.selectTool(ArrowTool.descriptor.id)
         m.selectWidth(4)
         m.selectColor(StyleColor.presets[3])
-        let expected = EditorPreferences(toolID: "arrow", shapeToolID: "arrow", colorHex: "#57A773", customColorHex: nil, widthIndex: 4)
+        let expected = EditorPreferences(toolID: "arrow", shapeToolID: "arrow", colorHex: "#57A773", customColorHex: nil, widthIndex: 4, toolbarOrder: ["tool.brush", "group.shapes"])
         #expect(m.preferences == expected)
         let restored = model(expected)
         #expect(restored.currentTool == m.currentTool)
