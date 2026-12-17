@@ -13,12 +13,13 @@ concurrency:
 jobs:
   release:
     runs-on: macos-26
-    env:
-      KEYCHAIN: ${{ runner.temp }}/clipt-signing.keychain-db
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Name the signing keychain
+        run: echo "KEYCHAIN=$RUNNER_TEMP/clipt-signing.keychain-db" >> "$GITHUB_ENV"
 
       - name: Read the version
         id: version
