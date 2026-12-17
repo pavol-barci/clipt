@@ -34,6 +34,7 @@ struct ToolbarItemIcon: View {
         case .space:
             Text("Space")
                 .font(.system(size: 11))
+                .fixedSize()
                 .foregroundStyle(Color.white.opacity(0.6))
                 .frame(width: 56, height: 24)
                 .overlay(Capsule().stroke(Color.white.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
@@ -100,6 +101,7 @@ struct ControlPreview: View {
             Text("Copy")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
+                .fixedSize()
                 .padding(.horizontal, 16)
                 .frame(height: 30)
                 .background(Capsule().fill(Color.accentColor.opacity(0.7)))

@@ -51,6 +51,7 @@ struct CopyButton: View {
             Text("Copy")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
+                .fixedSize()
                 .padding(.horizontal, 16)
                 .frame(height: 30)
                 .background(Capsule().fill(Color.accentColor))
