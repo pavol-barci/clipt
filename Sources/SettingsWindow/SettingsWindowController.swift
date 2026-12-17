@@ -11,6 +11,7 @@ public final class SettingsWindowController {
     private var host: NSView?
     private var keyObserver: (any NSObjectProtocol)?
     private var activationObserver: (any NSObjectProtocol)?
+    private var activeObserver: (any NSObjectProtocol)?
     public var othersOpen: @MainActor () -> Bool = { false }
     private let log = Log.logger("settings")
 
@@ -34,11 +35,23 @@ public final class SettingsWindowController {
         NSApp.activate()
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
+        clearActiveObserver()
+        if !NSApp.isActive {
+            activeObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self, weak window] _ in
+                MainActor.assumeIsolated {
+                    if let window, window.isVisible {
+                        window.makeKeyAndOrderFront(nil)
+                    }
+                    self?.clearActiveObserver()
+                }
+            }
+        }
         log.info("Settings opened")
     }
 
     public func close() {
         guard let window, window.isVisible else { return }
+        clearActiveObserver()
         model.windowClosed()
         window.orderOut(nil)
         window.level = .normal
@@ -46,6 +59,13 @@ public final class SettingsWindowController {
             NSApp.hide(nil)
         }
         log.info("Settings closed")
+    }
+
+    private func clearActiveObserver() {
+        if let activeObserver {
+            NotificationCenter.default.removeObserver(activeObserver)
+        }
+        activeObserver = nil
     }
 
     private func makeWindow() -> SettingsPanel {
