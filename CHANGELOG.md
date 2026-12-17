@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-17
+
+### Changed
+
+- Selected tools, menu rows and the ••• button (while a hidden tool is in use)
+  show a pale blue icon on a blue-tinted tile, a fixed blue that reads clearly
+  on light and dark screenshots instead of the system accent colour.
+
 ## [1.1.4] - 2026-12-17
 
 ### Fixed
