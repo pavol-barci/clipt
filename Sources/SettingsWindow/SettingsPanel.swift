@@ -50,6 +50,10 @@ final class SettingsPanel: NSWindow {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if let model, model.isRecording, event.type == .keyDown {
+            model.record(keyCode: event.keyCode, modifiers: Self.modifiers(event.modifierFlags), isModifierKey: false)
+            return true
+        }
         if Self.isCommandOnly(event.modifierFlags), event.charactersIgnoringModifiers?.lowercased() == "w" {
             onClose?()
             return true
