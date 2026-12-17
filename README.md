@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.8.0
+**Version:** 0.9.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -53,7 +53,7 @@ So far:
   the glass border to move the window. Closing returns you to the app you were
   in. The shortcut does nothing while the editor is open.
 - **Toolbar:** × · brush · shapes (shows the last shape used; ▾ lists all four)
-  · text · hide (shows the last hide tool used; ▾ lists both) · width ▾ (six
+  · text · hide (shows the last hide tool used; ▾ lists both) · select text · width ▾ (six
   line widths) · colour control · undo · redo · share · save · **Copy**. Buttons
   light up under the pointer; rest on one to see its name, shortcut and what
   it does.
@@ -67,6 +67,12 @@ So far:
   it. The text uses the current colour, and widths 1–6 give sizes 13, 16, 20,
   26, 34 and 44 pt. While typing, ⌘Z undoes typing and ⌘V pastes plain text;
   ⌘C or **Copy** keeps the text and copies. Typed text is never logged.
+- **Select text:** click the text-viewfinder button after the tools (or hold
+  ⌥) and drag across text in the screenshot, as with macOS Live Text. ⌘C
+  copies the selected text and keeps the editor open; with nothing selected,
+  ⌘C copies the image as usual. Esc or picking a tool leaves the mode. Text
+  under a Redact box can't be selected. The text is read on the Mac and never
+  logged; if there is none, the button's tip says so.
 - **Hide content:** **Redact** (X) covers the dragged box with solid black and
   is safe for secrets. **Pixelate** (P) turns it into blocks of at least 9 pt;
   it can sometimes be reversed, so use Redact for passwords. Pixelate always
@@ -82,7 +88,7 @@ So far:
 
   | Key | In the editor |
   |---|---|
-  | ⌘C | Copy the marked-up image and close |
+  | ⌘C | Copy the marked-up image and close, or the selected text (stays open) |
   | ⌘S | Save as PNG or JPEG and close |
   | ⌘Z / ⇧⌘Z | Undo / redo |
   | ⌘W | Discard and close |
@@ -94,6 +100,7 @@ So far:
   | Shift while dragging | Square, circle, arrow in 45° steps |
   | 1–6 | Line width |
   | Tab | Take the colour under the pointer |
+  | ⌥ (hold) | Select text |
 - Pressing the shortcut again while a capture is open does nothing; while the
   preview shows, it closes the preview and starts a new capture.
 - Menu-bar icon (Clipt's corner-bracket mark) with **Capture ⇧⌘2**, **Hide Menu
@@ -109,7 +116,7 @@ So far:
 
 Settings (the shortcut, frosted or dimmed background, frost amount, preview
 duration, what Esc does in the editor, the menu bar icon) are stored already
-but can only be changed once the Settings window arrives (0.9.0). Defaults:
+but can only be changed once the Settings window arrives (0.10.0). Defaults:
 ⇧⌘2, frosted, frost 4, preview 5 s, Esc discards, icon shown.
 
 ### Permissions and entitlements
@@ -240,6 +247,9 @@ macros, so the tests use the native one.
 - [`spike/probe/`](spike/probe/README.md): a throwaway app that proved the
   sandboxed capture flow works; results in
   [`spike/probe/RESULTS.md`](spike/probe/RESULTS.md).
+- [`spike/livetext/`](spike/livetext/README.md): a throwaway app that proved
+  Live Text selection works over Clipt's canvas in the sandbox; results in
+  [`spike/livetext/RESULTS.md`](spike/livetext/RESULTS.md).
 
 ## Roadmap
 
@@ -257,12 +267,12 @@ Build order from the design:
    colour under the pointer (no magnifier), Tab takes it
 6. ~~Text and hiding~~ (0.6.0): text, Redact, Pixelate
 7. ~~Share and save~~ (0.7.0)
-8. ~~Customisable toolbar~~ (0.8.0): reorder, hide, hidden tools in a ▾ menu;
-   next, if it stays small, selecting text in the screenshot with macOS's own
-   Live Text (0.8.x)
-9. Settings window (0.9.0): shortcut recorder, launch at login, background,
+8. ~~Customisable toolbar~~ (0.8.0): reorder, hide, hidden tools in a ▾ menu
+9. ~~Select text~~ (0.9.0): select and copy text in the screenshot with macOS's
+   own Live Text
+10. Settings window (0.10.0): shortcut recorder, launch at login, background,
    frost, preview duration, Esc in the editor, show menu bar icon
-10. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
+11. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
    installed
 
 Later ideas: a magnifier loupe in the overlay, editing shapes after drawing.

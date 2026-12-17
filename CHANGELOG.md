@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-17
+
+### Added
+
+- Select Text: the text-viewfinder button after the tools, or hold ⌥, to
+  select text in the screenshot with macOS's own Live Text. ⌘C copies the
+  selected text as plain text and keeps the editor open; with nothing
+  selected, ⌘C copies the image and closes as before. Esc or any tool leaves
+  the mode.
+- Text under a Redact box is never selectable: the marked-up image is what
+  gets read, again after every change to the marks.
+- Reading happens on the Mac; recognised or copied text is never logged.
+
 ## [0.8.0] - 2026-12-17
 
 ### Added
