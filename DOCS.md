@@ -40,7 +40,8 @@ is in the [README](README.md).
   and closes once the image is sent; dismissing the menu keeps the editor
   open. **Save** (⌘S) asks where, named `Clipt YYYY-MM-DD at HH.MM.SS`, as PNG
   or JPEG (pick it in Format); it closes after writing the file and stays open
-  if you cancel. Share always sends PNG. Text you are still typing is included.
+  if you cancel. If the file can't be written, an alert says so and the editor
+  stays open with your marks. Share always sends PNG. Text you are still typing is included.
   × or ⌘W discards everything; the clipboard keeps the original capture.
   Esc closes too and, by default, discards (a stored setting can make it copy
   instead, in Settings). Drag the toolbar's empty area or

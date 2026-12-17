@@ -2,7 +2,7 @@
 
 **Shortcut. Drag. It's on your clipboard.**
 
-**Version:** 0.11.3
+**Version:** 1.0.0
 
 ![Clipt: press the shortcut, drag an area, and the capture lands on the clipboard with a preview in the notch](assets/demo.webp)
 
@@ -65,10 +65,11 @@ in **[DOCS.md](DOCS.md)**.
 
 Done: capture to the clipboard (0.2), notch preview (0.3), the markup editor
 (0.4–0.6), share and save (0.7), the customisable toolbar (0.8), select text
-with Live Text (0.9), Settings (0.10) and the shareable disk image (0.11). The
-full history is in [CHANGELOG.md](CHANGELOG.md).
+with Live Text (0.9), Settings (0.10), the shareable disk image (0.11) and a
+polish pass for 1.0. The full history is in [CHANGELOG.md](CHANGELOG.md).
 
-Next: 1.0.0 once the disk image has been tried on more Macs.
+Next: 1.1, a fully editable toolbar: every button can be hidden or moved
+anywhere, and hidden ones wait in the overflow menu, grouped like the toolbar.
 
 Ideas: a magnifier loupe in the overlay, editing shapes after drawing, hover
 tips drawn inside the editor's glass, a soft shadow under the editor.

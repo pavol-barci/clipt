@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
+The first stable release: everything from 0.1 to 0.11, plus a polish pass.
+
+### Fixed
+
+- With Caps Lock on, ⌘V, ⌘X and ⌘A in the editor's text box and ⌘W in Settings
+  work again.
+- ⌘C, ⌘V, ⌘X, ⌘A and ⌘Z work in the Save panel's name field. Recording a
+  shortcut in Settings still takes every key.
+- Letters that aren't a tool shortcut, and Shift-Tab, no longer beep or move
+  focus around the toolbar.
+- The colour under the pointer clears when you switch to another app.
+- The editor's tool, colour, width and toolbar layout are saved as you change
+  them, so quitting Clipt with the editor open keeps them.
+- A save that fails shows an alert instead of doing nothing.
+- Text notes turn Windows-style and other unusual line breaks into normal ones
+  and drop blank lines at the end.
+- A perfectly flat redact or pixelate drag no longer adds an invisible mark.
+- The **Tab** hint next to the pointer colour stays on one line.
+
 ## [0.11.3] - 2026-12-17
 
 ### Fixed
