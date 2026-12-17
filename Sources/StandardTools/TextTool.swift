@@ -1,5 +1,6 @@
 import Annotation
 import CoreGraphics
+import Foundation
 import ToolAPI
 
 public struct TextTool: Tool {
@@ -17,11 +18,21 @@ public struct TextTool: Tool {
         annotation
     }
 
+    static func tidy(_ text: String) -> String {
+        var normalised = text.replacingOccurrences(of: "\r\n", with: "\n")
+        for separator in ["\r", "\u{2028}", "\u{2029}"] {
+            normalised = normalised.replacingOccurrences(of: separator, with: "\n")
+        }
+        var lines = normalised.components(separatedBy: "\n")
+        while lines.count > 1, let last = lines.last, last.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.removeLast()
+        }
+        return lines.joined(separator: "\n")
+    }
+
     public func finish(_ annotation: any Annotation) -> (any Annotation)? {
         guard var note = annotation as? TextNote, !note.isBlank else { return nil }
-        while note.text.hasSuffix("\n") {
-            note.text.removeLast()
-        }
+        note.text = Self.tidy(note.text)
         return note
     }
 }

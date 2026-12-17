@@ -17,4 +17,15 @@ import ToolAPI
         #expect(TextTool.descriptor.key == "t" && TextTool.descriptor.group == nil)
         #expect(tool.interaction == .placeText)
     }
+
+    @Test func finishTidiesLineBreaks() throws {
+        let tool = TextTool()
+        var note = try #require(tool.begin(at: .zero, style: Style(color: .presets[0], widthIndex: 2, pixelsPerPoint: 1), modifiers: []) as? TextNote)
+        note.text = "a\r\nb\rc\u{2028}d\u{2029}e"
+        #expect((tool.finish(note) as? TextNote)?.text == "a\nb\nc\nd\ne")
+        note.text = "hi  there\n  \n\t\n"
+        #expect((tool.finish(note) as? TextNote)?.text == "hi  there")
+        note.text = "\nhi"
+        #expect((tool.finish(note) as? TextNote)?.text == "\nhi")
+    }
 }
