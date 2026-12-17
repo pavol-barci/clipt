@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let settingsSlot = SettingsSlot.app(store: UserDefaultsSettingsStore())
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.mainMenu = MainMenu.make()
         let build = BuildInfo.current
         log.notice("Clipt \(build.displayString, privacy: .public) starting")
         settings = settingsSlot.load(AppSettings.self).clamped()
