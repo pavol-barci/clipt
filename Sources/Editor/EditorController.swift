@@ -64,6 +64,11 @@ public final class EditorController {
         toolbar.sizingOptions = []
         content.addSubview(toolbar)
         content.addSubview(canvas)
+        let tray = NSHostingView(rootView: EditingTray(model: model))
+        tray.frame = CGRect(x: EditorGeometry.trayInset, y: size.height - EditorGeometry.toolbarHeight - EditorGeometry.trayHeight - 4, width: size.width - EditorGeometry.trayInset * 2, height: EditorGeometry.trayHeight)
+        tray.sizingOptions = []
+        tray.isHidden = true
+        content.addSubview(tray)
         glass.contentView = content
         let shape = NSView(frame: glass.bounds)
         shape.wantsLayer = true
@@ -106,7 +111,8 @@ public final class EditorController {
                 model?.tipDue(id)
             }
         }
-        model.onEditingChanged = { [weak self] in
+        model.onEditingChanged = { [weak self, weak tray, weak model] in
+            tray?.isHidden = !(model?.isEditingToolbar ?? false)
             self?.focusCanvas()
         }
         model.onTipChanged = { [weak self] tip in

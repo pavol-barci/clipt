@@ -58,9 +58,11 @@ is in the [README](README.md).
 - **Customise the toolbar:** right-click the toolbar and choose **Edit
   Toolbar…**. Everything except × can be dragged anywhere, across the
   dividers: tools, select text, width, colour, pointer colour, undo, redo,
-  share, save and Copy, and the dividers and the gap before share too. Click −
-  to hide an item and + to bring it back, **Reset to Default** to start over,
-  then **Done** (or Esc). Dividers that would end up at an edge, next to each
+  share, save and Copy, and the dividers and the gap before share too. While
+  editing, every item shows as a compact tile so the whole toolbar fits, and a
+  tray below it holds the hidden items, **Reset to Default** and **Done**.
+  Click − to hide an item and + in the tray to bring it back, then **Done** (or
+  Esc). Dividers that would end up at an edge, next to each
   other or next to the gap aren't drawn. Hidden items wait in a ▾ at the right
   end of the toolbar (tinted while a hidden tool is in use), grouped under
   Tools, Style, History and Output: width and colour show their choices there,

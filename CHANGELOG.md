@@ -13,7 +13,9 @@ All notable changes to this project are documented here. The format follows
 - Edit Toolbar… now covers the whole toolbar. Everything except × can be
   hidden or dragged anywhere, across the dividers: tools, Select Text, Width,
   Colour, the pointer colour, Undo, Redo, Share, Save and Copy. The two
-  dividers and the gap before Share can be moved too.
+  dividers and the gap before Share can be moved too. While editing, every
+  item is a compact tile so the whole toolbar fits, and a tray below it holds
+  the hidden items, Reset to Default and Done.
 - Hidden items wait in the ▾ menu at the right end of the toolbar, grouped
   under Tools, Style, History and Output. Width and Colour show their choices
   there, and Undo, Redo, Share, Save and Copy are rows with their shortcuts.

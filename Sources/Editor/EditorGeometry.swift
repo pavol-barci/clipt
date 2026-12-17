@@ -7,6 +7,8 @@ public struct EditorLayout: Equatable, Sendable {
 
 public enum EditorGeometry {
     public static let toolbarHeight: CGFloat = 64
+    public static let trayHeight: CGFloat = 52
+    public static let trayInset: CGFloat = 12
     public static let stageTop: CGFloat = 2
     public static let stagePadding: CGFloat = 22
     public static let minimumWidth: CGFloat = 920

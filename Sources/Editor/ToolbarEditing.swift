@@ -33,10 +33,10 @@ struct ToolbarItemIcon: View {
                 .frame(width: 14)
         case .space:
             Text("Space")
-                .font(.system(size: 11))
+                .font(.system(size: 10))
                 .fixedSize()
                 .foregroundStyle(Color.white.opacity(0.6))
-                .frame(width: 56, height: 24)
+                .frame(width: 46, height: 24)
                 .overlay(Capsule().stroke(Color.white.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
         }
     }
@@ -70,25 +70,14 @@ struct ControlPreview: View {
         case .selectText:
             icon("text.viewfinder")
         case .width:
-            HStack(spacing: 6) {
-                Capsule()
-                    .frame(width: 20, height: WidthButton.thickness(model.style.widthIndex, cap: 10))
-                    .frame(width: 22)
-                ChevronMark()
-            }
-            .padding(.horizontal, 8)
+            Capsule()
+                .frame(width: 20, height: WidthButton.thickness(model.style.widthIndex, cap: 10))
+                .frame(minWidth: 38)
         case .colour:
-            HStack(spacing: 8) {
-                ColorReadout(color: model.style.color, textOpacity: 0.9)
-                ChevronMark()
-            }
-            .padding(.horizontal, 4)
+            Swatch(color: model.style.color, size: 18)
+                .frame(minWidth: 38)
         case .pointerColour:
-            HStack(spacing: 4) {
-                ColorReadout(color: nil, textOpacity: 0.7)
-                Keycap(text: "Tab")
-            }
-            .padding(.horizontal, 4)
+            icon("eyedropper")
         case .undo:
             icon("arrow.uturn.backward")
         case .redo:
@@ -99,12 +88,13 @@ struct ControlPreview: View {
             icon("square.and.arrow.down")
         case .copy:
             Text("Copy")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.white)
                 .fixedSize()
-                .padding(.horizontal, 16)
-                .frame(height: 30)
+                .padding(.horizontal, 9)
+                .frame(height: 22)
                 .background(Capsule().fill(Color.accentColor.opacity(0.7)))
+                .frame(minWidth: 38)
         }
     }
 
@@ -201,22 +191,28 @@ struct EditingToolbarContent: View {
 
     var body: some View {
         let model = model
-        ScrollView(.horizontal, showsIndicators: false) {
+        ForEach(model.toolbarItems, id: \.self) { item in
+            EditableItemView(model: model, item: item)
+        }
+        Spacer(minLength: 0)
+    }
+}
+
+struct EditingTray: View {
+    let model: EditorModel
+
+    var body: some View {
+        let model = model
+        if model.isEditingToolbar {
             HStack(spacing: 2) {
-                ForEach(model.toolbarItems, id: \.self) { item in
-                    EditableItemView(model: model, item: item)
-                }
-
-                ToolbarSeparator()
-
                 Text("Hidden")
                     .font(.system(size: 11))
                     .foregroundStyle(Color.white.opacity(0.5))
                     .fixedSize()
-                    .padding(.trailing, 6)
+                    .padding(.trailing, 8)
 
                 if model.hiddenItems.isEmpty {
-                    Text("Click − to hide an item")
+                    Text("Click − on an item to hide it")
                         .font(.system(size: 12))
                         .foregroundStyle(Color.white.opacity(0.6))
                         .fixedSize()
@@ -225,39 +221,44 @@ struct EditingToolbarContent: View {
                         HiddenItemView(model: model, item: item)
                     }
                 }
+
+                Spacer(minLength: 12)
+
+                Button {
+                    model.resetToolbar()
+                } label: {
+                    Text("Reset to Default")
+                        .font(.system(size: 12))
+                        .fixedSize()
+                        .foregroundStyle(Color.white.opacity(0.8))
+                        .padding(.horizontal, 8)
+                        .frame(height: 30)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 6)
+
+                Button {
+                    model.endEditingToolbar()
+                } label: {
+                    Text("Done")
+                        .font(.system(size: 13, weight: .semibold))
+                        .fixedSize()
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .frame(height: 30)
+                        .background(Capsule().fill(Color.accentColor))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
-            .padding(.vertical, 8)
+            .padding(.leading, 14)
+            .padding(.trailing, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(white: 0.2).opacity(0.94)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
+            .environment(\.colorScheme, .dark)
         }
-
-        Spacer(minLength: 12)
-
-        Button {
-            model.resetToolbar()
-        } label: {
-            Text("Reset to Default")
-                .font(.system(size: 12))
-                .fixedSize()
-                .foregroundStyle(Color.white.opacity(0.8))
-                .padding(.horizontal, 8)
-                .frame(height: 30)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.trailing, 6)
-
-        Button {
-            model.endEditingToolbar()
-        } label: {
-            Text("Done")
-                .font(.system(size: 13, weight: .semibold))
-                .fixedSize()
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .frame(height: 30)
-                .background(Capsule().fill(Color.accentColor))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
     }
 }
 
