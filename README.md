@@ -124,7 +124,9 @@ change applies at once.
 
 - **Capture shortcut:** click it and press the new keys; Esc cancels. It needs
   ⌘, ⌃ or ⌥. If another app already uses it, Clipt says so and keeps the old
-  one. The old shortcut is paused while you record.
+  one. The old shortcut is paused while you record. Shortcuts macOS itself uses
+  (like ⌘⇧4) never reach Clipt; turn them off in System Settings → Keyboard →
+  Keyboard Shortcuts first.
 - **Launch at login:** on or off; if macOS asks for approval, **Open** goes to
   System Settings → Login Items.
 - **Selection:** Frosted or Dimmed background, and the frost amount 0–16.
