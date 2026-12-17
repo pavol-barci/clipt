@@ -47,54 +47,22 @@ struct ToolbarView: View {
         .toolbarTip(model, .close)
         .padding(.trailing, 12)
 
-        ForEach(model.toolbarItems, id: \.self) { item in
-            ToolbarItemView(model: model, item: item)
+        ForEach(ToolbarLayout.drawn(model.toolbarItems), id: \.self) { item in
+            switch item {
+            case .tool, .group:
+                ToolbarItemView(model: model, item: item)
+            case .control(let control):
+                ToolbarControlView(model: model, control: control)
+            case .divider:
+                ToolbarSeparator()
+            case .space:
+                Spacer(minLength: 12)
+            }
         }
         if !model.hiddenItems.isEmpty {
             OverflowButton(model: model)
+                .padding(.leading, 4)
         }
-        SelectTextButton(model: model)
-
-        ToolbarSeparator()
-
-        WidthButton(model: model)
-        ColorControl(model: model)
-
-        ToolbarSeparator()
-
-        ToolbarIconButton(model: model, tip: .undo, symbol: "arrow.uturn.backward", isOn: false, isEnabled: model.canUndo) {
-            model.fromToolbar { model.onCommand?(.undo) }
-        }
-        ToolbarIconButton(model: model, tip: .redo, symbol: "arrow.uturn.forward", isOn: false, isEnabled: model.canRedo) {
-            model.fromToolbar { model.onCommand?(.redo) }
-        }
-
-        Spacer(minLength: 12)
-
-        ToolbarIconButton(model: model, tip: .share, symbol: "square.and.arrow.up", isOn: false, isEnabled: true) {
-            model.fromToolbar { model.onCommand?(.share) }
-        }
-        .background(ShareAnchorView(model: model))
-        ToolbarIconButton(model: model, tip: .save, symbol: "square.and.arrow.down", isOn: false, isEnabled: true) {
-            model.fromToolbar { model.onCommand?(.save) }
-        }
-        .padding(.trailing, 6)
-
-        Button {
-            guard model.acceptsToolbarCopy else { return }
-            model.fromToolbar { model.onCommand?(.copy) }
-        } label: {
-            Text("Copy")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .frame(height: 30)
-                .background(Capsule().fill(Color.accentColor))
-                .overlay(Capsule().fill(Color.white.opacity(model.hovered == ToolbarTip.copy.id ? 0.14 : 0)))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .toolbarTip(model, .copy)
     }
 }
 

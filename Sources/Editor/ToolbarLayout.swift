@@ -79,6 +79,10 @@ enum ToolbarItem: Hashable, Sendable {
         }
     }
 
+    var isDivider: Bool {
+        if case .divider = self { true } else { false }
+    }
+
     var canHide: Bool {
         switch self {
         case .divider, .space: false
@@ -186,6 +190,18 @@ struct ToolbarLayout: Equatable {
         var result = items
         let anchor = result.lastIndex { before.contains($0) }
         result.insert(item, at: anchor.map { $0 + 1 } ?? 0)
+        return result
+    }
+
+    static func drawn(_ items: [ToolbarItem]) -> [ToolbarItem] {
+        var result: [ToolbarItem] = []
+        for (index, item) in items.enumerated() {
+            if item.isDivider {
+                guard let previous = result.last, !previous.isDivider, previous != .space else { continue }
+                guard let next = items[(index + 1)...].first(where: { !$0.isDivider }), next != .space else { continue }
+            }
+            result.append(item)
+        }
         return result
     }
 

@@ -153,4 +153,11 @@ enum LayoutFixture {
         #expect(ToolbarItem.control(.share).section == .output)
         #expect(ToolbarItem.space.section == nil)
     }
+
+    @Test func drawnDropsUselessDividers() {
+        let c = ToolbarItem.control(.copy)
+        #expect(ToolbarLayout.drawn([.divider(1), b, .divider(1), .divider(2), c, .divider(2)]) == [b, .divider(1), c])
+        #expect(ToolbarLayout.drawn([b, .divider(1), .space, c]) == [b, .space, c])
+        #expect(ToolbarLayout.drawn([b, .space, .divider(2), c]) == [b, .space, c])
+    }
 }

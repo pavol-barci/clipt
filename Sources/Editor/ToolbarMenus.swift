@@ -205,7 +205,7 @@ struct WidthButton: View {
     }
 }
 
-struct ColorControl: View {
+struct ColourControl: View {
     let model: EditorModel
 
     static func copyHex(_ hex: String) {
@@ -230,12 +230,6 @@ struct ColorControl: View {
             .buttonStyle(ToolbarPressStyle())
             .toolbarTip(model, .hex)
 
-            HStack(spacing: 4) {
-                ColorReadout(color: model.hoverColor, textOpacity: 0.7)
-                Keycap(text: "Tab")
-                    .opacity(model.hoverColor == nil ? 0.4 : 1)
-            }
-
             MenuChevron(model: model, tip: .colors, isOpen: model.openMenu == .color) {
                 model.fromToolbar { model.toggle(.color) }
             }
@@ -243,6 +237,19 @@ struct ColorControl: View {
                 ColorMenu(model: model)
             }
         }
+    }
+}
+
+struct PointerColourView: View {
+    let model: EditorModel
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ColorReadout(color: model.hoverColor, textOpacity: 0.7)
+            Keycap(text: "Tab")
+                .opacity(model.hoverColor == nil ? 0.4 : 1)
+        }
+        .padding(.horizontal, 4)
     }
 }
 
