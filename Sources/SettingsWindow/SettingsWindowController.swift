@@ -23,6 +23,7 @@ public final class SettingsWindowController {
         if !window.isVisible {
             center(window)
         }
+        NSApp.unhide(nil)
         NSApp.activate()
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
