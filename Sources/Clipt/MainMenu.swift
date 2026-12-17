@@ -7,7 +7,7 @@ enum MainMenu {
 
         let appItem = NSMenuItem()
         let appMenu = NSMenu(title: "Clipt")
-        appMenu.addItem(withTitle: "Quit Clipt", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "Quit Clipt", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         appItem.submenu = appMenu
         main.addItem(appItem)
 
