@@ -13,7 +13,7 @@ enum OverflowColumns {
         case .control(.width):
             32 * CGFloat(Style.widths.count)
         case .control(.colour):
-            hasCustomColour ? 156 : 116
+            hasCustomColour ? 182 : 138
         case .control:
             32
         }

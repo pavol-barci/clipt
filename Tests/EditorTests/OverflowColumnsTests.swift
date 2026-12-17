@@ -41,7 +41,7 @@ import ToolAPI
     }
 
     @Test func colourHeightCountsTheCustomRow() {
-        #expect(OverflowColumns.height(.control(.colour), isFirst: true, hasCustomColour: true) == 156)
-        #expect(OverflowColumns.height(.control(.colour), isFirst: true, hasCustomColour: false) == 116)
+        #expect(OverflowColumns.height(.control(.colour), isFirst: true, hasCustomColour: true) == 182)
+        #expect(OverflowColumns.height(.control(.colour), isFirst: true, hasCustomColour: false) == 138)
     }
 }

@@ -44,7 +44,7 @@ public final class SettingsWindowController {
         if !NSApp.isActive {
             activeObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self, weak window] _ in
                 MainActor.assumeIsolated {
-                    if let window, window.isVisible {
+                    if let window, window.isVisible, self?.othersOpen() == false {
                         window.makeKeyAndOrderFront(nil)
                     }
                     self?.clearActiveObserver()
