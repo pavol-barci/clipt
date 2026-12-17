@@ -49,7 +49,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onSettings: { [weak self] in self?.showSettings() },
             onHide: { [weak self] in self?.setMenuBarIconShown(false) }
         )
-        settingsWindow = SettingsWindowController(model: SettingsModel(host: self, loginItem: SystemLoginItem(), build: build))
+        let settingsWindow = SettingsWindowController(model: SettingsModel(host: self, loginItem: SystemLoginItem(), build: build))
+        settingsWindow.othersOpen = { [weak flow] in flow?.isEditorOpen ?? false }
+        flow.othersOpen = { [weak settingsWindow] in settingsWindow?.isVisible ?? false }
+        self.settingsWindow = settingsWindow
         installCleanup.run()
         if !settings.showMenuBarIcon {
             log.notice("Menu bar icon hidden; open Clipt again to show it")

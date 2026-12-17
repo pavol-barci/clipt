@@ -47,7 +47,18 @@ final class CaptureFlow {
         self.editorSlot = editorSlot
     }
 
+    var othersOpen: @MainActor () -> Bool = { false }
+
+    var isEditorOpen: Bool {
+        editor != nil
+    }
+
     func shortcutPressed() {
+        if session.phase == .editing, let editor {
+            NSApp.unhide(nil)
+            editor.show()
+            return
+        }
         if session.phase == .idle || session.phase == .previewing {
             pressedAt = Date()
         }
@@ -201,6 +212,7 @@ final class CaptureFlow {
             self.capture = nil
             self.send(.editorClosed)
         }
+        editor.othersOpen = othersOpen
         self.editor = editor
         editor.show()
     }

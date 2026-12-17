@@ -10,7 +10,13 @@ public final class SettingsWindowController {
     private var window: SettingsPanel?
     private var host: NSView?
     private var keyObserver: (any NSObjectProtocol)?
+    private var activationObserver: (any NSObjectProtocol)?
+    public var othersOpen: @MainActor () -> Bool = { false }
     private let log = Log.logger("settings")
+
+    public var isVisible: Bool {
+        window?.isVisible ?? false
+    }
 
     public init(model: SettingsModel) {
         self.model = model
@@ -24,6 +30,7 @@ public final class SettingsWindowController {
             center(window)
         }
         NSApp.unhide(nil)
+        window.level = .floating
         NSApp.activate()
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
@@ -34,7 +41,10 @@ public final class SettingsWindowController {
         guard let window, window.isVisible else { return }
         model.windowClosed()
         window.orderOut(nil)
-        NSApp.hide(nil)
+        window.level = .normal
+        if !othersOpen() {
+            NSApp.hide(nil)
+        }
         log.info("Settings closed")
     }
 
@@ -64,6 +74,15 @@ public final class SettingsWindowController {
         keyObserver = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.model.refresh()
+            }
+        }
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak window] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            let isOther = app?.processIdentifier != ProcessInfo.processInfo.processIdentifier
+            MainActor.assumeIsolated {
+                if isOther {
+                    window?.level = .normal
+                }
             }
         }
         return window

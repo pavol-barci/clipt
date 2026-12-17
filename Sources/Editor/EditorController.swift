@@ -29,6 +29,7 @@ public final class EditorController {
     private let log = Log.logger("editor")
     private let openedAt = Date()
     private var closed = false
+    public var othersOpen: @MainActor () -> Bool = { false }
 
     public init(
         image: CGImage,
@@ -145,7 +146,9 @@ public final class EditorController {
             window.contentView = nil
             window.close()
         }
-        NSApp.hide(nil)
+        if !othersOpen() {
+            NSApp.hide(nil)
+        }
         log.info("Editor closed: \(String(describing: outcome), privacy: .public), \(self.model.document.items.count, privacy: .public) marks, open \(Int(Date().timeIntervalSince(self.openedAt)), privacy: .public) s")
         onPreferencesChanged(model.preferences)
         let onClose = self.onClose
