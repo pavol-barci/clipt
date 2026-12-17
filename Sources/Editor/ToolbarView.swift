@@ -7,69 +7,91 @@ struct ToolbarView: View {
     var body: some View {
         let model = model
         HStack(spacing: 2) {
-            Button {
-                model.fromToolbar { model.onCommand?(.close) }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(white: 0.12).opacity(0.9))
-                    .frame(width: 26, height: 26)
-                    .background(Circle().fill(Color(white: 0.92).opacity(model.hovered == ToolbarTip.close.id ? 0.96 : 0.78)))
-                    .contentShape(Circle())
+            if model.isEditingToolbar {
+                EditingToolbarContent(model: model)
+            } else {
+                normalContent
             }
-            .buttonStyle(.plain)
-            .toolbarTip(model, .close)
-            .padding(.trailing, 12)
-
-            ForEach(model.toolbarItems, id: \.self) { item in
-                ToolbarItemView(model: model, item: item)
+        }
+        .coordinateSpace(.named(EditingToolbarContent.space))
+        .animation(.spring(duration: 0.25), value: model.layout)
+        .contextMenu {
+            if !model.isEditingToolbar {
+                Button("Edit Toolbar…") {
+                    model.beginEditingToolbar()
+                }
             }
-
-            ToolbarSeparator()
-
-            WidthButton(model: model)
-            ColorControl(model: model)
-
-            ToolbarSeparator()
-
-            ToolbarIconButton(model: model, tip: .undo, symbol: "arrow.uturn.backward", isOn: false, isEnabled: model.canUndo) {
-                model.fromToolbar { model.onCommand?(.undo) }
-            }
-            ToolbarIconButton(model: model, tip: .redo, symbol: "arrow.uturn.forward", isOn: false, isEnabled: model.canRedo) {
-                model.fromToolbar { model.onCommand?(.redo) }
-            }
-
-            Spacer(minLength: 12)
-
-            ToolbarIconButton(model: model, tip: .share, symbol: "square.and.arrow.up", isOn: false, isEnabled: true) {
-                model.fromToolbar { model.onCommand?(.share) }
-            }
-            .background(ShareAnchorView(model: model))
-            ToolbarIconButton(model: model, tip: .save, symbol: "square.and.arrow.down", isOn: false, isEnabled: true) {
-                model.fromToolbar { model.onCommand?(.save) }
-            }
-            .padding(.trailing, 6)
-
-            Button {
-                model.fromToolbar { model.onCommand?(.copy) }
-            } label: {
-                Text("Copy")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .frame(height: 30)
-                    .background(Capsule().fill(Color.accentColor))
-                    .overlay(Capsule().fill(Color.white.opacity(model.hovered == ToolbarTip.copy.id ? 0.14 : 0)))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .toolbarTip(model, .copy)
         }
         .padding(.leading, 18)
         .padding(.trailing, 14)
         .frame(maxWidth: .infinity, minHeight: 64, maxHeight: 64)
-        .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture()))
+        .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture(), including: model.isEditingToolbar ? .none : .all))
         .environment(\.colorScheme, .dark)
+    }
+
+    @ViewBuilder
+    private var normalContent: some View {
+        let model = model
+        Button {
+            model.fromToolbar { model.onCommand?(.close) }
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(Color(white: 0.12).opacity(0.9))
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(Color(white: 0.92).opacity(model.hovered == ToolbarTip.close.id ? 0.96 : 0.78)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .toolbarTip(model, .close)
+        .padding(.trailing, 12)
+
+        ForEach(model.toolbarItems, id: \.self) { item in
+            ToolbarItemView(model: model, item: item)
+        }
+        if !model.hiddenItems.isEmpty {
+            OverflowButton(model: model)
+        }
+
+        ToolbarSeparator()
+
+        WidthButton(model: model)
+        ColorControl(model: model)
+
+        ToolbarSeparator()
+
+        ToolbarIconButton(model: model, tip: .undo, symbol: "arrow.uturn.backward", isOn: false, isEnabled: model.canUndo) {
+            model.fromToolbar { model.onCommand?(.undo) }
+        }
+        ToolbarIconButton(model: model, tip: .redo, symbol: "arrow.uturn.forward", isOn: false, isEnabled: model.canRedo) {
+            model.fromToolbar { model.onCommand?(.redo) }
+        }
+
+        Spacer(minLength: 12)
+
+        ToolbarIconButton(model: model, tip: .share, symbol: "square.and.arrow.up", isOn: false, isEnabled: true) {
+            model.fromToolbar { model.onCommand?(.share) }
+        }
+        .background(ShareAnchorView(model: model))
+        ToolbarIconButton(model: model, tip: .save, symbol: "square.and.arrow.down", isOn: false, isEnabled: true) {
+            model.fromToolbar { model.onCommand?(.save) }
+        }
+        .padding(.trailing, 6)
+
+        Button {
+            model.fromToolbar { model.onCommand?(.copy) }
+        } label: {
+            Text("Copy")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .frame(height: 30)
+                .background(Capsule().fill(Color.accentColor))
+                .overlay(Capsule().fill(Color.white.opacity(model.hovered == ToolbarTip.copy.id ? 0.14 : 0)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .toolbarTip(model, .copy)
     }
 }
 
