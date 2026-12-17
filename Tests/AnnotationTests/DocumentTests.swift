@@ -28,6 +28,21 @@ import Testing
         #expect(d.items.isEmpty && !d.canUndo && !d.canRedo)
     }
 
+    @Test func revisionCountsChanges() {
+        var d = Document()
+        d.undo()
+        d.redo()
+        #expect(d.revision == 0)
+        d.add(Stroke(points: [.zero], color: .presets[0], width: 1))
+        #expect(d.revision == 1)
+        d.undo()
+        #expect(d.revision == 2)
+        d.redo()
+        #expect(d.revision == 3)
+        d.redo()
+        #expect(d.revision == 3)
+    }
+
     @Test func lineWidthUsesScaleAndClamps() {
         #expect(Style(color: .presets[0], widthIndex: 2, pixelsPerPoint: 2).lineWidth == 10)
         #expect(Style(color: .presets[0], widthIndex: 9, pixelsPerPoint: 1).lineWidth == 18)
