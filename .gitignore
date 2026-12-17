@@ -8,3 +8,8 @@ spike/**/report-*.txt
 *.key
 .DS_Store
 __pycache__/
+spike/
+docs/
+AGENTS.md
+CLAUDE.md
+site/

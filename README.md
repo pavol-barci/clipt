@@ -12,9 +12,6 @@ access to the Mac as possible: it runs inside the macOS App Sandbox, has no
 network access and no third-party dependencies, never asks for Accessibility or
 Input Monitoring, and never writes a screenshot to disk unless you choose Save.
 
-The approved design is in
-[`docs/superpowers/specs/2026-12-16-clipt-design.md`](docs/superpowers/specs/2026-12-16-clipt-design.md).
-
 ## Features
 
 So far:
@@ -288,23 +285,6 @@ macros, so the tests use the native one.
 - **`ld: warning: search path '/Library/Developer/CommandLineTools/Developer/…' not found`:**
   harmless. SwiftPM adds linker search paths that only exist with full Xcode.
   The build and tests are unaffected.
-
-## Spikes
-
-- [`spike/ui-mock/index.html`](spike/ui-mock/index.html): the approved clickable
-  design mock (overlay, notch preview, Liquid Glass editor, Settings). Open it
-  in a browser.
-- [`spike/probe/`](spike/probe/README.md): a throwaway app that proved the
-  sandboxed capture flow works; results in
-  [`spike/probe/RESULTS.md`](spike/probe/RESULTS.md).
-- [`spike/livetext/`](spike/livetext/README.md): a throwaway app that proved
-  Live Text selection works over Clipt's canvas in the sandbox; results in
-  [`spike/livetext/RESULTS.md`](spike/livetext/RESULTS.md).
-- [`spike/glass/`](spike/glass/README.md): glass window and tip variants side
-  by side, used to pick the editor's edges.
-- [`spike/dmg/`](spike/dmg/README.md): what a sandboxed, self-signed app can do
-  with the disk image it came from; results in
-  [`spike/dmg/RESULTS.md`](spike/dmg/RESULTS.md).
 
 ## Roadmap
 
