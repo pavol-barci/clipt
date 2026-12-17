@@ -32,13 +32,17 @@ public final class SettingsWindowController {
         }
         NSApp.unhide(nil)
         window.level = .floating
-        NSApp.activate()
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
         clearActiveObserver()
-        Task { @MainActor [weak window] in
+        Task { @MainActor [weak self, weak window] in
             if let window, window.isVisible, !window.isKeyWindow {
                 window.makeKeyAndOrderFront(nil)
+            }
+            try? await Task.sleep(for: .milliseconds(300))
+            if let window, window.isVisible {
+                self?.log.info("Settings focus: app active \(NSApp.isActive, privacy: .public), window key \(window.isKeyWindow, privacy: .public)")
             }
         }
         if !NSApp.isActive {
