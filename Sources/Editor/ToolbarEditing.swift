@@ -6,17 +6,38 @@ struct ToolbarItemIcon: View {
     let item: ToolbarItem
 
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .regular))
-            if case .group = item {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(Color.white.opacity(0.7))
+        content
+            .foregroundStyle(Color.white.opacity(0.84))
+            .frame(minHeight: 36)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        let model = model
+        switch item {
+        case .tool, .group:
+            HStack(spacing: 3) {
+                Image(systemName: symbol)
+                    .font(.system(size: 18, weight: .regular))
+                if case .group = item {
+                    ChevronMark()
+                }
             }
+            .frame(minWidth: 38)
+        case .control(let control):
+            ControlPreview(model: model, control: control)
+        case .divider:
+            Rectangle()
+                .fill(Color.white.opacity(0.4))
+                .frame(width: 2, height: 24)
+                .frame(width: 14)
+        case .space:
+            Text("Space")
+                .font(.system(size: 11))
+                .foregroundStyle(Color.white.opacity(0.6))
+                .frame(width: 56, height: 24)
+                .overlay(Capsule().stroke(Color.white.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
         }
-        .foregroundStyle(Color.white.opacity(0.84))
-        .frame(minWidth: 38, minHeight: 36)
     }
 
     private var symbol: String {
@@ -28,6 +49,67 @@ struct ToolbarItemIcon: View {
         default:
             "questionmark"
         }
+    }
+}
+
+struct ChevronMark: View {
+    var body: some View {
+        Image(systemName: "chevron.down")
+            .font(.system(size: 9, weight: .bold))
+            .foregroundStyle(Color.white.opacity(0.7))
+    }
+}
+
+struct ControlPreview: View {
+    let model: EditorModel
+    let control: ToolbarControl
+
+    var body: some View {
+        switch control {
+        case .selectText:
+            icon("text.viewfinder")
+        case .width:
+            HStack(spacing: 6) {
+                Capsule()
+                    .frame(width: 20, height: WidthButton.thickness(model.style.widthIndex, cap: 10))
+                    .frame(width: 22)
+                ChevronMark()
+            }
+            .padding(.horizontal, 8)
+        case .colour:
+            HStack(spacing: 8) {
+                ColorReadout(color: model.style.color, textOpacity: 0.9)
+                ChevronMark()
+            }
+            .padding(.horizontal, 4)
+        case .pointerColour:
+            HStack(spacing: 4) {
+                ColorReadout(color: nil, textOpacity: 0.7)
+                Keycap(text: "Tab")
+            }
+            .padding(.horizontal, 4)
+        case .undo:
+            icon("arrow.uturn.backward")
+        case .redo:
+            icon("arrow.uturn.forward")
+        case .share:
+            icon("square.and.arrow.up")
+        case .save:
+            icon("square.and.arrow.down")
+        case .copy:
+            Text("Copy")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .frame(height: 30)
+                .background(Capsule().fill(Color.accentColor.opacity(0.7)))
+        }
+    }
+
+    private func icon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 18, weight: .regular))
+            .frame(minWidth: 38)
     }
 }
 
@@ -62,8 +144,10 @@ struct EditableItemView: View {
             .scaleEffect(lifted ? 1.08 : 1)
             .contentShape(Rectangle())
             .overlay(alignment: .topLeading) {
-                EditingBadge(symbol: "minus.circle.fill", tint: Color(white: 0.35)) {
-                    model.hideItem(item)
+                if item.canHide {
+                    EditingBadge(symbol: "minus.circle.fill", tint: Color(white: 0.35)) {
+                        model.hideItem(item)
+                    }
                 }
             }
             .onGeometryChange(for: CGFloat.self) { proxy in
@@ -127,7 +211,7 @@ struct EditingToolbarContent: View {
             .padding(.trailing, 6)
 
         if model.hiddenItems.isEmpty {
-            Text("Click − to hide a tool")
+            Text("Click − to hide an item")
                 .font(.system(size: 12))
                 .foregroundStyle(Color.white.opacity(0.6))
         } else {

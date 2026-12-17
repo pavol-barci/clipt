@@ -109,6 +109,18 @@ final class EditingRecorder {
         #expect(!m.isEditingToolbar)
     }
 
+    @Test func anyControlCanBeHiddenAndShown() {
+        let m = model()
+        m.beginEditingToolbar()
+        m.hideItem(.control(.save))
+        #expect(m.hiddenItems == [.control(.save)])
+        m.hideItem(.divider(2))
+        #expect(m.hiddenItems == [.control(.save)])
+        m.showItem(.control(.save))
+        #expect(m.hiddenItems.isEmpty)
+        #expect(m.toolbarItems.contains(.control(.save)))
+    }
+
     @Test func resetRestores() {
         let m = model()
         m.hideItem(s)
