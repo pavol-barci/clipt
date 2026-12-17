@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The highlight on a row in the toolbar's menus follows the menu's rounded
+  corners, so the gap around it stays even.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
