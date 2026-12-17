@@ -4,9 +4,12 @@ import CliptCore
 @MainActor
 final class StatusMenu: NSObject {
     private let item: NSStatusItem
-    private let shortcut: Shortcut
+    private var shortcut: Shortcut
     private let onCapture: @MainActor () -> Void
+    private let onSettings: @MainActor () -> Void
     private let onHide: @MainActor () -> Void
+    private let captureItem: NSMenuItem
+    private let problemItem: NSMenuItem
 
     init(
         build: BuildInfo,
@@ -14,11 +17,15 @@ final class StatusMenu: NSObject {
         shortcutProblem: String?,
         iconVisible: Bool,
         onCapture: @escaping @MainActor () -> Void,
+        onSettings: @escaping @MainActor () -> Void,
         onHide: @escaping @MainActor () -> Void
     ) {
         self.shortcut = shortcut
         self.onCapture = onCapture
+        self.onSettings = onSettings
         self.onHide = onHide
+        captureItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        problemItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
 
@@ -27,15 +34,15 @@ final class StatusMenu: NSObject {
 
         let menu = NSMenu()
         menu.autoenablesItems = false
-        let captureItem = NSMenuItem(title: "Capture \(shortcut.displayString)", action: #selector(capture(_:)), keyEquivalent: "")
+        captureItem.action = #selector(capture(_:))
         captureItem.target = self
         menu.addItem(captureItem)
-        if let shortcutProblem {
-            let problem = NSMenuItem(title: shortcutProblem, action: nil, keyEquivalent: "")
-            problem.isEnabled = false
-            menu.addItem(problem)
-        }
+        problemItem.isEnabled = false
+        menu.addItem(problemItem)
         menu.addItem(.separator())
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings(_:)), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
         let hide = NSMenuItem(title: "Hide Menu Bar Icon", action: #selector(hideIcon(_:)), keyEquivalent: "")
         hide.target = self
         menu.addItem(hide)
@@ -47,6 +54,21 @@ final class StatusMenu: NSObject {
         quit.target = NSApp
         menu.addItem(quit)
         item.menu = menu
+        update(shortcut: shortcut, problem: shortcutProblem)
+    }
+
+    func update(shortcut: Shortcut, problem: String?) {
+        self.shortcut = shortcut
+        captureItem.title = "Capture \(shortcut.displayString)"
+        problemItem.title = problem ?? ""
+        problemItem.isHidden = problem == nil
+    }
+
+    @objc private func openSettings(_ sender: NSMenuItem) {
+        let onSettings = self.onSettings
+        Task { @MainActor in
+            onSettings()
+        }
     }
 
     var isIconVisible: Bool {
