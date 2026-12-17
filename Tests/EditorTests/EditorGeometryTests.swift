@@ -7,8 +7,8 @@ import Testing
 
     @Test func smallImageAtOneToOne() {
         let l = EditorGeometry.layout(imagePoints: CGSize(width: 400, height: 300), visibleFrame: visible)
-        #expect(l.windowFrame == CGRect(x: 340, y: 306, width: 820, height: 388))
-        #expect(l.imageRect == CGRect(x: 210, y: 22, width: 400, height: 300))
+        #expect(l.windowFrame == CGRect(x: 290, y: 306, width: 920, height: 388))
+        #expect(l.imageRect == CGRect(x: 260, y: 22, width: 400, height: 300))
     }
 
     @Test func largeImageScalesToFit() {
@@ -20,7 +20,7 @@ import Testing
     @Test func tallImageScalesToFit() {
         let l = EditorGeometry.layout(imagePoints: CGSize(width: 396, height: 1584), visibleFrame: visible)
         #expect(l.imageRect.size == CGSize(width: 198, height: 792))
-        #expect(l.windowFrame.size == CGSize(width: 820, height: 880))
+        #expect(l.windowFrame.size == CGSize(width: 920, height: 880))
     }
 
     @Test func viewPointMapsToImagePixel() {

@@ -9,7 +9,7 @@ public enum EditorGeometry {
     public static let toolbarHeight: CGFloat = 64
     public static let stageTop: CGFloat = 2
     public static let stagePadding: CGFloat = 22
-    public static let minimumWidth: CGFloat = 820
+    public static let minimumWidth: CGFloat = 920
     public static let screenPercent: CGFloat = 88
 
     public static func layout(imagePoints: CGSize, visibleFrame: CGRect) -> EditorLayout {

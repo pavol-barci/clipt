@@ -219,29 +219,19 @@ struct ColorControl: View {
             Button {
                 model.fromToolbar { Self.copyHex(current.hex) }
             } label: {
-                HStack(spacing: 8) {
-                    Swatch(color: current, size: 20)
-                    Text(current.hex)
-                        .font(.system(size: 12, weight: .medium, design: .monospaced))
-                        .foregroundStyle(Color.white.opacity(0.9))
-                }
-                .padding(.horizontal, 6)
-                .frame(height: 36)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: false, hovered: model.hovered == ToolbarTip.hex.id))))
-                .contentShape(Rectangle())
+                ColorReadout(color: current, textOpacity: 0.9)
+                    .padding(.horizontal, 4)
+                    .frame(height: 36)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: false, hovered: model.hovered == ToolbarTip.hex.id))))
+                    .contentShape(Rectangle())
             }
             .buttonStyle(ToolbarPressStyle())
             .toolbarTip(model, .hex)
 
-            if let hover = model.hoverColor {
-                Circle()
-                    .fill(Color.white.opacity(0.35))
-                    .frame(width: 3, height: 3)
-                Swatch(color: hover, size: 14)
-                Text(hover.hex)
-                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    .foregroundStyle(Color.white.opacity(0.7))
+            HStack(spacing: 4) {
+                ColorReadout(color: model.hoverColor, textOpacity: 0.7)
                 Keycap(text: "Tab")
+                    .opacity(model.hoverColor == nil ? 0.4 : 1)
             }
 
             MenuChevron(model: model, tip: .colors, isOpen: model.openMenu == .color) {
@@ -251,6 +241,30 @@ struct ColorControl: View {
                 ColorMenu(model: model)
             }
         }
+    }
+}
+
+struct ColorReadout: View {
+    static let swatchSize: CGFloat = 16
+    let color: StyleColor?
+    let textOpacity: Double
+
+    var body: some View {
+        VStack(spacing: 3) {
+            if let color {
+                Swatch(color: color, size: Self.swatchSize)
+            } else {
+                RoundedRectangle(cornerRadius: Self.swatchSize * 0.3, style: .continuous)
+                    .stroke(Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [2, 2]))
+                    .frame(width: Self.swatchSize, height: Self.swatchSize)
+            }
+            Text(color?.hex ?? "#------")
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .foregroundStyle(Color.white.opacity(color == nil ? 0.3 : textOpacity))
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .frame(width: 48)
     }
 }
 
