@@ -19,6 +19,16 @@ struct ToolbarView: View {
         .padding(.trailing, 14)
         .frame(maxWidth: .infinity, minHeight: 64, maxHeight: 64)
         .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture(), including: model.isEditingToolbar ? .none : .all))
+        .background {
+            Rectangle()
+                .fill(Color.white.opacity(0.06))
+                .overlay(alignment: .bottom) {
+                    Rectangle()
+                        .fill(Color.white.opacity(0.08))
+                        .frame(height: 1)
+                }
+                .allowsHitTesting(false)
+        }
         .contentShape(Rectangle())
         .contextMenu {
             if !model.isEditingToolbar {
@@ -37,11 +47,12 @@ struct ToolbarView: View {
             model.fromToolbar { model.onCommand?(.close) }
         } label: {
             Image(systemName: "xmark")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(Color(white: 0.12).opacity(0.9))
+                .font(.system(size: 7, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.8))
+                .frame(width: 16, height: 16)
+                .background(Circle().fill(Color.white.opacity(model.hovered == ToolbarTip.close.id ? 0.36 : 0.22)))
                 .frame(width: 26, height: 26)
-                .background(Circle().fill(Color(white: 0.92).opacity(model.hovered == ToolbarTip.close.id ? 0.96 : 0.78)))
-                .contentShape(Circle())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .toolbarTip(model, .close)
@@ -126,6 +137,7 @@ struct ToolbarIconButton: View {
     let symbol: String
     let isOn: Bool
     let isEnabled: Bool
+    var isPlain = false
     let action: () -> Void
 
     var body: some View {
@@ -134,7 +146,7 @@ struct ToolbarIconButton: View {
                 .font(.system(size: 18, weight: .regular))
                 .foregroundStyle(isOn ? Color.accentColor : Color.white.opacity(0.84))
                 .frame(minWidth: 38, minHeight: 36)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOn, hovered: isEnabled && model.hovered == tip.id))))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(isPlain ? 0 : Highlight.opacity(on: isOn, hovered: isEnabled && model.hovered == tip.id))))
                 .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle())

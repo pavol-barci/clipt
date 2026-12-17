@@ -31,16 +31,16 @@ struct MenuChevron: View {
     let model: EditorModel
     let tip: ToolbarTip
     let isOpen: Bool
-    var isActive = false
+    var isPlain = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.down")
                 .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(isActive ? Color.accentColor : Color.white.opacity(model.hovered == tip.id || isOpen ? 0.95 : 0.7))
+                .foregroundStyle(Color.white.opacity(model.hovered == tip.id || isOpen ? 0.95 : 0.7))
                 .frame(width: 16, height: 36)
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOpen, hovered: model.hovered == tip.id))))
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.opacity(isPlain ? 0 : Highlight.opacity(on: isOpen, hovered: model.hovered == tip.id))))
                 .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle())
@@ -116,13 +116,17 @@ struct GroupButton: View {
     var body: some View {
         let model = model
         let group = group
+        let last = model.lastTool(in: group)
+        let isOn = model.isCurrent(group) && !model.isSelectingText
+        let isOpen = model.openMenu == .group(group)
+        let hovered = model.hovered == ToolbarTip.group(group).id || last.map { model.hovered == ToolbarTip.tool($0).id } == true
         HStack(spacing: 0) {
-            if let last = model.lastTool(in: group) {
-                ToolbarIconButton(model: model, tip: .tool(last), symbol: last.symbol, isOn: model.isCurrent(group) && !model.isSelectingText, isEnabled: true) {
+            if let last {
+                ToolbarIconButton(model: model, tip: .tool(last), symbol: last.symbol, isOn: isOn, isEnabled: true, isPlain: true) {
                     model.fromToolbar { model.selectTool(last.id) }
                 }
             }
-            MenuChevron(model: model, tip: .group(group), isOpen: model.openMenu == .group(group)) {
+            MenuChevron(model: model, tip: .group(group), isOpen: isOpen, isPlain: true) {
                 model.fromToolbar { model.toggle(.group(group)) }
             }
             .popover(isPresented: model.isOpen(.group(group)), arrowEdge: .bottom) {
@@ -157,6 +161,7 @@ struct GroupButton: View {
                 .environment(\.colorScheme, .dark)
             }
         }
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOn || isOpen, hovered: hovered))))
     }
 }
 
@@ -232,26 +237,28 @@ struct ColourControl: View {
     var body: some View {
         let model = model
         let current = model.style.color
-        HStack(spacing: 8) {
+        let isOpen = model.openMenu == .color
+        let hovered = model.hovered == ToolbarTip.hex.id || model.hovered == ToolbarTip.colors.id
+        HStack(spacing: 0) {
             Button {
                 model.fromToolbar { Self.copyHex(current.hex) }
             } label: {
                 ColorReadout(color: current, textOpacity: 0.9)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, 6)
                     .frame(height: 36)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: false, hovered: model.hovered == ToolbarTip.hex.id))))
                     .contentShape(Rectangle())
             }
             .buttonStyle(ToolbarPressStyle())
             .toolbarTip(model, .hex)
 
-            MenuChevron(model: model, tip: .colors, isOpen: model.openMenu == .color) {
+            MenuChevron(model: model, tip: .colors, isOpen: isOpen, isPlain: true) {
                 model.fromToolbar { model.toggle(.color) }
             }
             .popover(isPresented: model.isOpen(.color), arrowEdge: .bottom) {
                 ColorMenu(model: model)
             }
         }
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOpen, hovered: hovered))))
     }
 }
 
@@ -269,12 +276,12 @@ struct PointerColourView: View {
 }
 
 struct ColorReadout: View {
-    static let swatchSize: CGFloat = 16
+    static let swatchSize: CGFloat = 14
     let color: StyleColor?
     let textOpacity: Double
 
     var body: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 2) {
             if let color {
                 Swatch(color: color, size: Self.swatchSize)
             } else {
@@ -283,7 +290,7 @@ struct ColorReadout: View {
                     .frame(width: Self.swatchSize, height: Self.swatchSize)
             }
             Text(color?.hex ?? "#------")
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .font(.system(size: 9, weight: .medium, design: .monospaced))
                 .foregroundStyle(Color.white.opacity(color == nil ? 0.3 : textOpacity))
                 .lineLimit(1)
                 .fixedSize()
