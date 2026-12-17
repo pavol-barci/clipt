@@ -16,6 +16,12 @@ import Testing
     @Test func runningFromTheImageAsksToMove() {
         #expect(InstallCheck.action(bundlePath: "/private/var/folders/hr/abc/T/AppTranslocation/79B5/d/Clipt.app", home: "/Users/x", volumes: [image]) == .moveToApplications)
         #expect(InstallCheck.action(bundlePath: "/Volumes/Clipt/Clipt.app", home: "/Users/x", volumes: []) == .moveToApplications)
+        #expect(InstallCheck.action(bundlePath: "/Volumes/Clipt 1/Clipt.app", home: "/Users/x", volumes: []) == .moveToApplications)
+    }
+
+    @Test func otherDrivesAreNotTheImage() {
+        #expect(InstallCheck.action(bundlePath: "/Volumes/Data/Apps/Clipt.app", home: "/Users/x", volumes: []) == .none)
+        #expect(InstallCheck.action(bundlePath: "/Volumes/Clipter/Clipt.app", home: "/Users/x", volumes: []) == .none)
     }
 
     @Test func foreignVolumeIsIgnored() {

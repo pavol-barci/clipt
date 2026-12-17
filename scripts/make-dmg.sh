@@ -19,8 +19,13 @@ for arg in "$@"; do
   esac
 done
 
-if ! $allow_dirty && [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+if ! $allow_dirty && [ -n "$(git status --porcelain)" ]; then
   echo "Commit first: the DMG is built from a clean tree (or pass --allow-dirty)" >&2
+  exit 1
+fi
+
+if [ -e /Volumes/Clipt ]; then
+  echo "Eject the mounted Clipt disk image first: the new one must mount as /Volumes/Clipt to be laid out" >&2
   exit 1
 fi
 

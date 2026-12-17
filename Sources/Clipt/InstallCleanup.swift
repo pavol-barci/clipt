@@ -77,7 +77,7 @@ final class InstallCleanup {
 
     private func trash(_ image: URL) {
         let panel = NSOpenPanel()
-        panel.directoryURL = image
+        panel.directoryURL = image.deletingLastPathComponent()
         panel.allowedContentTypes = [.diskImage]
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -87,9 +87,16 @@ final class InstallCleanup {
             log.notice("Cleanup: Trash skipped")
             return
         }
+        guard chosen.standardizedFileURL == image.standardizedFileURL else {
+            log.notice("Cleanup: a different file was chosen; Trash skipped")
+            return
+        }
         NSWorkspace.shared.recycle([chosen]) { [log] _, error in
-            if error != nil {
-                log.error("Cleanup failed: trash")
+            let failed = error != nil
+            DispatchQueue.main.async {
+                if failed {
+                    log.error("Cleanup failed: trash")
+                }
             }
         }
     }

@@ -22,7 +22,7 @@ public enum InstallCheck {
     public static let volumeName = "Clipt"
 
     public static func isRunningFromImage(bundlePath: String) -> Bool {
-        bundlePath.contains("/AppTranslocation/") || bundlePath.hasPrefix("/Volumes/")
+        bundlePath.contains("/AppTranslocation/") || bundlePath.hasPrefix("/Volumes/\(volumeName)/") || bundlePath.hasPrefix("/Volumes/\(volumeName) ")
     }
 
     public static func isInstalled(bundlePath: String, home: String) -> Bool {
