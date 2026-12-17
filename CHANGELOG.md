@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.3] - 2026-12-17
+
+### Fixed
+
+- Closing Settings while the editor was open hid the editor too, and Clipt then
+  ignored the shortcut and **Capture** until it was restarted. Closing either
+  window now leaves the other one in place, and the shortcut brings a hidden
+  editor back to the front.
+- Settings could open behind other apps, reachable only through Mission
+  Control. It now opens above them and drops to an ordinary window once you
+  switch to another app.
+
 ## [0.11.2] - 2026-12-17
 
 ### Fixed

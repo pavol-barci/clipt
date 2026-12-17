@@ -45,7 +45,8 @@ is in the [README](README.md).
   Esc closes too and, by default, discards (a stored setting can make it copy
   instead, in Settings). Drag the toolbar's empty area or
   the glass border to move the window. Closing returns you to the app you were
-  in. The shortcut does nothing while the editor is open.
+  in. While the editor is open, the shortcut brings it to the front instead of
+  starting a new capture.
 - **Toolbar:** × · brush · shapes (shows the last shape used; ▾ lists all four)
   · text · hide (shows the last hide tool used; ▾ lists both) · select text · width ▾ (six
   line widths) · colour control · undo · redo · share · save · **Copy**. Buttons
@@ -115,7 +116,8 @@ is in the [README](README.md).
 ### Settings
 
 **Settings…** in the menu (or opening Clipt again) brings a glass window to the
-front; it's an ordinary window, so other apps can cover it. Every change applies
+front, above other apps; once you switch to another app it becomes an ordinary
+window that other apps can cover. Closing it leaves an open editor in place. Every change applies
 at once.
 
 - **Capture shortcut:** click it and press the new keys; Esc cancels. It needs
