@@ -14,10 +14,16 @@ All notable changes to this project are documented here. The format follows
   select text in the screenshot with macOS's own Live Text. ⌘C copies the
   selected text as plain text and keeps the editor open; with nothing
   selected, ⌘C copies the image and closes as before. Esc or any tool leaves
-  the mode.
+  the mode. While holding ⌥, ⌥⌘C copies the selection; releasing ⌥ with text
+  selected keeps the mode on so ⌘C still copies it.
 - Text under a Redact box is never selectable: the marked-up image is what
   gets read, again after every change to the marks.
 - Reading happens on the Mac; recognised or copied text is never logged.
+
+### Fixed
+
+- The editor window's outline follows its rounded corners, and hover tips no
+  longer have a dark rim.
 
 ## [0.8.0] - 2026-12-17
 

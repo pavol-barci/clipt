@@ -70,7 +70,8 @@ So far:
 - **Select text:** click the text-viewfinder button after the tools (or hold
   ⌥) and drag across text in the screenshot, as with macOS Live Text. ⌘C
   copies the selected text and keeps the editor open; with nothing selected,
-  ⌘C copies the image as usual. Esc or picking a tool leaves the mode. Text
+  ⌘C copies the image as usual. While holding ⌥, ⌥⌘C copies; releasing ⌥ with
+  text selected keeps the mode on. Esc or picking a tool leaves the mode. Text
   under a Redact box can't be selected. The text is read on the Mac and never
   logged; if there is none, the button's tip says so.
 - **Hide content:** **Redact** (X) covers the dragged box with solid black and
@@ -100,7 +101,7 @@ So far:
   | Shift while dragging | Square, circle, arrow in 45° steps |
   | 1–6 | Line width |
   | Tab | Take the colour under the pointer |
-  | ⌥ (hold) | Select text |
+  | ⌥ (hold) | Select text (⌥⌘C copies; release with text selected to stay) |
 - Pressing the shortcut again while a capture is open does nothing; while the
   preview shows, it closes the preview and starts a new capture.
 - Menu-bar icon (Clipt's corner-bracket mark) with **Capture ⇧⌘2**, **Hide Menu
