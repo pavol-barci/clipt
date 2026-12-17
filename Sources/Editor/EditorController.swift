@@ -110,8 +110,9 @@ public final class EditorController {
         model.onDocumentChanged = { [weak self] in
             self?.refreshLiveText()
         }
-        window.onOptionChanged = { [weak model] held in
-            model?.setOptionHeld(held)
+        window.onOptionChanged = { [weak self] held in
+            guard let self else { return }
+            self.model.setOptionHeld(held, keepSelecting: self.liveText.hasTextSelection)
         }
     }
 

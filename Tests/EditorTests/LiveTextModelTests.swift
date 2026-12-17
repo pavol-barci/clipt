@@ -45,6 +45,20 @@ final class SelectTextRecorder {
         #expect(!m.isSelectingText)
     }
 
+    @Test func releasingOptionWithASelectionKeepsTheMode() {
+        let m = model()
+        m.setOptionHeld(true)
+        m.setOptionHeld(false, keepSelecting: true)
+        #expect(m.selectTextToggle)
+        #expect(m.isSelectingText)
+        m.setOptionHeld(true)
+        m.setOptionHeld(false, keepSelecting: true)
+        #expect(m.isSelectingText)
+        let plain = model()
+        plain.setOptionHeld(false, keepSelecting: true)
+        #expect(!plain.selectTextToggle)
+    }
+
     @Test func optionIsIgnoredWhileDrawing() {
         let m = model()
         m.beginDraft(at: .zero, modifiers: [])

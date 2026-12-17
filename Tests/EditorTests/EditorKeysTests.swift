@@ -11,6 +11,9 @@ import Testing
         #expect(EditorKeys.command(characters: "\u{1b}", keyCode: 53, command: false, shift: false, option: false, control: false) == .escape)
         #expect(EditorKeys.command(characters: "B", keyCode: 11, command: false, shift: true, option: false, control: false) == .selectTool("b"))
         #expect(EditorKeys.command(characters: "q", keyCode: 12, command: true, shift: false, option: false, control: false) == nil)
+        #expect(EditorKeys.command(characters: "c", keyCode: 8, command: true, shift: false, option: true, control: false) == .copy)
+        #expect(EditorKeys.command(characters: "ç", keyCode: 8, command: true, shift: false, option: true, control: false) == .copy)
+        #expect(EditorKeys.command(characters: "w", keyCode: 13, command: true, shift: false, option: true, control: false) == nil)
     }
 
     @Test func escapeFollowsTheSetting() {

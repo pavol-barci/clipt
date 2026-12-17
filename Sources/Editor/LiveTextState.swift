@@ -26,11 +26,14 @@ extension EditorModel {
         selectTextMayHaveChanged()
     }
 
-    func setOptionHeld(_ held: Bool) {
+    func setOptionHeld(_ held: Bool, keepSelecting: Bool = false) {
         if held, draft != nil || textDraft != nil || isEditingToolbar {
             return
         }
         guard optionHeld != held else { return }
+        if !held, keepSelecting, isSelectingText {
+            selectTextToggle = true
+        }
         optionHeld = held
         selectTextMayHaveChanged()
     }

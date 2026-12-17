@@ -24,6 +24,7 @@ public enum EditorKeys {
 
     static let escapeKeyCode: UInt16 = 53
     static let tabKeyCode: UInt16 = 48
+    static let copyKeyCode: UInt16 = 8
     static let widthKeys: [Character] = ["1", "2", "3", "4", "5", "6"]
     static let widthKeyCodes: [UInt16] = [18, 19, 20, 21, 23, 22]
 
@@ -35,6 +36,9 @@ public enum EditorKeys {
             return .takeHoverColor
         }
         let key = characters.lowercased()
+        if command, option, !shift, !control, keyCode == copyKeyCode || key == "c" {
+            return .copy
+        }
         if command, !option, !control {
             switch key {
             case "c": return shift ? nil : .copy
