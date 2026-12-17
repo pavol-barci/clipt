@@ -29,7 +29,8 @@ share or save it.
 
 Clipt needs macOS 26 or later.
 
-**From a disk image:** open `Clipt-<version>.dmg`, drag Clipt to Applications
+**From a disk image:** download `Clipt-<version>.dmg` from the
+[latest release](../../releases/latest), open it, drag Clipt to Applications
 and open it from there. It isn't notarised, so macOS blocks the first open:
 choose **Done**, then System Settings → Privacy & Security → **Open Anyway**.
 
