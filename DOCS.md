@@ -75,10 +75,11 @@ is in the [README](README.md).
   show through. Shift makes a square.
 - **Colours:** the colour ▾ has 8 base colours, the last custom colour as a
   ninth swatch, and **More Colours…** for the macOS colour picker. The colour
-  control shows the current colour and its HEX code (click the HEX to copy it
-  as text). With the pointer over the screenshot it also shows the colour and
-  HEX under the pointer, with no magnifier and the normal cursor; **Tab** takes
-  it. HEX codes are sRGB.
+  control shows the current colour with its HEX code below it (click it to copy
+  the HEX as text). Next to it, the colour and HEX under the pointer while the
+  pointer is over the screenshot, with no magnifier and the normal cursor;
+  **Tab** takes it. The space stays in place when the pointer leaves, so the
+  toolbar never shifts. HEX codes are sRGB.
 - The editor remembers the last tool, shape, hide tool, colour and width.
 
   | Key | In the editor |
@@ -113,8 +114,9 @@ is in the [README](README.md).
 
 ### Settings
 
-**Settings…** in the menu (or opening Clipt again) shows a glass window; every
-change applies at once.
+**Settings…** in the menu (or opening Clipt again) brings a glass window to the
+front; it's an ordinary window, so other apps can cover it. Every change applies
+at once.
 
 - **Capture shortcut:** click it and press the new keys; Esc cancels. It needs
   ⌘, ⌃ or ⌥. If another app already uses it, Clipt says so and keeps the old

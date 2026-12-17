@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-17
+
+### Fixed
+
+- The Settings window no longer stays above other apps. Opening it from the
+  menu still brings it to the front.
+- The editor's colour control keeps a fixed width: the current colour and the
+  colour under the pointer each show a swatch with the HEX below it, and the
+  pointer readout keeps its place (dimmed) when the pointer leaves the
+  screenshot, so the toolbar no longer shifts or squeezes the HEX into "#…".
+  The editor is at least 920 points wide so the whole toolbar fits.
+
 ## [0.11.1] - 2026-12-17
 
 ### Fixed
