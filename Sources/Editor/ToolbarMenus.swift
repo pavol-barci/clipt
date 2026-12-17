@@ -55,6 +55,8 @@ struct Keycap: View {
         Text(text)
             .font(.system(size: 10, weight: .medium))
             .foregroundStyle(Color.white.opacity(0.5))
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 5)
             .frame(minWidth: 18, minHeight: 16)
             .background(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Color.white.opacity(0.3), lineWidth: 1))
