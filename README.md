@@ -329,3 +329,8 @@ Next: 1.0.0 once the disk image has been tried on more Macs.
 
 Ideas: a magnifier loupe in the overlay, editing shapes after drawing, hover
 tips drawn inside the editor's glass, a soft shadow under the editor.
+
+## License
+
+[MIT](LICENSE). Use it, fork it, change it, ship it; pull requests are
+welcome.
