@@ -14,8 +14,10 @@ enum ToolbarMenu: Equatable, Sendable {
 }
 
 enum OverflowEntry: Hashable {
-    case header(ToolGroup)
+    case section(ToolbarSection)
+    case groupHeader(ToolGroup)
     case tool(ToolID)
+    case control(ToolbarControl)
 }
 
 @MainActor
@@ -106,14 +108,20 @@ final class EditorModel {
     }
 
     var overflowEntries: [OverflowEntry] {
-        hiddenItems.flatMap { item -> [OverflowEntry] in
-            switch item {
-            case .tool(let id):
-                [.tool(id)]
-            case .group(let group):
-                [.header(group)] + tools(in: group).map { .tool($0.id) }
-            default:
-                []
+        ToolbarSection.allCases.flatMap { section -> [OverflowEntry] in
+            let items = hiddenItems.filter { $0.section == section }
+            guard !items.isEmpty else { return [] }
+            return [.section(section)] + items.flatMap { item -> [OverflowEntry] in
+                switch item {
+                case .tool(let id):
+                    [.tool(id)]
+                case .group(let group):
+                    [.groupHeader(group)] + tools(in: group).map { .tool($0.id) }
+                case .control(let control):
+                    [.control(control)]
+                case .divider, .space:
+                    []
+                }
             }
         }
     }

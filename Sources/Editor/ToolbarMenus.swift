@@ -182,25 +182,34 @@ struct WidthButton: View {
         .buttonStyle(ToolbarPressStyle())
         .toolbarTip(model, .width)
         .popover(isPresented: model.isOpen(.width), arrowEdge: .bottom) {
-            VStack(spacing: 2) {
-                ForEach(Array(Style.widths.indices), id: \.self) { index in
-                    MenuRow(model: model, id: "row.width.\(index)", isOn: model.style.clampedWidthIndex == index) {
-                        model.fromToolbar {
-                            model.selectWidth(index)
-                            model.openMenu = nil
-                        }
-                    } label: {
-                        Capsule()
-                            .frame(width: 120, height: Self.thickness(index, cap: 20))
-                            .frame(height: 28)
-                        Spacer(minLength: 8)
-                        Keycap(text: "\(index + 1)")
+            WidthRows(model: model)
+                .padding(6)
+                .frame(width: 190)
+                .environment(\.colorScheme, .dark)
+        }
+    }
+}
+
+struct WidthRows: View {
+    let model: EditorModel
+
+    var body: some View {
+        let model = model
+        VStack(spacing: 2) {
+            ForEach(Array(Style.widths.indices), id: \.self) { index in
+                MenuRow(model: model, id: "row.width.\(index)", isOn: model.style.clampedWidthIndex == index) {
+                    model.fromToolbar {
+                        model.selectWidth(index)
+                        model.openMenu = nil
                     }
+                } label: {
+                    Capsule()
+                        .frame(width: 120, height: WidthButton.thickness(index, cap: 20))
+                        .frame(height: 28)
+                    Spacer(minLength: 8)
+                    Keycap(text: "\(index + 1)")
                 }
             }
-            .padding(6)
-            .frame(width: 190)
-            .environment(\.colorScheme, .dark)
         }
     }
 }

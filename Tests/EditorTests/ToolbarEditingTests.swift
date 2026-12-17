@@ -51,7 +51,12 @@ final class EditingRecorder {
         let m = model()
         m.hideItem(s)
         m.hideItem(b)
-        #expect(m.overflowEntries == [.tool(BrushTool.descriptor.id), .header(.shapes), .tool(RectangleTool.descriptor.id), .tool(EllipseTool.descriptor.id)])
+        #expect(m.overflowEntries == [.section(.tools), .tool(BrushTool.descriptor.id), .groupHeader(.shapes), .tool(RectangleTool.descriptor.id), .tool(EllipseTool.descriptor.id)])
+    }
+
+    @Test func overflowGroupsBySection() {
+        let m = model(preferences(order: [], hidden: ["control.copy", "tool.text", "control.undo", "control.width"]))
+        #expect(m.overflowEntries == [.section(.tools), .tool(TextTool.descriptor.id), .section(.style), .control(.width), .section(.history), .control(.undo), .section(.output), .control(.copy)])
     }
 
     @Test func hidingTheCurrentToolTintsTheOverflow() {

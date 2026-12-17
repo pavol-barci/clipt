@@ -258,11 +258,27 @@ struct OverflowButton: View {
         MenuChevron(model: model, tip: .overflow, isOpen: model.openMenu == .overflow || model.isCurrentHidden, isActive: model.isCurrentHidden) {
             model.fromToolbar { model.toggle(.overflow) }
         }
+        .background {
+            if model.hiddenItems.contains(.control(.share)) {
+                ShareAnchorView(model: model)
+            }
+        }
         .popover(isPresented: model.isOpen(.overflow), arrowEdge: .bottom) {
+            let entries = model.overflowEntries
             VStack(alignment: .leading, spacing: 2) {
-                ForEach(model.overflowEntries, id: \.self) { entry in
+                ForEach(entries, id: \.self) { entry in
                     switch entry {
-                    case .header(let group):
+                    case .section(let section):
+                        if entry != entries.first {
+                            Divider()
+                                .padding(.vertical, 4)
+                        }
+                        Text(section.title.uppercased())
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.45))
+                            .padding(.horizontal, 10)
+                            .padding(.top, 2)
+                    case .groupHeader(let group):
                         Text(GroupButton.title(group))
                             .font(.system(size: 11))
                             .foregroundStyle(Color.white.opacity(0.5))
@@ -285,12 +301,87 @@ struct OverflowButton: View {
                                 Keycap(text: descriptor.key.uppercased())
                             }
                         }
+                    case .control(let control):
+                        OverflowControlRow(model: model, control: control)
                     }
                 }
             }
             .padding(6)
             .frame(width: 220)
             .environment(\.colorScheme, .dark)
+        }
+    }
+}
+
+struct OverflowControlRow: View {
+    let model: EditorModel
+    let control: ToolbarControl
+
+    var body: some View {
+        let model = model
+        switch control {
+        case .selectText:
+            MenuRow(model: model, id: "row.overflow.selectText", isOn: model.isSelectingText) {
+                model.fromToolbar {
+                    model.openMenu = nil
+                    model.toggleSelectText()
+                }
+            } label: {
+                label(symbol: "text.viewfinder", title: "Select Text", keys: "⌥")
+            }
+        case .width:
+            WidthRows(model: model)
+        case .colour:
+            ColorMenu(model: model)
+        case .pointerColour:
+            HStack(spacing: 10) {
+                ColorReadout(color: model.hoverColor, textOpacity: 0.7)
+                Text("Pointer colour")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.white.opacity(0.7))
+                Spacer(minLength: 8)
+                Keycap(text: "Tab")
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 30)
+        case .undo:
+            command(.undo, symbol: "arrow.uturn.backward", title: "Undo", keys: "⌘Z", enabled: model.canUndo)
+        case .redo:
+            command(.redo, symbol: "arrow.uturn.forward", title: "Redo", keys: "⇧⌘Z", enabled: model.canRedo)
+        case .share:
+            command(.share, symbol: "square.and.arrow.up", title: "Share…", keys: nil, enabled: true)
+        case .save:
+            command(.save, symbol: "square.and.arrow.down", title: "Save…", keys: "⌘S", enabled: true)
+        case .copy:
+            command(.copy, symbol: "doc.on.doc", title: "Copy", keys: "⌘C", enabled: true)
+        }
+    }
+
+    private func command(_ command: EditorCommand, symbol: String, title: String, keys: String?, enabled: Bool) -> some View {
+        let model = model
+        return MenuRow(model: model, id: "row.overflow.\(control.rawValue)", isOn: false) {
+            guard enabled, command != .copy || model.acceptsToolbarCopy else { return }
+            model.fromToolbar {
+                model.openMenu = nil
+                model.onCommand?(command)
+            }
+        } label: {
+            label(symbol: symbol, title: title, keys: keys)
+        }
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.4)
+    }
+
+    @ViewBuilder
+    private func label(symbol: String, title: String, keys: String?) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 15))
+            .frame(width: 22)
+        Text(title)
+            .font(.system(size: 13))
+        Spacer(minLength: 8)
+        if let keys {
+            Keycap(text: keys)
         }
     }
 }
