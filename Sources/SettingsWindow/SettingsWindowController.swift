@@ -24,6 +24,7 @@ public final class SettingsWindowController {
             center(window)
         }
         NSApp.activate()
+        window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
         log.info("Settings opened")
     }
@@ -70,7 +71,7 @@ public final class SettingsWindowController {
     private func trackSize() {
         let model = model
         withObservationTracking {
-            _ = (model.shortcutError, model.loginStatus, model.loginFailed, model.settings.showMenuBarIcon, model.screenRecordingAllowed)
+            _ = (model.loginStatus, model.loginFailed)
         } onChange: {
             Task { @MainActor [weak self] in
                 self?.fitHeight()
@@ -85,7 +86,7 @@ public final class SettingsWindowController {
         let height = host.fittingSize.height
         let frame = window.frame
         guard abs(frame.height - height) > 0.5 else { return }
-        window.setFrame(CGRect(x: frame.minX, y: frame.maxY - height, width: frame.width, height: height), display: true)
+        window.setFrame(CGRect(x: frame.minX, y: frame.maxY - height, width: frame.width, height: height), display: true, animate: window.isVisible)
     }
 
     private func center(_ window: NSWindow) {

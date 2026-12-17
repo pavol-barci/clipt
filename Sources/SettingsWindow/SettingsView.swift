@@ -29,15 +29,17 @@ struct SettingsView: View {
                 SettingsRow {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Capture shortcut")
-                        SettingsHelp(text: "Must include ⌘, ⌃ or ⌥. To use ⌘⇧4, turn it off in System Settings → Keyboard first.")
-                        if let error = model.shortcutError {
-                            Text(error)
-                                .font(.system(size: 11.5, weight: .medium))
-                                .foregroundStyle(Color.red.opacity(0.9))
-                        }
+                        SettingsHelp(text: "Must include ⌘, ⌃ or ⌥. Shortcuts macOS already uses, like ⌘⇧4, never reach Clipt: turn them off in System Settings → Keyboard → Keyboard Shortcuts first.")
                     }
                 } trailing: {
-                    ShortcutButton(model: model)
+                    VStack(alignment: .trailing, spacing: 4) {
+                        ShortcutButton(model: model)
+                        Text(model.shortcutError ?? " ")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Color.red.opacity(0.9))
+                            .lineLimit(1)
+                    }
+                    .frame(width: 180, alignment: .trailing)
                 }
                 SettingsDivider()
                 SettingsRow {
@@ -112,9 +114,7 @@ struct SettingsView: View {
                 SettingsRow {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Show menu bar icon")
-                        if !model.settings.showMenuBarIcon {
-                            SettingsHelp(text: "Open Clipt again from Applications or Spotlight to bring it back.")
-                        }
+                        SettingsHelp(text: "When it's off, open Clipt again from Applications or Spotlight to bring it back.")
                     }
                 } trailing: {
                     Toggle("", isOn: Binding(get: { model.settings.showMenuBarIcon }, set: { model.setShowMenuBarIcon($0) }))

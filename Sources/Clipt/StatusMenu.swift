@@ -67,6 +67,7 @@ final class StatusMenu: NSObject {
     @objc private func openSettings(_ sender: NSMenuItem) {
         let onSettings = self.onSettings
         Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(150))
             onSettings()
         }
     }
