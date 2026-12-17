@@ -32,7 +32,7 @@ is in the [README](README.md).
   captured, always on top until you close it, with no Dock icon and not in ⌘Tab.
   It shows the capture at its real size, or scaled to fit 88 % of the screen
   for a big one. Draw with the brush (a click leaves a dot) or the shapes:
-  rectangle, ellipse, circle and arrow, each dragged from where you press to
+  rectangle, ellipse, circle and arrow (an open, round-ended head), each dragged from where you press to
   where you release (hold Shift for a square, a circle or an arrow in 45°
   steps; a drag shorter than 3 pt adds nothing), text, and the hide tools.
   Undo and redo, then **Copy** (⌘C) to put the marked-up image on the clipboard and
@@ -53,8 +53,9 @@ is in the [README](README.md).
   line widths) · colour (current colour and HEX, ▾ palette) · pointer colour
   (the colour under the pointer, Tab takes it) · undo · redo · share · save ·
   **Copy**, with a divider after select text and after the pointer colour.
-  Buttons light up under the pointer; rest on one to see its name, shortcut
-  and what it does.
+  The toolbar sits on a slightly lighter band above the image. Buttons light
+  up under the pointer (a tool and its ▾ light up together); rest on one to
+  see its name, shortcut and what it does.
 - **Customise the toolbar:** right-click the toolbar and choose **Edit
   Toolbar…**. Everything except × can be dragged anywhere, across the
   dividers: tools, select text, width, colour, pointer colour, undo, redo,
@@ -63,9 +64,10 @@ is in the [README](README.md).
   tray below it holds the hidden items, **Reset to Default** and **Done**.
   Click − to hide an item and + in the tray to bring it back, then **Done** (or
   Esc). Dividers that would end up at an edge, next to each
-  other or next to the gap aren't drawn. Hidden items wait in a ▾ at the right
-  end of the toolbar (tinted while a hidden tool is in use), grouped under
-  Tools, Style, History and Output: width and colour show their choices there,
+  other or next to the gap aren't drawn. Hidden items wait behind a ••• at the
+  right end of the toolbar (tinted while a hidden tool is in use), grouped under
+  Tools, Style, History and Output; the menu never scrolls and opens in two
+  columns when one would be too tall. Width and colour show their choices there,
   undo, redo, share, save and Copy are rows with their shortcuts. Keys work
   whether or not a button is shown. The layout is remembered, and a layout
   from 1.0 keeps its tool order.

@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-17
+
+### Changed
+
+- Arrows have an open head: two round-ended wings at 40°, drawn at the line
+  width, ending where you release.
+- The toolbar sits on a slightly lighter frosted band with a faint line below
+  it, so it reads apart from the image.
+- The close button is a small grey circle, like the system's.
+- The colour readout is smaller, so it lines up with the toolbar icons.
+- A tool and its ▾ (shapes, hide, colour) light up together under the pointer.
+- Hidden items open from a ••• button the size of the other buttons. Their
+  menu never scrolls: it opens in two columns of about equal height when one
+  column would be too tall.
+
+### Fixed
+
+- Settings opens focused, so its switches show their colour straight away.
+
 ## [1.1.1] - 2026-12-17
 
 ### Fixed
