@@ -22,7 +22,8 @@ public struct RedactTool: Tool {
 
     public func finish(_ annotation: any Annotation) -> (any Annotation)? {
         guard let redaction = annotation as? Redaction,
-              hypot(redaction.end.x - redaction.start.x, redaction.end.y - redaction.start.y) >= redaction.minimumDrag else { return nil }
+              hypot(redaction.end.x - redaction.start.x, redaction.end.y - redaction.start.y) >= redaction.minimumDrag,
+              redaction.box.width >= 1, redaction.box.height >= 1 else { return nil }
         return redaction
     }
 }
@@ -48,7 +49,8 @@ public struct PixelateTool: Tool {
 
     public func finish(_ annotation: any Annotation) -> (any Annotation)? {
         guard let pixelation = annotation as? Pixelation,
-              hypot(pixelation.end.x - pixelation.start.x, pixelation.end.y - pixelation.start.y) >= pixelation.minimumDrag else { return nil }
+              hypot(pixelation.end.x - pixelation.start.x, pixelation.end.y - pixelation.start.y) >= pixelation.minimumDrag,
+              pixelation.box.width >= 1, pixelation.box.height >= 1 else { return nil }
         return pixelation
     }
 }

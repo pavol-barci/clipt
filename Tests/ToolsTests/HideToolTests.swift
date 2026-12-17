@@ -23,6 +23,15 @@ import ToolAPI
         }
     }
 
+    @Test func flatHideDragIsDiscarded() {
+        let style = Style(color: .presets[0], widthIndex: 2, pixelsPerPoint: 1)
+        for tool in [RedactTool() as any Tool, PixelateTool()] {
+            let start = tool.begin(at: .zero, style: style, modifiers: [])
+            #expect(tool.finish(tool.update(start, to: CGPoint(x: 20, y: 0), modifiers: [])) == nil)
+            #expect(tool.finish(tool.update(start, to: CGPoint(x: 20, y: 0), modifiers: [.shift])) != nil)
+        }
+    }
+
     @Test func shiftSquaresTheRedaction() throws {
         let tool = RedactTool()
         let a = tool.update(tool.begin(at: .zero, style: Style(color: .presets[0], widthIndex: 2, pixelsPerPoint: 1), modifiers: []), to: CGPoint(x: 40, y: 20), modifiers: [.shift])
