@@ -57,6 +57,10 @@ public final class EditorController {
         let glass = NSGlassEffectView(frame: CGRect(origin: .zero, size: size))
         glass.cornerRadius = 28
         let content = NSView(frame: glass.bounds)
+        content.wantsLayer = true
+        content.layer?.cornerRadius = 28
+        content.layer?.cornerCurve = .continuous
+        content.layer?.masksToBounds = true
         let toolbar = NSHostingView(rootView: ToolbarView(model: model))
         toolbar.frame = CGRect(x: 0, y: size.height - EditorGeometry.toolbarHeight, width: size.width, height: EditorGeometry.toolbarHeight)
         toolbar.sizingOptions = []
@@ -120,6 +124,11 @@ public final class EditorController {
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(canvas)
+        let window = self.window
+        Task { @MainActor in
+            window.displayIfNeeded()
+            window.invalidateShadow()
+        }
         log.info("Editor opened at \(Int(self.window.frame.width), privacy: .public)×\(Int(self.window.frame.height), privacy: .public) pt")
     }
 
