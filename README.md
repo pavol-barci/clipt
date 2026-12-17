@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.10.0
+**Version:** 0.11.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -212,6 +212,35 @@ Check the startup log line, and after a capture its timings and sizes:
 log show --last 5m --info --debug --predicate 'subsystem == "net.barci.clipt"'
 ```
 
+## Share Clipt
+
+```bash
+scripts/make-dmg.sh
+```
+
+- Builds Clipt (as `./build.sh` does) and packs it into
+  `build/Clipt-<version>.dmg`: a window with Clipt, an arrow to an
+  Applications shortcut, and how to open it the first time. It refuses to
+  build with uncommitted changes; `--allow-dirty` skips that check. The first
+  run may ask to let Terminal control Finder (it lays out the window); if
+  you decline, the DMG still works with Finder's default layout.
+- The app inside is signed with Clipt Local Signing; the DMG itself is left
+  unsigned, because macOS refuses to open a signed image from an unknown
+  developer.
+- There is no notarisation (it needs a paid Apple Developer account). The
+  person you send it to:
+  1. opens the DMG and drags Clipt to Applications;
+  2. opens Clipt from Applications. macOS blocks it once ("Apple could not
+     verify…"): **Done**, then System Settings → Privacy & Security →
+     **Open Anyway**, and open it again;
+  3. allows Screen Recording on the first capture.
+- **Cleans up after itself:** opened from Applications while its disk image
+  is still mounted, Clipt offers **Clean Up**: it ejects the image and,
+  after you select the `.dmg` once in a dialog (the sandbox needs that), moves
+  it to the Trash. **Not Now** asks again next time while the image is
+  mounted. Opened straight from the disk image, Clipt asks you to move it to
+  Applications first and quits.
+
 ## Test
 
 ```bash
@@ -271,6 +300,11 @@ macros, so the tests use the native one.
 - [`spike/livetext/`](spike/livetext/README.md): a throwaway app that proved
   Live Text selection works over Clipt's canvas in the sandbox; results in
   [`spike/livetext/RESULTS.md`](spike/livetext/RESULTS.md).
+- [`spike/glass/`](spike/glass/README.md): glass window and tip variants side
+  by side, used to pick the editor's edges.
+- [`spike/dmg/`](spike/dmg/README.md): what a sandboxed, self-signed app can do
+  with the disk image it came from; results in
+  [`spike/dmg/RESULTS.md`](spike/dmg/RESULTS.md).
 
 ## Roadmap
 
@@ -293,8 +327,8 @@ Build order from the design:
    own Live Text
 10. ~~Settings window~~ (0.10.0): shortcut recorder, launch at login,
    background, frost, preview duration, Esc in the editor, show menu bar icon
-11. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
-   installed
+11. ~~Ship~~ (0.11.0): a DMG to share Clipt (signed app, unsigned image),
+   which offers to clean itself up once Clipt is installed
 
 Later ideas: a magnifier loupe in the overlay, editing shapes after drawing,
 hover tips drawn inside the editor's glass instead of as a dark card, a soft

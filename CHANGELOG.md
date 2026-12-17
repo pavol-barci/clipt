@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-17
+
+### Added
+
+- `scripts/make-dmg.sh` builds `build/Clipt-<version>.dmg`: a dark window
+  with Clipt, an arrow to Applications, and how to open it the first time
+  (System Settings → Privacy & Security → Open Anyway). The app is signed;
+  the image is not, since macOS won't open a signed image from an unknown
+  developer.
+- Opened from Applications while its disk image is mounted, Clipt offers to
+  eject it and move the `.dmg` to the Trash (you select the file once, as
+  the sandbox requires).
+- Opened straight from the disk image, Clipt asks to be moved to
+  Applications first and quits.
+
 ## [0.10.0] - 2026-12-17
 
 ### Added
