@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-17
+
+### Fixed
+
+- A gap separates the toolbar band from the top of the image.
+- Toolbar menus no longer show a blue focus ring on a row when they open.
+- Settings opens focused when chosen from the menu bar menu; it logs whether
+  Clipt became active and the window took focus.
+
 ## [1.1.2] - 2026-12-17
 
 ### Changed
