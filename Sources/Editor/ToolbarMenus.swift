@@ -158,6 +158,7 @@ struct GroupButton: View {
                 }
                 .padding(MenuMetrics.padding)
                 .frame(width: 250)
+                .focusEffectDisabled()
                 .environment(\.colorScheme, .dark)
             }
         }
@@ -196,6 +197,7 @@ struct WidthButton: View {
             WidthRows(model: model)
                 .padding(MenuMetrics.padding)
                 .frame(width: 190)
+                .focusEffectDisabled()
                 .environment(\.colorScheme, .dark)
         }
     }
@@ -341,6 +343,7 @@ struct ColorMenu: View {
             .rowHover(model, "row.more-colours")
         }
         .padding(inset)
+        .focusEffectDisabled()
         .environment(\.colorScheme, .dark)
     }
 }

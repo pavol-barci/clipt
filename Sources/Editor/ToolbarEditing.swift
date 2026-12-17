@@ -309,6 +309,7 @@ struct OverflowButton: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+            .focusEffectDisabled()
             .environment(\.colorScheme, .dark)
         }
     }
