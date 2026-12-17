@@ -63,7 +63,7 @@ final class EditorModel {
     init(tools: ToolRegistry, pixelsPerPoint: CGFloat, preferences: EditorPreferences = .defaults, now: @escaping () -> Date = Date.init) {
         self.tools = tools
         self.now = now
-        layout = ToolbarLayout(registryItems: ToolbarLayout.registryItems(tools), storedOrder: preferences.toolbarOrder, storedHidden: preferences.toolbarHidden)
+        layout = ToolbarLayout(defaultOrder: ToolbarLayout.defaultOrder(tools), storedOrder: preferences.toolbarOrder, storedHidden: preferences.toolbarHidden)
         let defaults = EditorPreferences.defaults
         currentTool = tools.tool(for: ToolID(rawValue: preferences.toolID))?.descriptor.id ?? tools.first.descriptor.id
         let color = (StyleColor(hex: preferences.colorHex) ?? StyleColor(hex: defaults.colorHex) ?? StyleColor.presets[0]).updatedPreset
@@ -112,6 +112,8 @@ final class EditorModel {
                 [.tool(id)]
             case .group(let group):
                 [.header(group)] + tools(in: group).map { .tool($0.id) }
+            default:
+                []
             }
         }
     }
@@ -161,7 +163,7 @@ final class EditorModel {
     }
 
     func resetToolbar() {
-        layout.reset(to: ToolbarLayout.registryItems(tools))
+        layout.reset(to: ToolbarLayout.defaultOrder(tools))
     }
 
     func dragItem(_ item: ToolbarItem, toX x: CGFloat) {

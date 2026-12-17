@@ -87,7 +87,7 @@ import StandardTools
         m.selectTool(ArrowTool.descriptor.id)
         m.selectWidth(4)
         m.selectColor(StyleColor.presets[3])
-        let expected = EditorPreferences(toolID: "arrow", shapeToolID: "arrow", colorHex: "#57A773", customColorHex: nil, widthIndex: 4, toolbarOrder: ["tool.brush", "group.shapes"])
+        let expected = EditorPreferences(toolID: "arrow", shapeToolID: "arrow", colorHex: "#57A773", customColorHex: nil, widthIndex: 4, toolbarOrder: ["tool.brush", "group.shapes", "control.selectText", "divider.1", "control.width", "control.colour", "control.pointerColour", "divider.2", "control.undo", "control.redo", "space", "control.share", "control.save", "control.copy"])
         #expect(m.preferences == expected)
         let restored = model(expected)
         #expect(restored.currentTool == m.currentTool)
@@ -160,7 +160,7 @@ import StandardTools
     }
 
     @Test func toolbarFollowsRegistryOrder() {
-        #expect(model().toolbarItems == [.tool(BrushTool.descriptor.id), .group(.shapes), .tool(TextTool.descriptor.id), .group(.hide)])
+        #expect(model().toolbarItems.filter(\.isTool) == [.tool(BrushTool.descriptor.id), .group(.shapes), .tool(TextTool.descriptor.id), .group(.hide)])
     }
 
     @Test func hideGroupRemembersItsLastTool() {

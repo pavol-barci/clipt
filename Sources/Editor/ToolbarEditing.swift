@@ -25,6 +25,8 @@ struct ToolbarItemIcon: View {
             model.descriptor(id)?.symbol ?? "questionmark"
         case .group(let group):
             model.lastTool(in: group)?.symbol ?? model.tools(in: group).first?.symbol ?? "questionmark"
+        default:
+            "questionmark"
         }
     }
 }

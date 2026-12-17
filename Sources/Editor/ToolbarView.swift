@@ -113,6 +113,8 @@ struct ToolbarItemView: View {
             }
         case .group(let group):
             GroupButton(model: model, group: group)
+        default:
+            EmptyView()
         }
     }
 }
