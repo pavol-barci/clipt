@@ -1,0 +1,132 @@
+import CliptCore
+import Observation
+
+@MainActor
+@Observable
+public final class SettingsModel {
+    public static let needsModifier = "Needs ⌘, ⌃ or ⌥"
+    public static let inUse = "Already used by another app"
+    public static let failed = "Couldn't use that shortcut"
+
+    public private(set) var settings: AppSettings
+    public private(set) var isRecording = false
+    public private(set) var shortcutError: String?
+    public private(set) var loginStatus: LoginItemStatus
+    public private(set) var loginFailed = false
+    public private(set) var screenRecordingAllowed: Bool
+
+    @ObservationIgnored private let host: any SettingsHost
+    @ObservationIgnored private let loginItem: any LoginItem
+    @ObservationIgnored private let build: BuildInfo
+    @ObservationIgnored private let log = Log.logger("settings")
+
+    public init(host: any SettingsHost, loginItem: any LoginItem, build: BuildInfo) {
+        self.host = host
+        self.loginItem = loginItem
+        self.build = build
+        settings = host.settings.clamped()
+        loginStatus = loginItem.status
+        screenRecordingAllowed = host.screenRecordingAllowed
+    }
+
+    public var footer: String {
+        "Clipt \(build.displayString) · Screen Recording: \(screenRecordingAllowed ? "allowed" : "not allowed")"
+    }
+
+    public func refresh() {
+        settings = host.settings.clamped()
+        loginStatus = loginItem.status
+        loginFailed = false
+        screenRecordingAllowed = host.screenRecordingAllowed
+    }
+
+    public func beginRecording() {
+        guard !isRecording else { return }
+        isRecording = true
+        shortcutError = nil
+        host.suspendShortcut()
+    }
+
+    public func record(keyCode: UInt16, modifiers: ShortcutModifiers, isModifierKey: Bool) {
+        guard isRecording else { return }
+        switch ShortcutRecorder.outcome(keyCode: keyCode, modifiers: modifiers, isModifierKey: isModifierKey) {
+        case .ignore:
+            return
+        case .cancel:
+            cancelRecording()
+        case .rejected:
+            shortcutError = Self.needsModifier
+        case .candidate(let shortcut):
+            isRecording = false
+            if let problem = host.setShortcut(shortcut) {
+                shortcutError = switch problem {
+                case .inUse: Self.inUse
+                case .invalid: Self.needsModifier
+                case .failed: Self.failed
+                }
+                return
+            }
+            shortcutError = nil
+            update { $0.shortcut = shortcut }
+        }
+    }
+
+    public func cancelRecording() {
+        guard isRecording else { return }
+        isRecording = false
+        host.resumeShortcut()
+    }
+
+    public func windowClosed() {
+        cancelRecording()
+    }
+
+    public func setLaunchAtLogin(_ on: Bool) {
+        do {
+            try loginItem.setEnabled(on)
+            loginFailed = false
+        } catch {
+            loginFailed = true
+            log.error("Launch at login change failed")
+        }
+        loginStatus = loginItem.status
+        update { $0.launchAtLogin = loginStatus == .enabled }
+    }
+
+    public func setBackground(_ background: SelectionBackground) {
+        update { $0.background = background }
+    }
+
+    public func setFrost(_ frost: Int) {
+        update { $0.frost = frost }
+    }
+
+    public func setPreviewSeconds(_ seconds: Int) {
+        update { $0.previewSeconds = seconds }
+    }
+
+    public func setEscapeAction(_ action: EscapeAction) {
+        update { $0.escapeAction = action }
+    }
+
+    public func setShowMenuBarIcon(_ shown: Bool) {
+        update { $0.showMenuBarIcon = shown }
+    }
+
+    public func openLoginItems() {
+        loginItem.openSystemSettings()
+    }
+
+    public func openScreenRecordingSettings() {
+        host.openScreenRecordingSettings()
+    }
+
+    private func update(_ change: (inout AppSettings) -> Void) {
+        var next = settings
+        change(&next)
+        next = next.clamped()
+        guard next != settings else { return }
+        settings = next
+        host.apply(next)
+    }
+}

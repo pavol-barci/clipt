@@ -22,9 +22,10 @@ let package = Package(
         .target(name: "Editor", dependencies: ["ToolAPI", "ActionAPI", "Annotation", "Imaging", "CliptCore"]),
         .target(name: "PreviewAPI", dependencies: ["CliptCore"]),
         .target(name: "NotchPreview", dependencies: ["PreviewAPI", "CliptCore"]),
+        .target(name: "SettingsWindow", dependencies: ["CliptCore"]),
         .executableTarget(
             name: "Clipt",
-            dependencies: ["CliptCore", "Imaging", "CaptureAPI", "CarbonHotkey", "ScreenCaptureKitCapture", "Overlay", "Output", "PreviewAPI", "NotchPreview", "Annotation", "ToolAPI", "StandardTools", "ActionAPI", "Editor"]
+            dependencies: ["CliptCore", "Imaging", "CaptureAPI", "CarbonHotkey", "ScreenCaptureKitCapture", "Overlay", "Output", "PreviewAPI", "NotchPreview", "Annotation", "ToolAPI", "StandardTools", "ActionAPI", "Editor", "SettingsWindow"]
         ),
         .testTarget(name: "CliptCoreTests", dependencies: ["CliptCore"]),
         .testTarget(name: "ImagingTests", dependencies: ["Imaging", "CliptCore"]),
@@ -36,5 +37,6 @@ let package = Package(
         .testTarget(name: "EditorTests", dependencies: ["Editor", "ActionAPI", "CliptCore", "StandardTools", "ToolAPI", "Annotation"]),
         .testTarget(name: "PreviewAPITests", dependencies: ["PreviewAPI"]),
         .testTarget(name: "NotchPreviewTests", dependencies: ["NotchPreview", "PreviewAPI"]),
+        .testTarget(name: "SettingsWindowTests", dependencies: ["SettingsWindow", "CliptCore"]),
     ]
 )
