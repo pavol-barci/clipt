@@ -25,6 +25,7 @@ public final class EditorController {
     private let colorPanel = ColorPanelBridge()
     private let tips = TipController()
     private let textEntry: TextEntryController
+    private let liveText: LiveTextController
     private let log = Log.logger("editor")
     private let openedAt = Date()
     private var closed = false
@@ -69,6 +70,7 @@ public final class EditorController {
         self.canvas = canvas
         let textEntry = TextEntryController(model: model, imageSize: CGSize(width: image.width, height: image.height))
         self.textEntry = textEntry
+        self.liveText = LiveTextController(canvas: canvas)
         textEntry.onFinish = { [weak self] refocus in
             self?.textFinished(refocus: refocus)
         }
@@ -102,6 +104,12 @@ public final class EditorController {
         model.onTipChanged = { [weak self] tip in
             self?.tipChanged(tip)
         }
+        model.onSelectTextChanged = { [weak self] in
+            self?.selectTextChanged()
+        }
+        window.onOptionChanged = { [weak model] held in
+            model?.setOptionHeld(held)
+        }
     }
 
     public func show() {
@@ -117,6 +125,7 @@ public final class EditorController {
         model.endEditingToolbar()
         model.hideTip()
         tips.hide()
+        liveText.cancel()
         runner.cancelAll()
         colorPanel.close()
         model.openMenu = nil
@@ -142,7 +151,13 @@ public final class EditorController {
             return true
         }
         switch command {
-        case .copy, .share, .save:
+        case .copy:
+            if model.copyTarget(hasTextSelection: liveText.hasTextSelection) == .text {
+                copySelectedText()
+            } else {
+                run(command)
+            }
+        case .share, .save:
             run(command)
         case .close:
             close(.discarded)
@@ -153,6 +168,7 @@ public final class EditorController {
             }
             model.document.undo()
             canvas.needsDisplay = true
+            refreshLiveText()
         case .redo:
             if textEntry.isActive {
                 textEntry.redoTyping()
@@ -160,8 +176,13 @@ public final class EditorController {
             }
             model.document.redo()
             canvas.needsDisplay = true
+            refreshLiveText()
         case .escape:
             if model.dismissMenu() {
+                return true
+            }
+            if model.selectTextToggle {
+                model.leaveSelectText()
                 return true
             }
             if model.isEditingToolbar {
@@ -187,6 +208,35 @@ public final class EditorController {
             model.takeHoverColor()
         }
         return true
+    }
+
+    private func selectTextChanged() {
+        guard !closed else { return }
+        refreshLiveText()
+        if !model.isSelectingText, !textEntry.isActive {
+            window.makeFirstResponder(canvas)
+        }
+        window.invalidateCursorRects(for: canvas)
+        canvas.needsDisplay = true
+    }
+
+    private func refreshLiveText() {
+        guard !closed else { return }
+        let image = self.image
+        let model = self.model
+        liveText.update(model: model) { [weak model] in
+            guard let model else { return nil }
+            return Renderer.flatten(image, annotations: model.document.items)
+        }
+    }
+
+    private func copySelectedText() {
+        let text = liveText.selectedText
+        guard !text.isEmpty else { return }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        log.info("Copied text")
     }
 
     private func tipChanged(_ tip: ToolbarTip?) {

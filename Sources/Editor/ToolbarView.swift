@@ -53,6 +53,7 @@ struct ToolbarView: View {
         if !model.hiddenItems.isEmpty {
             OverflowButton(model: model)
         }
+        SelectTextButton(model: model)
 
         ToolbarSeparator()
 
@@ -106,7 +107,7 @@ struct ToolbarItemView: View {
         switch item {
         case .tool(let id):
             if let descriptor = model.descriptor(id) {
-                ToolbarIconButton(model: model, tip: .tool(descriptor), symbol: descriptor.symbol, isOn: model.currentTool == id, isEnabled: true) {
+                ToolbarIconButton(model: model, tip: .tool(descriptor), symbol: descriptor.symbol, isOn: model.currentTool == id && !model.isSelectingText, isEnabled: true) {
                     model.fromToolbar { model.selectTool(id) }
                 }
             }

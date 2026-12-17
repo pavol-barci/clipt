@@ -110,7 +110,7 @@ struct GroupButton: View {
         let group = group
         HStack(spacing: 0) {
             if let last = model.lastTool(in: group) {
-                ToolbarIconButton(model: model, tip: .tool(last), symbol: last.symbol, isOn: model.isCurrent(group), isEnabled: true) {
+                ToolbarIconButton(model: model, tip: .tool(last), symbol: last.symbol, isOn: model.isCurrent(group) && !model.isSelectingText, isEnabled: true) {
                     model.fromToolbar { model.selectTool(last.id) }
                 }
             }

@@ -3,6 +3,7 @@ import AppKit
 @MainActor
 final class EditorWindow: NSWindow {
     var onCommand: (@MainActor (EditorCommand) -> Bool)?
+    var onOptionChanged: (@MainActor (Bool) -> Void)?
 
     init(frame: CGRect) {
         super.init(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -19,6 +20,18 @@ final class EditorWindow: NSWindow {
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .flagsChanged {
+            onOptionChanged?(event.modifierFlags.contains(.option))
+        }
+        super.sendEvent(event)
+    }
+
+    override func resignKey() {
+        super.resignKey()
+        onOptionChanged?(false)
+    }
 
     static func routesCommands(sheet: NSWindow?) -> Bool {
         sheet == nil

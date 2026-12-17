@@ -32,7 +32,7 @@ final class CanvasView: NSView {
     override var mouseDownCanMoveWindow: Bool { false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func resetCursorRects() {
-        let cursor: NSCursor = model.isEditingToolbar ? .arrow : (model.activeTool.interaction == .placeText ? .iBeam : .crosshair)
+        let cursor: NSCursor = model.isEditingToolbar ? .arrow : (model.isSelectingText || model.activeTool.interaction == .placeText ? .iBeam : .crosshair)
         addCursorRect(bounds, cursor: cursor)
     }
 
@@ -48,7 +48,7 @@ final class CanvasView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard !model.isEditingToolbar else { return }
+        guard !model.isEditingToolbar, !model.isSelectingText else { return }
         if model.activeTool.interaction == .placeText {
             onPlaceText?(pixel(for: event))
             return
