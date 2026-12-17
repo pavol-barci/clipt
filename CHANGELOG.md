@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-17
+
 ### Fixed
 
 - The highlight on a row in the toolbar's menus follows the menu's rounded
