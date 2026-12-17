@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-17
+
+### Fixed
+
+- The crosshair shows while you drag a selection. macOS only lets the active
+  app change the cursor, so Clipt now becomes active while the overlay is up
+  and hands focus back to the app you were in when it closes. The screenshot
+  is taken before that, so it still shows that app as it was.
+
 ## [0.11.0] - 2026-12-17
 
 ### Added

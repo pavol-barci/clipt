@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.11.0
+**Version:** 0.11.1
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few

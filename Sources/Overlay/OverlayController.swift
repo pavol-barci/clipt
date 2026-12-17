@@ -15,6 +15,7 @@ public final class OverlayController {
     private let onFinish: @MainActor (OverlayResult) -> Void
     private let log = Log.logger("overlay")
     private var finished = false
+    private var previousApp: NSRunningApplication?
 
     public init(frame: Frame, background: SelectionBackground, frost: Int, fadeDuration: TimeInterval = 0.22, onFinish: @escaping @MainActor (OverlayResult) -> Void) {
         let started = Date()
@@ -38,6 +39,10 @@ public final class OverlayController {
     }
 
     public func show() {
+        if !NSApp.isActive {
+            previousApp = NSWorkspace.shared.frontmostApplication
+            NSApp.activate()
+        }
         panel.acceptsMouseMovedEvents = true
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(view)
@@ -55,6 +60,10 @@ public final class OverlayController {
 
     public func close() {
         panel.orderOut(nil)
+        guard let previousApp else { return }
+        self.previousApp = nil
+        NSApp.yieldActivation(to: previousApp)
+        previousApp.activate()
     }
 
     private func select(_ rect: CGRect) {
