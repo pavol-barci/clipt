@@ -25,6 +25,7 @@ struct TipView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .frame(width: TipController.width, alignment: .leading)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .environment(\.colorScheme, .dark)
     }
 }
@@ -37,12 +38,9 @@ final class TipController {
     func show(_ tip: ToolbarTip, below window: NSWindow, toolbarHeight: CGFloat) {
         let host = NSHostingView(rootView: TipView(tip: tip))
         let size = host.fittingSize
-        let glass = NSGlassEffectView(frame: CGRect(origin: .zero, size: size))
-        glass.cornerRadius = 12
-        host.frame = glass.bounds
-        glass.contentView = host
+        host.frame = CGRect(origin: .zero, size: size)
         let panel = self.panel ?? makePanel()
-        panel.contentView = glass
+        panel.contentView = host
         let frame = window.frame
         let x = min(max(NSEvent.mouseLocation.x - size.width / 2, frame.minX + 8), frame.maxX - size.width - 8)
         let top = frame.maxY - toolbarHeight + 2

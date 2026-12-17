@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-17
+
+### Fixed
+
+- No faint square corners behind the editor's rounded glass: the glass sits in
+  a view clipped to the same rounded shape.
+- Hover tips are drawn with SwiftUI's glass in a rounded shape, without the
+  thin dark outline.
+
 ## [0.9.1] - 2026-12-17
 
 ### Fixed
