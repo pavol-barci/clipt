@@ -96,6 +96,9 @@ public final class EditorController {
                 model?.tipDue(id)
             }
         }
+        model.onEditingChanged = { [weak self] in
+            self?.focusCanvas()
+        }
         model.onTipChanged = { [weak self] tip in
             self?.tipChanged(tip)
         }
@@ -111,6 +114,7 @@ public final class EditorController {
     public func close(_ outcome: EditorOutcome) {
         guard !closed else { return }
         closed = true
+        model.endEditingToolbar()
         model.hideTip()
         tips.hide()
         runner.cancelAll()
@@ -134,6 +138,9 @@ public final class EditorController {
     @discardableResult
     private func handle(_ command: EditorCommand) -> Bool {
         guard !closed, EditorWindow.routesCommands(sheet: window.attachedSheet) else { return false }
+        if model.isEditingToolbar, !EditorKeys.allowsWhileEditing(command) {
+            return true
+        }
         switch command {
         case .copy, .share, .save:
             run(command)
@@ -155,6 +162,10 @@ public final class EditorController {
             canvas.needsDisplay = true
         case .escape:
             if model.dismissMenu() {
+                return true
+            }
+            if model.isEditingToolbar {
+                model.endEditingToolbar()
                 return true
             }
             if textEntry.isActive {

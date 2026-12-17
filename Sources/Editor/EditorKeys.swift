@@ -14,6 +14,10 @@ public enum EditorCommand: Equatable, Sendable {
 }
 
 public enum EditorKeys {
+    public static func allowsWhileEditing(_ command: EditorCommand) -> Bool {
+        command == .escape || command == .close
+    }
+
     public static func resolveEscape(_ action: EscapeAction) -> EditorCommand {
         action == .copy ? .copy : .close
     }

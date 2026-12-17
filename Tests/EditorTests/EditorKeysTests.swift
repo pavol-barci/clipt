@@ -41,4 +41,12 @@ import Testing
         #expect(EditorKeys.command(characters: "s", keyCode: 1, command: true, shift: false, option: false, control: false) == .save)
         #expect(EditorKeys.command(characters: "s", keyCode: 1, command: true, shift: true, option: false, control: false) == nil)
     }
+
+    @Test func allowsWhileEditing() {
+        #expect(EditorKeys.allowsWhileEditing(.escape))
+        #expect(EditorKeys.allowsWhileEditing(.close))
+        for command: EditorCommand in [.copy, .save, .share, .undo, .redo, .selectTool("b"), .selectWidth(0), .takeHoverColor] {
+            #expect(!EditorKeys.allowsWhileEditing(command))
+        }
+    }
 }

@@ -10,6 +10,12 @@ enum ToolbarMenu: Equatable, Sendable {
     case group(ToolGroup)
     case width
     case color
+    case overflow
+}
+
+enum OverflowEntry: Hashable {
+    case header(ToolGroup)
+    case tool(ToolID)
 }
 
 @MainActor
@@ -26,6 +32,11 @@ final class EditorModel {
     var draft: (any Annotation)?
     var textDraft: TextNote?
     var hovered: String?
+    var layout: ToolbarLayout
+    var isEditingToolbar = false
+    var draggingItem: ToolbarItem?
+    @ObservationIgnored var itemMids: [ToolbarItem: CGFloat] = [:]
+    @ObservationIgnored var onEditingChanged: (@MainActor () -> Void)?
     var tip: ToolbarTip?
     @ObservationIgnored var pendingTip: ToolbarTip?
     @ObservationIgnored var tipHiddenAt: Date?
@@ -44,6 +55,7 @@ final class EditorModel {
     init(tools: ToolRegistry, pixelsPerPoint: CGFloat, preferences: EditorPreferences = .defaults, now: @escaping () -> Date = Date.init) {
         self.tools = tools
         self.now = now
+        layout = ToolbarLayout(registryItems: ToolbarLayout.registryItems(tools), storedOrder: preferences.toolbarOrder, storedHidden: preferences.toolbarHidden)
         let defaults = EditorPreferences.defaults
         currentTool = tools.tool(for: ToolID(rawValue: preferences.toolID))?.descriptor.id ?? tools.first.descriptor.id
         let color = (StyleColor(hex: preferences.colorHex) ?? StyleColor(hex: defaults.colorHex) ?? StyleColor.presets[0]).updatedPreset
@@ -78,7 +90,73 @@ final class EditorModel {
     }
 
     var toolbarItems: [ToolbarItem] {
-        ToolbarLayout.registryItems(tools)
+        layout.visible
+    }
+
+    var hiddenItems: [ToolbarItem] {
+        layout.hidden
+    }
+
+    var overflowEntries: [OverflowEntry] {
+        hiddenItems.flatMap { item -> [OverflowEntry] in
+            switch item {
+            case .tool(let id):
+                [.tool(id)]
+            case .group(let group):
+                [.header(group)] + tools(in: group).map { .tool($0.id) }
+            }
+        }
+    }
+
+    var isCurrentHidden: Bool {
+        let hidden = layout.hiddenSet
+        if hidden.contains(.tool(currentTool)) {
+            return true
+        }
+        if let group = descriptor(currentTool)?.group {
+            return hidden.contains(.group(group))
+        }
+        return false
+    }
+
+    func beginEditingToolbar() {
+        onCommitPendingText?()
+        openMenu = nil
+        hideTip()
+        hovered = nil
+        draft = nil
+        draftTool = nil
+        isEditingToolbar = true
+        onEditingChanged?()
+    }
+
+    func endEditingToolbar() {
+        guard isEditingToolbar else { return }
+        isEditingToolbar = false
+        draggingItem = nil
+        onEditingChanged?()
+    }
+
+    func hideItem(_ item: ToolbarItem) {
+        layout.hide(item)
+    }
+
+    func showItem(_ item: ToolbarItem) {
+        layout.show(item)
+    }
+
+    func resetToolbar() {
+        layout.reset(to: ToolbarLayout.registryItems(tools))
+    }
+
+    func dragItem(_ item: ToolbarItem, toX x: CGFloat) {
+        draggingItem = item
+        let mids = layout.visible.filter { $0 != item }.compactMap { itemMids[$0] }
+        layout.move(item, toVisibleIndex: ToolbarLayout.targetIndex(dragX: x, otherMids: mids))
+    }
+
+    func endItemDrag() {
+        draggingItem = nil
     }
 
     func descriptor(_ id: ToolID) -> ToolDescriptor? {
@@ -108,7 +186,9 @@ final class EditorModel {
             colorHex: style.color.hex,
             customColorHex: customColor?.hex,
             widthIndex: style.clampedWidthIndex,
-            hideToolID: lastToolIDs[.hide]?.rawValue ?? EditorPreferences.defaults.hideToolID
+            hideToolID: lastToolIDs[.hide]?.rawValue ?? EditorPreferences.defaults.hideToolID,
+            toolbarOrder: layout.storedOrder,
+            toolbarHidden: layout.storedHidden
         )
     }
 
@@ -170,6 +250,7 @@ final class EditorModel {
     }
 
     func placeText(at point: CGPoint) {
+        guard !isEditingToolbar else { return }
         let tool = activeTool
         guard tool.interaction == .placeText, let note = tool.begin(at: point, style: style, modifiers: []) as? TextNote else { return }
         textTool = tool
@@ -197,6 +278,7 @@ final class EditorModel {
     }
 
     func beginDraft(at point: CGPoint, modifiers: ToolModifiers) {
+        guard !isEditingToolbar else { return }
         let tool = activeTool
         draftTool = tool
         draft = tool.begin(at: point, style: style, modifiers: modifiers)

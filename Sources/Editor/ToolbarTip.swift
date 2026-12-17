@@ -26,6 +26,7 @@ struct ToolbarTip: Equatable {
     static let redo = ToolbarTip(id: "redo", title: "Redo", keys: "⇧⌘Z", detail: nil)
     static let share = ToolbarTip(id: "share", title: "Share", keys: nil, detail: "AirDrop, Messages, Mail, Notes and more. Closes once sent.")
     static let save = ToolbarTip(id: "save", title: "Save", keys: "⌘S", detail: "As PNG or JPEG, where you choose.")
+    static let overflow = ToolbarTip(id: "overflow", title: "More tools", keys: nil, detail: "Tools you hid from the toolbar.")
     static let copy = ToolbarTip(id: "copy", title: "Copy", keys: "⌘C", detail: "Copies the marked-up image and closes.")
 }
 
@@ -34,6 +35,7 @@ extension EditorModel {
     static let tipWarmth: TimeInterval = 0.5
 
     func hoverBegan(_ tip: ToolbarTip) {
+        guard !isEditingToolbar else { return }
         hovered = tip.id
         pendingTip = tip
         guard openMenu == nil else { return }
