@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-17
+
+### Fixed
+
+- The editor window no longer shows a dark, nearly square outline around its
+  rounded glass: macOS drew the window's outline and shadow from its
+  rectangle, so the editor now goes without the system shadow, like the tips.
+
 ## [0.9.0] - 2026-12-17
 
 ### Added
@@ -22,8 +30,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- The editor window's outline follows its rounded corners, and hover tips no
-  longer have a dark rim.
+- Hover tips no longer have a dark rim.
 
 ## [0.8.0] - 2026-12-17
 

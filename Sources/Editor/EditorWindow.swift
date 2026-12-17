@@ -9,7 +9,7 @@ final class EditorWindow: NSWindow {
         super.init(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = true
+        hasShadow = false
         level = .floating
         isMovableByWindowBackground = true
         collectionBehavior = [.fullScreenAuxiliary, .moveToActiveSpace]

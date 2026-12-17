@@ -124,11 +124,6 @@ public final class EditorController {
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(canvas)
-        let window = self.window
-        Task { @MainActor in
-            window.displayIfNeeded()
-            window.invalidateShadow()
-        }
         log.info("Editor opened at \(Int(self.window.frame.width), privacy: .public)×\(Int(self.window.frame.height), privacy: .public) pt")
     }
 
