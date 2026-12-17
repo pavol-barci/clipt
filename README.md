@@ -2,7 +2,7 @@
 
 **Shortcut. Drag. It's on your clipboard.**
 
-**Version:** 1.1.3
+**Version:** 1.1.4
 
 ![Clipt: press the shortcut, drag an area, and the capture lands on the clipboard with a preview in the notch](assets/demo.webp)
 

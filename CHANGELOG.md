@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-17
+
+### Fixed
+
+- Tab takes the colour under the pointer while a toolbar menu is open, such
+  as the ••• menu showing a hidden pointer colour.
+
 ## [1.1.3] - 2026-12-17
 
 ### Fixed
