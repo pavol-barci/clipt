@@ -1,0 +1,76 @@
+import AppKit
+import CliptCore
+import SwiftUI
+
+@MainActor
+public final class SettingsWindowController {
+    static let width: CGFloat = 520
+    private let model: SettingsModel
+    private var window: SettingsPanel?
+    private var keyObserver: (any NSObjectProtocol)?
+    private let log = Log.logger("settings")
+
+    public init(model: SettingsModel) {
+        self.model = model
+    }
+
+    public func show() {
+        model.refresh()
+        let window = window ?? makeWindow()
+        self.window = window
+        if !window.isVisible {
+            center(window)
+        }
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        log.info("Settings opened")
+    }
+
+    public func close() {
+        guard let window, window.isVisible else { return }
+        model.windowClosed()
+        window.orderOut(nil)
+        NSApp.hide(nil)
+        log.info("Settings closed")
+    }
+
+    private func makeWindow() -> SettingsPanel {
+        let host = NSHostingView(rootView: SettingsView(model: model) { [weak self] in self?.close() })
+        host.sizingOptions = [.intrinsicContentSize]
+        let size = CGSize(width: Self.width, height: host.fittingSize.height)
+        let window = SettingsPanel(size: size)
+        window.model = model
+        window.onClose = { [weak self] in self?.close() }
+        let bounds = CGRect(origin: .zero, size: size)
+        let glass = NSGlassEffectView(frame: bounds)
+        glass.cornerRadius = 28
+        glass.autoresizingMask = [.width, .height]
+        host.frame = bounds
+        host.autoresizingMask = [.width, .height]
+        glass.contentView = host
+        let shape = NSView(frame: bounds)
+        shape.wantsLayer = true
+        shape.layer?.cornerRadius = 28
+        shape.layer?.cornerCurve = .continuous
+        shape.layer?.masksToBounds = true
+        shape.addSubview(glass)
+        window.contentView = shape
+        keyObserver = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.model.refresh()
+            }
+        }
+        return window
+    }
+
+    private func center(_ window: NSWindow) {
+        let mouse = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
+        guard let visible = screen?.visibleFrame else {
+            window.center()
+            return
+        }
+        let size = window.frame.size
+        window.setFrameOrigin(CGPoint(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2))
+    }
+}

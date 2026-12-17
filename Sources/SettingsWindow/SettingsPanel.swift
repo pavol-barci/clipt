@@ -1,0 +1,73 @@
+import AppKit
+import CliptCore
+
+@MainActor
+final class SettingsPanel: NSWindow {
+    var model: SettingsModel?
+    var onClose: (@MainActor () -> Void)?
+
+    init(size: CGSize) {
+        super.init(contentRect: CGRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
+        isMovableByWindowBackground = true
+        isReleasedWhenClosed = false
+        animationBehavior = .none
+        collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        appearance = NSAppearance(named: .darkAqua)
+    }
+
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+
+    static func modifiers(_ flags: NSEvent.ModifierFlags) -> ShortcutModifiers {
+        var result: ShortcutModifiers = []
+        if flags.contains(.command) { result.insert(.command) }
+        if flags.contains(.control) { result.insert(.control) }
+        if flags.contains(.option) { result.insert(.option) }
+        if flags.contains(.shift) { result.insert(.shift) }
+        return result
+    }
+
+    private func record(_ event: NSEvent) -> Bool {
+        guard let model, model.isRecording, event.type == .keyDown else { return false }
+        model.record(keyCode: event.keyCode, modifiers: Self.modifiers(event.modifierFlags), isModifierKey: false)
+        return true
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if record(event) {
+            return true
+        }
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command, event.charactersIgnoringModifiers?.lowercased() == "w" {
+            onClose?()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if record(event) {
+            return
+        }
+        if event.keyCode == ShortcutRecorder.escapeKeyCode {
+            onClose?()
+            return
+        }
+        super.keyDown(with: event)
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        if model?.isRecording == true {
+            model?.cancelRecording()
+            return
+        }
+        onClose?()
+    }
+
+    override func resignKey() {
+        super.resignKey()
+        model?.cancelRecording()
+    }
+}
