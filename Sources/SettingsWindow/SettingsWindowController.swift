@@ -1,5 +1,6 @@
 import AppKit
 import CliptCore
+import Observation
 import SwiftUI
 
 @MainActor
@@ -7,6 +8,7 @@ public final class SettingsWindowController {
     static let width: CGFloat = 520
     private let model: SettingsModel
     private var window: SettingsPanel?
+    private var host: NSView?
     private var keyObserver: (any NSObjectProtocol)?
     private let log = Log.logger("settings")
 
@@ -55,12 +57,35 @@ public final class SettingsWindowController {
         shape.layer?.masksToBounds = true
         shape.addSubview(glass)
         window.contentView = shape
+        self.host = host
+        trackSize()
         keyObserver = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.model.refresh()
             }
         }
         return window
+    }
+
+    private func trackSize() {
+        let model = model
+        withObservationTracking {
+            _ = (model.shortcutError, model.loginStatus, model.loginFailed, model.settings.showMenuBarIcon, model.screenRecordingAllowed)
+        } onChange: {
+            Task { @MainActor [weak self] in
+                self?.fitHeight()
+                self?.trackSize()
+            }
+        }
+    }
+
+    private func fitHeight() {
+        guard let window, let host else { return }
+        host.layoutSubtreeIfNeeded()
+        let height = host.fittingSize.height
+        let frame = window.frame
+        guard abs(frame.height - height) > 0.5 else { return }
+        window.setFrame(CGRect(x: frame.minX, y: frame.maxY - height, width: frame.width, height: height), display: true)
     }
 
     private func center(_ window: NSWindow) {
