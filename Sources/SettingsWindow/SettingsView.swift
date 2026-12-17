@@ -229,11 +229,11 @@ struct ShortcutButton: View {
         } label: {
             Text(model.isRecording ? "Press keys…" : model.settings.shortcut.displayString)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(model.isRecording ? Color.accentColor : Color.white.opacity(0.92))
+                .foregroundStyle(Color.white.opacity(model.isRecording ? 1 : 0.92))
                 .padding(.horizontal, 12)
                 .frame(minWidth: 96, minHeight: 28)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(model.isRecording ? 0.14 : 0.08)))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(model.isRecording ? Color.accentColor : Color.white.opacity(0.14), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(model.isRecording ? Color.accentColor : Color.white.opacity(0.08)))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(model.isRecording ? 0.25 : 0.14), lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
