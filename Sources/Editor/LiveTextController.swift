@@ -34,6 +34,9 @@ final class LiveTextController: NSObject, ImageAnalysisOverlayViewDelegate {
             overlay.analysis = nil
             shownRevision = nil
         }
+        if !model.isSelectingText {
+            overlay.resetSelection()
+        }
         overlay.preferredInteractionTypes = model.isSelectingText ? .textSelection : []
         guard model.needsAnalysis else { return }
         let revision = model.document.revision

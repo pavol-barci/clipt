@@ -109,6 +109,19 @@ final class SelectTextRecorder {
         #expect(m.needsAnalysis)
     }
 
+    @Test func finishedMarksReportTheChange() {
+        let m = model()
+        let recorder = SelectTextRecorder()
+        m.onDocumentChanged = { recorder.changes += 1 }
+        m.beginDraft(at: .zero, modifiers: [])
+        m.endDraft(at: CGPoint(x: 20, y: 20), modifiers: [])
+        #expect(recorder.changes == 1)
+        m.selectTool(TextTool.descriptor.id)
+        m.placeText(at: CGPoint(x: 5, y: 6))
+        m.commitText("hi")
+        #expect(recorder.changes == 2)
+    }
+
     @Test func noAnalysisOutsideTheMode() {
         let m = model()
         #expect(!m.needsAnalysis)

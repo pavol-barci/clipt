@@ -40,6 +40,7 @@ final class EditorModel {
     var analysedRevision: Int?
     @ObservationIgnored var wasSelectingText = false
     @ObservationIgnored var onSelectTextChanged: (@MainActor () -> Void)?
+    @ObservationIgnored var onDocumentChanged: (@MainActor () -> Void)?
     var draggingItem: ToolbarItem?
     @ObservationIgnored var itemMids: [ToolbarItem: CGFloat] = [:]
     @ObservationIgnored var onEditingChanged: (@MainActor () -> Void)?
@@ -280,6 +281,7 @@ final class EditorModel {
         textTool = nil
         if let finished = tool.finish(note) {
             document.add(finished)
+            onDocumentChanged?()
         }
         selectTextMayHaveChanged()
     }
@@ -314,6 +316,7 @@ final class EditorModel {
         draftTool = nil
         if let finished = tool.finish(updated) {
             document.add(finished)
+            onDocumentChanged?()
         }
         selectTextMayHaveChanged()
     }

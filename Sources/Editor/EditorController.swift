@@ -107,6 +107,9 @@ public final class EditorController {
         model.onSelectTextChanged = { [weak self] in
             self?.selectTextChanged()
         }
+        model.onDocumentChanged = { [weak self] in
+            self?.refreshLiveText()
+        }
         window.onOptionChanged = { [weak model] held in
             model?.setOptionHeld(held)
         }
