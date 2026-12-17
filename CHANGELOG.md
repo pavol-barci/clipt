@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-17
+
+### Added
+
+- Edit Toolbar… in the toolbar's right-click menu: drag tools to reorder them,
+  − hides one, + brings it back, Reset to Default starts over, Done or Esc
+  finishes. Drawing and other keys pause while editing.
+- Hidden tools are listed in a ▾ after the last tool, tinted while one of them
+  is in use; their keys keep working.
+- The toolbar layout is remembered (editor preferences schema 3; saved
+  preferences carry over).
+
 ## [0.7.0] - 2026-12-17
 
 ### Added

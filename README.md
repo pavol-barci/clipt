@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.7.0
+**Version:** 0.8.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -57,6 +57,11 @@ So far:
   line widths) · colour control · undo · redo · share · save · **Copy**. Buttons
   light up under the pointer; rest on one to see its name, shortcut and what
   it does.
+- **Customise the toolbar:** right-click the toolbar and choose **Edit
+  Toolbar…**. Drag tools to reorder them, click − to hide one and + to bring it
+  back, **Reset to Default** to start over, then **Done** (or Esc). Hidden
+  tools are listed in a ▾ after the last tool (tinted while one of them is in
+  use), and their keys still work. The layout is remembered.
 - **Text:** with the text tool (T), click on the image and type. Enter keeps
   it, Shift+Enter starts a new line, Esc drops it, and clicking elsewhere keeps
   it. The text uses the current colour, and widths 1–6 give sizes 13, 16, 20,
@@ -104,7 +109,7 @@ So far:
 
 Settings (the shortcut, frosted or dimmed background, frost amount, preview
 duration, what Esc does in the editor, the menu bar icon) are stored already
-but can only be changed once the Settings window arrives (0.8.0). Defaults:
+but can only be changed once the Settings window arrives (0.9.0). Defaults:
 ⇧⌘2, frosted, frost 4, preview 5 s, Esc discards, icon shown.
 
 ### Permissions and entitlements
@@ -251,12 +256,13 @@ Build order from the design:
    picker; the toolbar's colour control shows the HEX code and previews the
    colour under the pointer (no magnifier), Tab takes it
 6. ~~Text and hiding~~ (0.6.0): text, Redact, Pixelate
-7. ~~Share and save~~ (0.7.0); next, a customisable toolbar (reorder, hide; hidden
-   tools in a ▾ menu) and, if it stays small, selecting text in the screenshot
-   with macOS's own Live Text
-8. Settings window (0.8.0): shortcut recorder, launch at login, background,
+7. ~~Share and save~~ (0.7.0)
+8. ~~Customisable toolbar~~ (0.8.0): reorder, hide, hidden tools in a ▾ menu;
+   next, if it stays small, selecting text in the screenshot with macOS's own
+   Live Text (0.8.x)
+9. Settings window (0.9.0): shortcut recorder, launch at login, background,
    frost, preview duration, Esc in the editor, show menu bar icon
-9. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
+10. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
    installed
 
 Later ideas: a magnifier loupe in the overlay, editing shapes after drawing.
