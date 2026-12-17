@@ -30,6 +30,7 @@ public final class EditorController {
     private let openedAt = Date()
     private var closed = false
     private var preferencesWatcher: PreferencesWatcher?
+    private var menuKeyMonitor: Any?
     public var othersOpen: @MainActor () -> Bool = { false }
 
     public init(
@@ -133,6 +134,15 @@ public final class EditorController {
             guard let self else { return }
             self.model.lostFocus(keepSelecting: self.liveText.hasTextSelection)
         }
+        menuKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak window, weak model] event in
+            let taken = MainActor.assumeIsolated { () -> Bool in
+                guard let model, let window else { return false }
+                guard EditorKeys.menuTakesHoverColor(EditorWindow.command(for: event), menuOpen: model.openMenu != nil, fromEditorWindow: event.window === window) else { return false }
+                model.takeHoverColor()
+                return true
+            }
+            return taken ? nil : event
+        }
     }
 
     public func show() {
@@ -152,6 +162,10 @@ public final class EditorController {
         runner.cancelAll()
         colorPanel.close()
         model.openMenu = nil
+        if let menuKeyMonitor {
+            NSEvent.removeMonitor(menuKeyMonitor)
+        }
+        menuKeyMonitor = nil
         window.orderOut(nil)
         let window = self.window
         Task { @MainActor in

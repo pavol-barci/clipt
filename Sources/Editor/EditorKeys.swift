@@ -29,6 +29,10 @@ public enum EditorKeys {
     static let widthKeys: [Character] = ["1", "2", "3", "4", "5", "6"]
     static let widthKeyCodes: [UInt16] = [18, 19, 20, 21, 23, 22]
 
+    static func menuTakesHoverColor(_ command: EditorCommand?, menuOpen: Bool, fromEditorWindow: Bool) -> Bool {
+        command == .takeHoverColor && menuOpen && !fromEditorWindow
+    }
+
     public static func command(characters: String, keyCode: UInt16, command: Bool, shift: Bool, option: Bool, control: Bool) -> EditorCommand? {
         if keyCode == escapeKeyCode, !command, !option, !control {
             return .escape

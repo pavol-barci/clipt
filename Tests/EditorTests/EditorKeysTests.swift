@@ -21,6 +21,14 @@ import Testing
         #expect(EditorKeys.command(characters: "\t", keyCode: 48, command: false, shift: false, option: false, control: false) == .takeHoverColor)
     }
 
+    @Test func tabInAnOpenMenuTakesTheHoverColour() {
+        #expect(EditorKeys.menuTakesHoverColor(.takeHoverColor, menuOpen: true, fromEditorWindow: false))
+        #expect(!EditorKeys.menuTakesHoverColor(.takeHoverColor, menuOpen: false, fromEditorWindow: false))
+        #expect(!EditorKeys.menuTakesHoverColor(.takeHoverColor, menuOpen: true, fromEditorWindow: true))
+        #expect(!EditorKeys.menuTakesHoverColor(.ignore, menuOpen: true, fromEditorWindow: false))
+        #expect(!EditorKeys.menuTakesHoverColor(nil, menuOpen: true, fromEditorWindow: false))
+    }
+
     @Test func escapeFollowsTheSetting() {
         #expect(EditorKeys.resolveEscape(.discard) == .close)
         #expect(EditorKeys.resolveEscape(.copy) == .copy)
