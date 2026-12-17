@@ -1,20 +1,49 @@
 # Clipt
 
+**Shortcut. Drag. It's on your clipboard.**
+
 **Version:** 0.11.1
 
-A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
-the image is on the clipboard. A small preview grows out of the notch for a few
-seconds. Ignore it and it's gone; click it and a Liquid Glass markup window
-opens to draw on the image, then copy, share or save it.
+Clipt is a small macOS menu-bar screenshot tool. Press ⇧⌘2, drag an area, and
+the image is on the clipboard. A preview grows out of the notch for a few
+seconds: ignore it and it's gone, or click it to mark the image up in a Liquid
+Glass editor, then copy, share or save it.
 
 Clipt does only these few things, does them quickly, and asks for as little
-access to the Mac as possible: it runs inside the macOS App Sandbox, has no
+access to the Mac as possible. It runs inside the macOS App Sandbox, has no
 network access and no third-party dependencies, never asks for Accessibility or
 Input Monitoring, and never writes a screenshot to disk unless you choose Save.
 
-## Features
+## Highlights
 
-So far:
+- **⇧⌘2 from any app**, over fullscreen apps and video too. The screen freezes
+  and frosts; drag an area and it's copied as a full-resolution PNG.
+- **Notch preview** with a countdown; hover to keep it, click to edit.
+- **Markup editor:** brush, rectangle, ellipse, circle, arrow, text, Redact and
+  Pixelate, eight colours plus the system picker, six widths, undo and redo.
+- **Copy text** straight off the screenshot with macOS Live Text; redacted
+  text stays hidden.
+- **Copy, Share or Save** (PNG or JPEG) and the editor closes.
+- **Your toolbar:** reorder or hide tools; rest on a button to see what it does.
+- **Settings** for the shortcut, frost or dim, preview time, launch at login.
+- **Private by design:** sandboxed, offline, nothing saved, Screen Recording is
+  the only permission.
+
+## Install
+
+Clipt needs macOS 26 or later.
+
+- **From a disk image:** open `Clipt-<version>.dmg`, drag Clipt to
+  Applications and open it from there. The app isn't notarised, so macOS
+  blocks the first open: choose **Done**, then System Settings → Privacy &
+  Security → **Open Anyway**, and open it again. Clipt then offers to eject the
+  disk image and move it to the Trash.
+- **From source:** see [Build from source](#build-from-source).
+
+On the first capture macOS asks for Screen Recording; allow it. It's the only
+permission Clipt needs.
+
+## Using Clipt
 
 - **⇧⌘2 from any app**, including over fullscreen apps and video. The screen
   under the pointer freezes instantly and stays perfectly still while a light
@@ -27,8 +56,8 @@ So far:
   up" with a countdown ring (5 s). Rest the pointer on it to pause the countdown
   and show ×; × closes it. When the time runs out it's gone for good and the
   image stays only on the clipboard. On a display without a notch it's a pill
-  just below the menu bar, on the display you captured. It sits in front of
-  Dockside's notch island and also shows over fullscreen apps. With Reduce
+  just below the menu bar, on the display you captured. It also shows over
+  fullscreen apps. With Reduce
   Motion on, the thumbnail appears without flying. Click it to open the
   markup editor.
 - **Markup editor:** a Liquid Glass window, centred on the display you
@@ -156,12 +185,14 @@ discards, icon shown.
 - To revoke: System Settings → Privacy & Security → Screen Recording, or
   `tccutil reset ScreenCapture net.barci.clipt`.
 
-## Requirements
+## Build from source
 
-- macOS 26 or later (developed on macOS 27.2.1).
+### Requirements
+
+- macOS 26 or later.
 - Apple Command Line Tools (`xcode-select --install`). Full Xcode is not needed.
 
-## One-time setup
+### One-time setup
 
 1. Install the Command Line Tools if you haven't:
 
@@ -183,7 +214,7 @@ discards, icon shown.
    The first build afterwards may show "codesign wants to access key …". Enter
    your login password and choose **Always Allow**.
 
-## Build
+### Build
 
 ```bash
 ./build.sh
@@ -193,7 +224,7 @@ It compiles a release build, assembles `build/Clipt.app` with the version from
 `VERSION` and the current git commit (`-dirty` when there are uncommitted
 changes, `unknown` outside a git checkout), signs it and verifies the signature.
 
-## Install and run
+### Install and run
 
 ```bash
 ./build.sh --install --run
@@ -209,7 +240,7 @@ Check the startup log line, and after a capture its timings and sizes:
 log show --last 5m --info --debug --predicate 'subsystem == "net.barci.clipt"'
 ```
 
-## Share Clipt
+### Make a disk image to share
 
 ```bash
 scripts/make-dmg.sh
@@ -238,7 +269,7 @@ scripts/make-dmg.sh
   mounted. Opened straight from the disk image, Clipt asks you to move it to
   Applications first and quits.
 
-## Test
+### Test
 
 ```bash
 swift test --build-system native
@@ -250,7 +281,8 @@ macros, so the tests use the native one.
 ## Uninstall
 
 1. Choose **Quit Clipt** from its menu-bar icon.
-2. Delete `~/Applications/Clipt.app`.
+2. Delete Clipt.app from Applications (`/Applications` from the disk image,
+   `~/Applications` when built with `./build.sh --install`).
 3. Optionally delete the certificate: open **Keychain Access**, search for
    *Clipt Local Signing* and delete the certificate and its private key.
 4. Optionally reset permissions: `tccutil reset All net.barci.clipt`.
@@ -288,28 +320,12 @@ macros, so the tests use the native one.
 
 ## Roadmap
 
-Build order from the design:
+Done: capture to the clipboard (0.2), notch preview (0.3), the markup editor
+(0.4–0.6), share and save (0.7), the customisable toolbar (0.8), select text
+with Live Text (0.9), Settings (0.10) and the shareable disk image (0.11). The
+full history is in [CHANGELOG.md](CHANGELOG.md).
 
-1. ~~Scaffold~~ (0.1.0): build script, signing, menu-bar shell
-2. ~~Capture to clipboard~~ (0.2.0): settings, global shortcut (default ⇧⌘2),
-   frozen frosted selection overlay, PNG on the clipboard
-3. ~~Notch preview~~ (0.3.0): flash and fly-to-notch, timer with hover pause
-   and ×, pill on screens without a notch; logo icon; hideable menu bar icon
-4. ~~Editor shell~~ (0.4.0): glass window, toolbar, canvas, brush, undo/redo,
-   Copy/⌘C, close/⌘W discards, Esc closes (discards or copies, per setting)
-5. ~~Shapes, widths, colours~~ (0.5.0): base colours plus the full system colour
-   picker; the toolbar's colour control shows the HEX code and previews the
-   colour under the pointer (no magnifier), Tab takes it
-6. ~~Text and hiding~~ (0.6.0): text, Redact, Pixelate
-7. ~~Share and save~~ (0.7.0)
-8. ~~Customisable toolbar~~ (0.8.0): reorder, hide, hidden tools in a ▾ menu
-9. ~~Select text~~ (0.9.0): select and copy text in the screenshot with macOS's
-   own Live Text
-10. ~~Settings window~~ (0.10.0): shortcut recorder, launch at login,
-   background, frost, preview duration, Esc in the editor, show menu bar icon
-11. ~~Ship~~ (0.11.0): a DMG to share Clipt (signed app, unsigned image),
-   which offers to clean itself up once Clipt is installed
+Next: 1.0.0 once the disk image has been tried on more Macs.
 
-Later ideas: a magnifier loupe in the overlay, editing shapes after drawing,
-hover tips drawn inside the editor's glass instead of as a dark card, a soft
-shadow under the editor that follows its rounded glass.
+Ideas: a magnifier loupe in the overlay, editing shapes after drawing, hover
+tips drawn inside the editor's glass, a soft shadow under the editor.
