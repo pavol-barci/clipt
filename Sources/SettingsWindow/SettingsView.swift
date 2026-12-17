@@ -3,7 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
     let model: SettingsModel
-    let onClose: () -> Void
+    let onClose: @MainActor () -> Void
 
     var body: some View {
         let model = model
@@ -205,7 +205,7 @@ struct SettingsSlider: View {
     let value: Int
     let range: ClosedRange<Int>
     let suffix: String
-    let onChange: (Int) -> Void
+    let onChange: @MainActor (Int) -> Void
 
     var body: some View {
         let onChange = onChange
@@ -225,11 +225,7 @@ struct ShortcutButton: View {
     var body: some View {
         let model = model
         Button {
-            if model.isRecording {
-                model.cancelRecording()
-            } else {
-                model.beginRecording()
-            }
+            model.beginRecording()
         } label: {
             Text(model.isRecording ? "Press keys…" : model.settings.shortcut.displayString)
                 .font(.system(size: 13, weight: .medium))

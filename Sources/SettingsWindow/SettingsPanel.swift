@@ -30,16 +30,22 @@ final class SettingsPanel: NSWindow {
         return result
     }
 
-    private func record(_ event: NSEvent) -> Bool {
-        guard let model, model.isRecording, event.type == .keyDown else { return false }
-        model.record(keyCode: event.keyCode, modifiers: Self.modifiers(event.modifierFlags), isModifierKey: false)
-        return true
+    override func sendEvent(_ event: NSEvent) {
+        if let model, model.isRecording {
+            switch event.type {
+            case .keyDown:
+                model.record(keyCode: event.keyCode, modifiers: Self.modifiers(event.modifierFlags), isModifierKey: false)
+                return
+            case .leftMouseDown, .rightMouseDown:
+                model.cancelRecording()
+            default:
+                break
+            }
+        }
+        super.sendEvent(event)
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if record(event) {
-            return true
-        }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command, event.charactersIgnoringModifiers?.lowercased() == "w" {
             onClose?()
             return true
@@ -48,9 +54,6 @@ final class SettingsPanel: NSWindow {
     }
 
     override func keyDown(with event: NSEvent) {
-        if record(event) {
-            return
-        }
         if event.keyCode == ShortcutRecorder.escapeKeyCode {
             onClose?()
             return
