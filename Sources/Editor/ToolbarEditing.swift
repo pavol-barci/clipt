@@ -169,7 +169,7 @@ struct OverflowButton: View {
 
     var body: some View {
         let model = model
-        MenuChevron(model: model, tip: .overflow, isOpen: model.openMenu == .overflow || model.isCurrentHidden) {
+        MenuChevron(model: model, tip: .overflow, isOpen: model.openMenu == .overflow || model.isCurrentHidden, isActive: model.isCurrentHidden) {
             model.fromToolbar { model.toggle(.overflow) }
         }
         .popover(isPresented: model.isOpen(.overflow), arrowEdge: .bottom) {

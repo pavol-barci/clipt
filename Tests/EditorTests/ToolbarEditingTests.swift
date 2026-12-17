@@ -117,4 +117,15 @@ final class EditingRecorder {
         #expect(m.toolbarItems == [b, s, t, h])
         #expect(m.hiddenItems == [])
     }
+
+    @Test func toolbarCopyWaitsBrieflyAfterDone() {
+        let clock = TestClock()
+        let m = EditorModel(tools: LayoutFixture.registry, pixelsPerPoint: 1, now: { MainActor.assumeIsolated { clock.now } })
+        #expect(m.acceptsToolbarCopy)
+        m.beginEditingToolbar()
+        m.endEditingToolbar()
+        #expect(!m.acceptsToolbarCopy)
+        clock.now += 0.5
+        #expect(m.acceptsToolbarCopy)
+    }
 }

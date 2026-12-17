@@ -37,6 +37,7 @@ final class EditorModel {
     var draggingItem: ToolbarItem?
     @ObservationIgnored var itemMids: [ToolbarItem: CGFloat] = [:]
     @ObservationIgnored var onEditingChanged: (@MainActor () -> Void)?
+    @ObservationIgnored var editingEndedAt: Date?
     var tip: ToolbarTip?
     @ObservationIgnored var pendingTip: ToolbarTip?
     @ObservationIgnored var tipHiddenAt: Date?
@@ -134,7 +135,12 @@ final class EditorModel {
         guard isEditingToolbar else { return }
         isEditingToolbar = false
         draggingItem = nil
+        editingEndedAt = now()
         onEditingChanged?()
+    }
+
+    var acceptsToolbarCopy: Bool {
+        editingEndedAt.map { now().timeIntervalSince($0) >= 0.4 } ?? true
     }
 
     func hideItem(_ item: ToolbarItem) {

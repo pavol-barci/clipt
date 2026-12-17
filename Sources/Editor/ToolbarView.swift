@@ -15,6 +15,11 @@ struct ToolbarView: View {
         }
         .coordinateSpace(.named(EditingToolbarContent.space))
         .animation(.spring(duration: 0.25), value: model.layout)
+        .padding(.leading, 18)
+        .padding(.trailing, 14)
+        .frame(maxWidth: .infinity, minHeight: 64, maxHeight: 64)
+        .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture(), including: model.isEditingToolbar ? .none : .all))
+        .contentShape(Rectangle())
         .contextMenu {
             if !model.isEditingToolbar {
                 Button("Edit Toolbar…") {
@@ -22,10 +27,6 @@ struct ToolbarView: View {
                 }
             }
         }
-        .padding(.leading, 18)
-        .padding(.trailing, 14)
-        .frame(maxWidth: .infinity, minHeight: 64, maxHeight: 64)
-        .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture(), including: model.isEditingToolbar ? .none : .all))
         .environment(\.colorScheme, .dark)
     }
 
@@ -79,6 +80,7 @@ struct ToolbarView: View {
         .padding(.trailing, 6)
 
         Button {
+            guard model.acceptsToolbarCopy else { return }
             model.fromToolbar { model.onCommand?(.copy) }
         } label: {
             Text("Copy")

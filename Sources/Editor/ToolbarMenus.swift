@@ -31,13 +31,14 @@ struct MenuChevron: View {
     let model: EditorModel
     let tip: ToolbarTip
     let isOpen: Bool
+    var isActive = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.down")
                 .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(Color.white.opacity(model.hovered == tip.id || isOpen ? 0.95 : 0.7))
+                .foregroundStyle(isActive ? Color.accentColor : Color.white.opacity(model.hovered == tip.id || isOpen ? 0.95 : 0.7))
                 .frame(width: 16, height: 36)
                 .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOpen, hovered: model.hovered == tip.id))))
                 .contentShape(Rectangle())
