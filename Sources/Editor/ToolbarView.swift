@@ -126,8 +126,21 @@ extension View {
 }
 
 enum Highlight {
+    static let selectedIcon = Color(.sRGB, red: 0x9C / 255, green: 0xCB / 255, blue: 1, opacity: 1)
+
     static func opacity(on: Bool, hovered: Bool) -> Double {
         (on ? 0.1 : 0) + (hovered ? 0.07 : 0)
+    }
+
+    static func selectedOpacity(hovered: Bool) -> Double {
+        hovered ? 0.36 : 0.28
+    }
+
+    static func tile(selected: Bool, open: Bool, hovered: Bool) -> Color {
+        if selected {
+            return Color(.sRGB, red: 0x0A / 255, green: 0x84 / 255, blue: 1, opacity: selectedOpacity(hovered: hovered))
+        }
+        return Color.white.opacity(opacity(on: open, hovered: hovered))
     }
 }
 
@@ -144,9 +157,9 @@ struct ToolbarIconButton: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 18, weight: .regular))
-                .foregroundStyle(isOn ? Color.accentColor : Color.white.opacity(0.84))
+                .foregroundStyle(isOn ? Highlight.selectedIcon : Color.white.opacity(0.84))
                 .frame(minWidth: 38, minHeight: 36)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(isPlain ? 0 : Highlight.opacity(on: isOn, hovered: isEnabled && model.hovered == tip.id))))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(isPlain ? Color.clear : Highlight.tile(selected: isOn, open: false, hovered: isEnabled && model.hovered == tip.id)))
                 .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle())

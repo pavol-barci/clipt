@@ -91,10 +91,10 @@ struct MenuRow<Label: View>: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) { label() }
-                .foregroundStyle(isOn ? Color.accentColor : Color.white.opacity(0.9))
+                .foregroundStyle(isOn ? Highlight.selectedIcon : Color.white.opacity(0.9))
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: MenuMetrics.rowCornerRadius, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOn, hovered: model.hovered == id))))
+                .background(RoundedRectangle(cornerRadius: MenuMetrics.rowCornerRadius, style: .continuous).fill(Highlight.tile(selected: isOn, open: false, hovered: model.hovered == id)))
                 .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle(cornerRadius: MenuMetrics.rowCornerRadius))
@@ -162,7 +162,7 @@ struct GroupButton: View {
                 .environment(\.colorScheme, .dark)
             }
         }
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOn || isOpen, hovered: hovered))))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Highlight.tile(selected: isOn, open: isOpen, hovered: hovered)))
     }
 }
 

@@ -274,9 +274,9 @@ struct OverflowButton: View {
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(model.isCurrentHidden ? Color.accentColor : Color.white.opacity(0.84))
+                .foregroundStyle(model.isCurrentHidden ? Highlight.selectedIcon : Color.white.opacity(0.84))
                 .frame(minWidth: 38, minHeight: 36)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOpen, hovered: model.hovered == ToolbarTip.overflow.id))))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Highlight.tile(selected: model.isCurrentHidden, open: isOpen, hovered: model.hovered == ToolbarTip.overflow.id)))
                 .contentShape(Rectangle())
         }
         .buttonStyle(ToolbarPressStyle())

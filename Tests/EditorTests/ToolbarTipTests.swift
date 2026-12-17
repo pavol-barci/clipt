@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 import ToolAPI
 import StandardTools
@@ -23,6 +24,13 @@ final class TipRecorder {
 
     func model(_ clock: TestClock = TestClock()) -> EditorModel {
         EditorModel(tools: registry, pixelsPerPoint: 1, now: { MainActor.assumeIsolated { clock.now } })
+    }
+
+    @Test func selectionIsAFixedBlueThatHoverDeepens() {
+        #expect(Highlight.selectedOpacity(hovered: false) == 0.28)
+        #expect(Highlight.selectedOpacity(hovered: true) == 0.36)
+        #expect(Highlight.tile(selected: false, open: false, hovered: false) == Color.white.opacity(0))
+        #expect(Highlight.tile(selected: true, open: true, hovered: false) == Color(.sRGB, red: 0x0A / 255, green: 0x84 / 255, blue: 1, opacity: 0.28))
     }
 
     @Test func hoverHighlightsAtOnceAndShowsTheTipOnlyWhenDue() {
