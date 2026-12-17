@@ -4,6 +4,7 @@ import AppKit
 final class EditorWindow: NSWindow {
     var onCommand: (@MainActor (EditorCommand) -> Bool)?
     var onOptionChanged: (@MainActor (Bool) -> Void)?
+    var onResignKey: (@MainActor () -> Void)?
 
     init(frame: CGRect) {
         super.init(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -30,7 +31,7 @@ final class EditorWindow: NSWindow {
 
     override func resignKey() {
         super.resignKey()
-        onOptionChanged?(false)
+        onResignKey?()
     }
 
     static func isCommandOnly(_ flags: NSEvent.ModifierFlags) -> Bool {

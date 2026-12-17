@@ -121,6 +121,10 @@ public final class EditorController {
             guard let self else { return }
             self.model.setOptionHeld(held, keepSelecting: self.liveText.hasTextSelection)
         }
+        window.onResignKey = { [weak self] in
+            guard let self else { return }
+            self.model.lostFocus(keepSelecting: self.liveText.hasTextSelection)
+        }
     }
 
     public func show() {

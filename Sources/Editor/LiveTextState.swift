@@ -38,6 +38,11 @@ extension EditorModel {
         selectTextMayHaveChanged()
     }
 
+    func lostFocus(keepSelecting: Bool) {
+        setHoverColor(nil)
+        setOptionHeld(false, keepSelecting: keepSelecting)
+    }
+
     func leaveSelectText() {
         guard selectTextToggle else { return }
         selectTextToggle = false

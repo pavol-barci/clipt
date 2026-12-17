@@ -96,6 +96,15 @@ import StandardTools
         #expect(restored.lastShapeID == ArrowTool.descriptor.id)
     }
 
+    @Test func losingFocusClearsThePointerColour() {
+        let m = model()
+        m.setHoverColor(StyleColor.presets[2])
+        m.setOptionHeld(true)
+        m.lostFocus(keepSelecting: false)
+        #expect(m.hoverColor == nil)
+        #expect(!m.isSelectingText)
+    }
+
     @Test func oldBrightPresetMovesToTheNewShade() {
         let m = model(EditorPreferences(toolID: "brush", shapeToolID: "rectangle", colorHex: "#FF3B30", customColorHex: nil, widthIndex: 2))
         #expect(m.style.color == StyleColor.presets[0])
