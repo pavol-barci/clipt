@@ -12,11 +12,6 @@ enum ToolbarMenu: Equatable, Sendable {
     case color
 }
 
-enum ToolbarItem: Hashable, Sendable {
-    case tool(ToolID)
-    case group(ToolGroup)
-}
-
 @MainActor
 @Observable
 final class EditorModel {
@@ -83,17 +78,7 @@ final class EditorModel {
     }
 
     var toolbarItems: [ToolbarItem] {
-        var items: [ToolbarItem] = []
-        for descriptor in tools.descriptors {
-            if let group = descriptor.group {
-                if !items.contains(.group(group)) {
-                    items.append(.group(group))
-                }
-            } else {
-                items.append(.tool(descriptor.id))
-            }
-        }
-        return items
+        ToolbarLayout.registryItems(tools)
     }
 
     func descriptor(_ id: ToolID) -> ToolDescriptor? {
