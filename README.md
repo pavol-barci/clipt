@@ -276,4 +276,6 @@ Build order from the design:
 11. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
    installed
 
-Later ideas: a magnifier loupe in the overlay, editing shapes after drawing.
+Later ideas: a magnifier loupe in the overlay, editing shapes after drawing,
+hover tips drawn inside the editor's glass instead of as a dark card, a soft
+shadow under the editor that follows its rounded glass.
