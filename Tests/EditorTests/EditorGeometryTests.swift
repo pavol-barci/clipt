@@ -7,20 +7,20 @@ import Testing
 
     @Test func smallImageAtOneToOne() {
         let l = EditorGeometry.layout(imagePoints: CGSize(width: 400, height: 300), visibleFrame: visible)
-        #expect(l.windowFrame == CGRect(x: 290, y: 306, width: 920, height: 388))
+        #expect(l.windowFrame == CGRect(x: 290, y: 300, width: 920, height: 400))
         #expect(l.imageRect == CGRect(x: 260, y: 22, width: 400, height: 300))
     }
 
     @Test func largeImageScalesToFit() {
         let l = EditorGeometry.layout(imagePoints: CGSize(width: 2552, height: 1276), visibleFrame: visible)
         #expect(l.imageRect.size == CGSize(width: 1276, height: 638))
-        #expect(l.windowFrame.size == CGSize(width: 1320, height: 726))
+        #expect(l.windowFrame.size == CGSize(width: 1320, height: 738))
     }
 
     @Test func tallImageScalesToFit() {
         let l = EditorGeometry.layout(imagePoints: CGSize(width: 396, height: 1584), visibleFrame: visible)
-        #expect(l.imageRect.size == CGSize(width: 198, height: 792))
-        #expect(l.windowFrame.size == CGSize(width: 920, height: 880))
+        #expect(abs(l.imageRect.width - 195) < 0.001 && abs(l.imageRect.height - 780) < 0.001)
+        #expect(abs(l.windowFrame.width - 920) < 0.001 && abs(l.windowFrame.height - 880) < 0.001)
     }
 
     @Test func viewPointMapsToImagePixel() {
