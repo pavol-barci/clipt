@@ -25,27 +25,24 @@ import Testing
         #expect(abs(q.x) < 0.0001 && abs(q.y + 10.4403) < 0.001)
     }
 
-    @Test func arrowHeadUsesMinimumAndShaftEndsUnderHead() throws {
+    @Test func arrowHasFortyDegreeWingsFromTheTip() throws {
         let a = try #require(ShapeGeometry.arrow(from: .zero, to: CGPoint(x: 100, y: 0), width: 5, minimumHead: 28))
         #expect(a.headLength == 28 && a.tip == CGPoint(x: 100, y: 0))
-        #expect(abs(a.shaftEnd.x - 80.4) < 0.0001)
-        #expect(abs(a.left.x - 72) < 0.0001 && abs(abs(a.left.y) - 15.4) < 0.0001 && abs(a.left.y + a.right.y) < 0.0001)
+        #expect(abs(a.shaftEnd.x - 97.5) < 0.0001 && a.shaftEnd.y == 0)
+        #expect(abs(a.left.x - 76.0508) < 0.001 && abs(abs(a.left.y) - 17.9981) < 0.001)
+        #expect(abs(a.left.x - a.right.x) < 0.0001 && abs(a.left.y + a.right.y) < 0.0001)
     }
 
-    @Test func arrowHeadHasASweptBack() throws {
-        let a = try #require(ShapeGeometry.arrow(from: .zero, to: CGPoint(x: 100, y: 0), width: 5, minimumHead: 28))
-        #expect(abs(a.notch.x - 79) < 0.0001 && abs(a.notch.y) < 0.0001)
-        #expect(a.notch.x < a.shaftEnd.x && a.shaftEnd.x < a.tip.x)
+    @Test func arrowWingsFollowASnappedDirection() throws {
+        let a = try #require(ShapeGeometry.arrow(from: .zero, to: CGPoint(x: 0, y: 100), width: 4, minimumHead: 20))
+        #expect(abs(a.left.y - a.right.y) < 0.0001 && a.left.y < a.shaftEnd.y)
     }
 
-    @Test func arrowHeadPathIsRoundedAndCoversTheShaftEnd() throws {
+    @Test func arrowPathEndsAtTheDrawnTip() throws {
         let a = try #require(ShapeGeometry.arrow(from: .zero, to: CGPoint(x: 100, y: 0), width: 5, minimumHead: 28))
-        let path = ShapeGeometry.arrowHeadPath(a, width: 5)
-        #expect(path.contains(CGPoint(x: 95, y: 0)))
-        #expect(path.contains(a.shaftEnd))
-        #expect(!path.contains(CGPoint(x: 99.9, y: 0)))
-        #expect(!path.contains(CGPoint(x: 75, y: 0)))
-        #expect(path.boundingBox.maxX < 100)
+        let path = ShapeGeometry.arrowPath(from: .zero, a)
+        #expect(path.boundingBox.minX == 0)
+        #expect(path.boundingBox.maxX <= 97.5001)
     }
 
     @Test func shortArrowHeadIsCapped() throws {

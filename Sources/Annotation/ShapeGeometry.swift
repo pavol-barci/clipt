@@ -6,7 +6,6 @@ public struct ArrowParts: Equatable, Sendable {
     public let tip: CGPoint
     public let left: CGPoint
     public let right: CGPoint
-    public let notch: CGPoint
     public let headLength: CGFloat
 }
 
@@ -32,6 +31,8 @@ public enum ShapeGeometry {
         return CGPoint(x: start.x + cos(angle) * length, y: start.y + sin(angle) * length)
     }
 
+    public static let wingAngle: CGFloat = 40 * .pi / 180
+
     public static func arrow(from start: CGPoint, to tip: CGPoint, width: CGFloat, minimumHead: CGFloat) -> ArrowParts? {
         let dx = tip.x - start.x
         let dy = tip.y - start.y
@@ -40,35 +41,26 @@ public enum ShapeGeometry {
         let ux = dx / length
         let uy = dy / length
         let head = min(length, max(minimumHead, width * 3.4))
-        let half = head * 0.55
-        let baseX = tip.x - ux * head
-        let baseY = tip.y - uy * head
+        let pullBack = min(width / 2, length / 2)
+        let end = CGPoint(x: tip.x - ux * pullBack, y: tip.y - uy * pullBack)
+        let back = head * cos(wingAngle)
+        let side = head * sin(wingAngle)
         return ArrowParts(
-            shaftEnd: CGPoint(x: tip.x - ux * head * 0.7, y: tip.y - uy * head * 0.7),
+            shaftEnd: end,
             tip: tip,
-            left: CGPoint(x: baseX - uy * half, y: baseY + ux * half),
-            right: CGPoint(x: baseX + uy * half, y: baseY - ux * half),
-            notch: CGPoint(x: tip.x - ux * head * 0.75, y: tip.y - uy * head * 0.75),
+            left: CGPoint(x: end.x - ux * back - uy * side, y: end.y - uy * back + ux * side),
+            right: CGPoint(x: end.x - ux * back + uy * side, y: end.y - uy * back - ux * side),
             headLength: head
         )
     }
 
-    public static func arrowHeadPath(_ parts: ArrowParts, width: CGFloat) -> CGPath {
-        let head = parts.headLength
-        let tipRadius = min(width * 0.5, head * 0.12)
-        let wingRadius = min(width * 0.6, head * 0.15)
-        let notchRadius = min(width * 0.8, head * 0.2)
+    public static func arrowPath(from start: CGPoint, _ parts: ArrowParts) -> CGPath {
         let path = CGMutablePath()
-        path.move(to: midpoint(parts.right, parts.tip))
-        path.addArc(tangent1End: parts.tip, tangent2End: parts.left, radius: tipRadius)
-        path.addArc(tangent1End: parts.left, tangent2End: parts.notch, radius: wingRadius)
-        path.addArc(tangent1End: parts.notch, tangent2End: parts.right, radius: notchRadius)
-        path.addArc(tangent1End: parts.right, tangent2End: parts.tip, radius: wingRadius)
-        path.closeSubpath()
+        path.move(to: start)
+        path.addLine(to: parts.shaftEnd)
+        path.move(to: parts.left)
+        path.addLine(to: parts.shaftEnd)
+        path.addLine(to: parts.right)
         return path
-    }
-
-    private static func midpoint(_ a: CGPoint, _ b: CGPoint) -> CGPoint {
-        CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
     }
 }

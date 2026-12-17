@@ -23,9 +23,11 @@ import Testing
         #expect(TestImages.rgb(out, x: 50, y: 25) == blank)
     }
 
-    @Test func arrowHeadIsFilled() throws {
+    @Test func arrowHeadIsOpen() throws {
         let out = try #require(Renderer.flatten(white, annotations: [shape(.arrow, CGPoint(x: 10, y: 25), CGPoint(x: 90, y: 25))]))
         #expect(TestImages.rgb(out, x: 85, y: 25) == red)
+        #expect(TestImages.rgb(out, x: 78, y: 29) == blank)
+        #expect(TestImages.rgb(out, x: 93, y: 25) == blank)
         #expect(TestImages.rgb(out, x: 50, y: 40) == blank)
     }
 }

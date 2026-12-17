@@ -74,11 +74,8 @@ public struct Shape: Annotation, Equatable {
             context.strokePath()
         case .arrow:
             guard let parts = ShapeGeometry.arrow(from: start, to: arrowTip, width: width, minimumHead: minimumHead) else { return }
-            context.move(to: start)
-            context.addLine(to: parts.shaftEnd)
+            context.addPath(ShapeGeometry.arrowPath(from: start, parts))
             context.strokePath()
-            context.addPath(ShapeGeometry.arrowHeadPath(parts, width: width))
-            context.fillPath()
         }
     }
 }
