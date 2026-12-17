@@ -29,6 +29,7 @@ public final class EditorController {
     private let log = Log.logger("editor")
     private let openedAt = Date()
     private var closed = false
+    private var preferencesWatcher: PreferencesWatcher?
     public var othersOpen: @MainActor () -> Bool = { false }
 
     public init(
@@ -121,6 +122,7 @@ public final class EditorController {
             guard let self else { return }
             self.model.setOptionHeld(held, keepSelecting: self.liveText.hasTextSelection)
         }
+        preferencesWatcher = PreferencesWatcher(read: { [weak model] in model?.preferences ?? preferences }, save: onPreferencesChanged)
         window.onResignKey = { [weak self] in
             guard let self else { return }
             self.model.lostFocus(keepSelecting: self.liveText.hasTextSelection)
@@ -154,6 +156,7 @@ public final class EditorController {
             NSApp.hide(nil)
         }
         log.info("Editor closed: \(String(describing: outcome), privacy: .public), \(self.model.document.items.count, privacy: .public) marks, open \(Int(Date().timeIntervalSince(self.openedAt)), privacy: .public) s")
+        preferencesWatcher?.stop()
         onPreferencesChanged(model.preferences)
         let onClose = self.onClose
         Task { @MainActor in
