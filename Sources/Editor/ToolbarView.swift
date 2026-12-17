@@ -145,8 +145,10 @@ struct ToolbarIconButton: View {
 }
 
 struct ToolbarPressStyle: ButtonStyle {
+    var cornerRadius: CGFloat = 10
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(configuration.isPressed ? 0.14 : 0)))
+            .background(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).fill(Color.white.opacity(configuration.isPressed ? 0.14 : 0)))
     }
 }

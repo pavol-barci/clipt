@@ -75,6 +75,12 @@ struct Swatch: View {
     }
 }
 
+enum MenuMetrics {
+    static let popoverCornerRadius: CGFloat = 19
+    static let padding: CGFloat = 6
+    static let rowCornerRadius = popoverCornerRadius - padding
+}
+
 struct MenuRow<Label: View>: View {
     let model: EditorModel
     let id: String
@@ -88,10 +94,10 @@ struct MenuRow<Label: View>: View {
                 .foregroundStyle(isOn ? Color.accentColor : Color.white.opacity(0.9))
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOn, hovered: model.hovered == id))))
+                .background(RoundedRectangle(cornerRadius: MenuMetrics.rowCornerRadius, style: .continuous).fill(Color.white.opacity(Highlight.opacity(on: isOn, hovered: model.hovered == id))))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(ToolbarPressStyle())
+        .buttonStyle(ToolbarPressStyle(cornerRadius: MenuMetrics.rowCornerRadius))
         .rowHover(model, id)
     }
 }
@@ -146,7 +152,7 @@ struct GroupButton: View {
                         }
                     }
                 }
-                .padding(6)
+                .padding(MenuMetrics.padding)
                 .frame(width: 250)
                 .environment(\.colorScheme, .dark)
             }
@@ -183,7 +189,7 @@ struct WidthButton: View {
         .toolbarTip(model, .width)
         .popover(isPresented: model.isOpen(.width), arrowEdge: .bottom) {
             WidthRows(model: model)
-                .padding(6)
+                .padding(MenuMetrics.padding)
                 .frame(width: 190)
                 .environment(\.colorScheme, .dark)
         }

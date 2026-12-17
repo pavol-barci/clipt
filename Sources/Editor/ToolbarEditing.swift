@@ -320,7 +320,7 @@ struct OverflowButton: View {
                         }
                     }
                 }
-                .padding(6)
+                .padding(MenuMetrics.padding)
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(width: 220)
