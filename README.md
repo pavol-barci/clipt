@@ -4,6 +4,8 @@
 
 **Version:** 0.11.1
 
+![Clipt: press the shortcut, drag an area, and the capture lands on the clipboard with a preview in the notch](assets/demo.webp)
+
 Clipt is a small macOS menu-bar screenshot tool. Press ⇧⌘2, drag an area, and
 the image is on the clipboard. A preview grows out of the notch for a few
 seconds: ignore it and it's gone, or click it to mark the image up in a Liquid
