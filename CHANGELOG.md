@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
+### Added
+
+- Edit Toolbar… now covers the whole toolbar. Everything except × can be
+  hidden or dragged anywhere, across the dividers: tools, Select Text, Width,
+  Colour, the pointer colour, Undo, Redo, Share, Save and Copy. The two
+  dividers and the gap before Share can be moved too.
+- Hidden items wait in the ▾ menu at the right end of the toolbar, grouped
+  under Tools, Style, History and Output. Width and Colour show their choices
+  there, and Undo, Redo, Share, Save and Copy are rows with their shortcuts.
+
+### Changed
+
+- The colour control is now two items: the current colour with its palette,
+  and the colour under the pointer with its Tab hint.
+- The ▾ menu of hidden items sits at the right end of the toolbar.
+- A shown item returns to its usual place instead of the end of the toolbar.
+
 ## [1.0.0] - 2026-12-17
 
 The first stable release: everything from 0.1 to 0.11, plus a polish pass.

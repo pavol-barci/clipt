@@ -50,14 +50,23 @@ is in the [README](README.md).
   starting a new capture.
 - **Toolbar:** × · brush · shapes (shows the last shape used; ▾ lists all four)
   · text · hide (shows the last hide tool used; ▾ lists both) · select text · width ▾ (six
-  line widths) · colour control · undo · redo · share · save · **Copy**. Buttons
-  light up under the pointer; rest on one to see its name, shortcut and what
-  it does.
+  line widths) · colour (current colour and HEX, ▾ palette) · pointer colour
+  (the colour under the pointer, Tab takes it) · undo · redo · share · save ·
+  **Copy**, with a divider after select text and after the pointer colour.
+  Buttons light up under the pointer; rest on one to see its name, shortcut
+  and what it does.
 - **Customise the toolbar:** right-click the toolbar and choose **Edit
-  Toolbar…**. Drag tools to reorder them, click − to hide one and + to bring it
-  back, **Reset to Default** to start over, then **Done** (or Esc). Hidden
-  tools are listed in a ▾ after the last tool (tinted while one of them is in
-  use), and their keys still work. The layout is remembered.
+  Toolbar…**. Everything except × can be dragged anywhere, across the
+  dividers: tools, select text, width, colour, pointer colour, undo, redo,
+  share, save and Copy, and the dividers and the gap before share too. Click −
+  to hide an item and + to bring it back, **Reset to Default** to start over,
+  then **Done** (or Esc). Dividers that would end up at an edge, next to each
+  other or next to the gap aren't drawn. Hidden items wait in a ▾ at the right
+  end of the toolbar (tinted while a hidden tool is in use), grouped under
+  Tools, Style, History and Output: width and colour show their choices there,
+  undo, redo, share, save and Copy are rows with their shortcuts. Keys work
+  whether or not a button is shown. The layout is remembered, and a layout
+  from 1.0 keeps its tool order.
 - **Text:** with the text tool (T), click on the image and type. Enter keeps
   it, Shift+Enter starts a new line, Esc drops it, and clicking elsewhere keeps
   it. The text uses the current colour, and widths 1–6 give sizes 13, 16, 20,
