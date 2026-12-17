@@ -34,6 +34,12 @@ final class EditorModel {
     var hovered: String?
     var layout: ToolbarLayout
     var isEditingToolbar = false
+    var selectTextToggle = false
+    var optionHeld = false
+    var liveTextPhase: LiveTextPhase = .idle
+    var analysedRevision: Int?
+    @ObservationIgnored var wasSelectingText = false
+    @ObservationIgnored var onSelectTextChanged: (@MainActor () -> Void)?
     var draggingItem: ToolbarItem?
     @ObservationIgnored var itemMids: [ToolbarItem: CGFloat] = [:]
     @ObservationIgnored var onEditingChanged: (@MainActor () -> Void)?
@@ -128,6 +134,7 @@ final class EditorModel {
         draft = nil
         draftTool = nil
         isEditingToolbar = true
+        selectTextMayHaveChanged()
         onEditingChanged?()
     }
 
@@ -136,6 +143,7 @@ final class EditorModel {
         isEditingToolbar = false
         draggingItem = nil
         editingEndedAt = now()
+        selectTextMayHaveChanged()
         onEditingChanged?()
     }
 
@@ -204,6 +212,7 @@ final class EditorModel {
         if let group = tool.descriptor.group {
             lastToolIDs[group] = id
         }
+        leaveSelectText()
     }
 
     func selectWidth(_ index: Int) {
@@ -256,11 +265,12 @@ final class EditorModel {
     }
 
     func placeText(at point: CGPoint) {
-        guard !isEditingToolbar else { return }
+        guard !isEditingToolbar, !isSelectingText else { return }
         let tool = activeTool
         guard tool.interaction == .placeText, let note = tool.begin(at: point, style: style, modifiers: []) as? TextNote else { return }
         textTool = tool
         textDraft = note
+        selectTextMayHaveChanged()
     }
 
     func commitText(_ string: String) {
@@ -271,11 +281,13 @@ final class EditorModel {
         if let finished = tool.finish(note) {
             document.add(finished)
         }
+        selectTextMayHaveChanged()
     }
 
     func cancelText() {
         textDraft = nil
         textTool = nil
+        selectTextMayHaveChanged()
     }
 
     func prepareForOutput() {
@@ -284,7 +296,7 @@ final class EditorModel {
     }
 
     func beginDraft(at point: CGPoint, modifiers: ToolModifiers) {
-        guard !isEditingToolbar else { return }
+        guard !isEditingToolbar, !isSelectingText else { return }
         let tool = activeTool
         draftTool = tool
         draft = tool.begin(at: point, style: style, modifiers: modifiers)
@@ -303,5 +315,6 @@ final class EditorModel {
         if let finished = tool.finish(updated) {
             document.add(finished)
         }
+        selectTextMayHaveChanged()
     }
 }

@@ -27,6 +27,11 @@ struct ToolbarTip: Equatable {
     static let share = ToolbarTip(id: "share", title: "Share", keys: nil, detail: "AirDrop, Messages, Mail, Notes and more. Closes once sent.")
     static let save = ToolbarTip(id: "save", title: "Save", keys: "⌘S", detail: "As PNG or JPEG, where you choose.")
     static let overflow = ToolbarTip(id: "overflow", title: "More tools", keys: nil, detail: "Tools you hid from the toolbar.")
+    static func selectText(_ phase: LiveTextPhase) -> ToolbarTip {
+        let detail = phase == .ready(hasText: false) ? "No text found in this screenshot." : "Select and copy text in the screenshot. Hold ⌥ to select text for a moment."
+        return ToolbarTip(id: "select-text", title: "Select Text", keys: "⌥", detail: detail)
+    }
+
     static let copy = ToolbarTip(id: "copy", title: "Copy", keys: "⌘C", detail: "Copies the marked-up image and closes.")
 }
 
