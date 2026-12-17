@@ -91,12 +91,12 @@ final class InstallCleanup {
             log.notice("Cleanup: a different file was chosen; Trash skipped")
             return
         }
-        NSWorkspace.shared.recycle([chosen]) { [log] _, error in
-            let failed = error != nil
-            DispatchQueue.main.async {
-                if failed {
-                    log.error("Cleanup failed: trash")
-                }
+        let log = self.log
+        Task { @MainActor in
+            do {
+                _ = try await NSWorkspace.shared.recycle([chosen])
+            } catch {
+                log.error("Cleanup failed: trash")
             }
         }
     }
