@@ -212,13 +212,15 @@ public final class EditorController {
             }
             return handle(EditorKeys.resolveEscape(escapeAction))
         case .selectTool(let key):
-            guard let tool = model.tools.tool(forKey: key) else { return false }
+            guard let tool = model.tools.tool(forKey: key) else { return true }
             model.selectTool(tool.descriptor.id)
             window.invalidateCursorRects(for: canvas)
         case .selectWidth(let index):
             model.selectWidth(index)
         case .takeHoverColor:
             model.takeHoverColor()
+        case .ignore:
+            break
         }
         return true
     }

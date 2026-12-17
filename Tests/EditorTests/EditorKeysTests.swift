@@ -16,6 +16,11 @@ import Testing
         #expect(EditorKeys.command(characters: "w", keyCode: 13, command: true, shift: false, option: true, control: false) == nil)
     }
 
+    @Test func shiftTabIsSwallowed() {
+        #expect(EditorKeys.command(characters: "\u{19}", keyCode: 48, command: false, shift: true, option: false, control: false) == .ignore)
+        #expect(EditorKeys.command(characters: "\t", keyCode: 48, command: false, shift: false, option: false, control: false) == .takeHoverColor)
+    }
+
     @Test func escapeFollowsTheSetting() {
         #expect(EditorKeys.resolveEscape(.discard) == .close)
         #expect(EditorKeys.resolveEscape(.copy) == .copy)

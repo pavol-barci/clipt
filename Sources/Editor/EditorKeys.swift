@@ -11,6 +11,7 @@ public enum EditorCommand: Equatable, Sendable {
     case takeHoverColor
     case share
     case save
+    case ignore
 }
 
 public enum EditorKeys {
@@ -34,6 +35,9 @@ public enum EditorKeys {
         }
         if keyCode == tabKeyCode, !command, !shift, !option, !control {
             return .takeHoverColor
+        }
+        if keyCode == tabKeyCode, shift, !command, !option, !control {
+            return .ignore
         }
         let key = characters.lowercased()
         if command, option, !shift, !control, keyCode == copyKeyCode || key == "c" {
