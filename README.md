@@ -1,6 +1,6 @@
 # Clipt
 
-**Version:** 0.9.2
+**Version:** 0.10.0
 
 A personal macOS menu-bar screenshot tool. Press a shortcut, drag an area, and
 the image is on the clipboard. A small preview grows out of the notch for a few
@@ -49,7 +49,7 @@ So far:
   if you cancel. Share always sends PNG. Text you are still typing is included.
   × or ⌘W discards everything; the clipboard keeps the original capture.
   Esc closes too and, by default, discards (a stored setting can make it copy
-  instead; the Settings window will show it). Drag the toolbar's empty area or
+  instead, in Settings). Drag the toolbar's empty area or
   the glass border to move the window. Closing returns you to the app you were
   in. The shortcut does nothing while the editor is open.
 - **Toolbar:** × · brush · shapes (shows the last shape used; ▾ lists all four)
@@ -104,21 +104,39 @@ So far:
   | ⌥ (hold) | Select text (⌥⌘C copies; release with text selected to stay) |
 - Pressing the shortcut again while a capture is open does nothing; while the
   preview shows, it closes the preview and starts a new capture.
-- Menu-bar icon (Clipt's corner-bracket mark) with **Capture ⇧⌘2**, **Hide Menu
-  Bar Icon**, the version and commit, and **Quit Clipt** (⌘Q). If another app
-  already owns the shortcut, the menu says so under **Capture**.
-- **Hide the menu bar icon:** choose **Hide Menu Bar Icon**. Clipt keeps running
-  and the shortcut still works. To bring the icon back, open Clipt again from
-  Applications, Spotlight or Launchpad while it runs.
+- Menu-bar icon (Clipt's corner-bracket mark) with **Capture ⇧⌘2**,
+  **Settings…** (⌘,), **Hide Menu Bar Icon**, the version and commit, and
+  **Quit Clipt** (⌘Q). If another app already owns the shortcut, the menu says
+  so under **Capture**.
+- **Hide the menu bar icon:** choose **Hide Menu Bar Icon** (or turn off **Show
+  menu bar icon** in Settings). Clipt keeps running and the shortcut still
+  works. To bring the icon back, open Clipt again from Applications, Spotlight
+  or Launchpad while it runs; that also opens Settings.
 - App icon in Finder and Spotlight: the same mark on Clipt's warm gradient.
 - No Dock icon; runs sandboxed with the hardened runtime.
 - Logs its version at startup, and timings and sizes for each capture (never
   image content).
 
-Settings (the shortcut, frosted or dimmed background, frost amount, preview
-duration, what Esc does in the editor, the menu bar icon) are stored already
-but can only be changed once the Settings window arrives (0.10.0). Defaults:
-⇧⌘2, frosted, frost 4, preview 5 s, Esc discards, icon shown.
+### Settings
+
+**Settings…** in the menu (or opening Clipt again) shows a glass window; every
+change applies at once.
+
+- **Capture shortcut:** click it and press the new keys; Esc cancels. It needs
+  ⌘, ⌃ or ⌥. If another app already uses it, Clipt says so and keeps the old
+  one. The old shortcut is paused while you record.
+- **Launch at login:** on or off; if macOS asks for approval, **Open** goes to
+  System Settings → Login Items.
+- **Selection:** Frosted or Dimmed background, and the frost amount 0–16.
+- **Preview:** how long the notch preview stays, 2–10 s.
+- **Editor:** what Esc does: discard changes or copy the edits.
+- **Menu bar:** show or hide the menu bar icon.
+- The footer shows the version and whether Screen Recording is allowed, with a
+  button to System Settings when it isn't.
+- ×, Esc or ⌘W closes it.
+
+Defaults: ⇧⌘2, launch at login off, frosted, frost 4, preview 5 s, Esc
+discards, icon shown.
 
 ### Permissions and entitlements
 
@@ -225,8 +243,8 @@ macros, so the tests use the native one.
   signature changed. Check that `codesign -dr - build/Clipt.app` mentions
   `certificate leaf` and that you didn't recreate the certificate.
 - **⇧⌘2 does nothing and the menu says the shortcut is unavailable:** another
-  app owns it. Quit that app or change its shortcut; Clipt's own shortcut can
-  be changed once the Settings window arrives. **Capture** in the menu always
+  app owns it. Quit that app or change its shortcut, or pick another one in
+  Clipt's Settings. **Capture** in the menu always
   works.
 - **"Clipt needs Screen Recording" even after allowing it:** macOS applies the
   permission only after a restart of the app. Quit Clipt and open it again.
@@ -271,8 +289,8 @@ Build order from the design:
 8. ~~Customisable toolbar~~ (0.8.0): reorder, hide, hidden tools in a ▾ menu
 9. ~~Select text~~ (0.9.0): select and copy text in the screenshot with macOS's
    own Live Text
-10. Settings window (0.10.0): shortcut recorder, launch at login, background,
-   frost, preview duration, Esc in the editor, show menu bar icon
+10. ~~Settings window~~ (0.10.0): shortcut recorder, launch at login,
+   background, frost, preview duration, Esc in the editor, show menu bar icon
 11. Ship: a self-signed DMG to share Clipt, which cleans itself up once Clipt is
    installed
 

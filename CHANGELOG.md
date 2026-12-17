@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-17
+
+### Added
+
+- Settings window (glass, like the editor): capture shortcut recorder (Esc
+  cancels, needs ⌘ ⌃ or ⌥, says when another app uses it and keeps the old
+  one), launch at login (shows when macOS needs approval), Frosted or Dimmed
+  background, frost 0–16, preview 2–10 s, what Esc does in the editor, show
+  menu bar icon, and a footer with the version and Screen Recording status.
+  Changes apply at once.
+- Settings… (⌘,) in the menu bar menu; opening Clipt again also opens
+  Settings.
+
 ## [0.9.2] - 2026-12-17
 
 ### Fixed
