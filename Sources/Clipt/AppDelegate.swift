@@ -21,8 +21,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotkeys = CarbonHotkeyRegistrar()
     private var statusMenu: StatusMenu?
     private let settingsSlot = SettingsSlot.app(store: UserDefaultsSettingsStore())
+    private var permissionGuide: PermissionGuideController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // After a relaunch, wait for the old copy to quit so its shortcut and
+        // menu bar icon are gone before this copy adds its own.
+        if let pid = Relaunch.previousPID(in: ProcessInfo.processInfo.arguments),
+           let previous = NSRunningApplication(processIdentifier: pid), !previous.isTerminated {
+            Task { @MainActor [weak self] in
+                var waited = 0
+                while !previous.isTerminated, waited < 50 {
+                    try? await Task.sleep(for: .milliseconds(100))
+                    waited += 1
+                }
+                self?.start()
+            }
+            return
+        }
+        start()
+    }
+
+    private func start() {
         NSApp.mainMenu = MainMenu.make()
         let build = BuildInfo.current
         log.notice("Clipt \(build.displayString, privacy: .public) starting")
@@ -51,10 +70,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onHide: { [weak self] in self?.setMenuBarIconShown(false) }
         )
         let settingsWindow = SettingsWindowController(model: SettingsModel(host: self, loginItem: SystemLoginItem(), build: build))
-        settingsWindow.othersOpen = { [weak flow] in flow?.isEditorOpen ?? false }
+        settingsWindow.othersOpen = { [weak flow, weak self] in (flow?.isEditorOpen ?? false) || (self?.permissionGuide?.isVisible ?? false) }
         flow.othersOpen = { [weak settingsWindow] in settingsWindow?.isVisible ?? false }
         self.settingsWindow = settingsWindow
-        installCleanup.run()
+        let guide = PermissionGuideController(
+            isAllowed: { [weak self] in self?.screenRecordingAllowed ?? false },
+            openSettings: { [weak self] in self?.openScreenRecordingSettings() },
+            relaunch: { [weak self] in self?.relaunch() }
+        )
+        guide.othersOpen = { [weak flow, weak settingsWindow] in (flow?.isEditorOpen ?? false) || (settingsWindow?.isVisible ?? false) }
+        self.permissionGuide = guide
+        installCleanup.run { [weak self] in
+            guard let self, !self.screenRecordingAllowed else { return }
+            guide.show()
+        }
         if !settings.showMenuBarIcon {
             log.notice("Menu bar icon hidden; open Clipt again to show it")
         }
@@ -117,8 +146,8 @@ extension AppDelegate: SettingsHost {
         statusMenu?.isIconVisible = next.showMenuBarIcon
         if previous.background != next.background { log.notice("Background \(next.background.rawValue, privacy: .public)") }
         if previous.frost != next.frost { log.notice("Frost \(next.frost, privacy: .public)") }
+        if previous.dim != next.dim { log.notice("Dim \(next.dim, privacy: .public)") }
         if previous.previewSeconds != next.previewSeconds { log.notice("Preview \(next.previewSeconds, privacy: .public) s") }
-        if previous.escapeAction != next.escapeAction { log.notice("Esc in the editor \(next.escapeAction.rawValue, privacy: .public)") }
         if previous.showMenuBarIcon != next.showMenuBarIcon { log.notice("Menu bar icon \(next.showMenuBarIcon ? "shown" : "hidden", privacy: .public)") }
         if previous.launchAtLogin != next.launchAtLogin { log.notice("Launch at login \(next.launchAtLogin ? "on" : "off", privacy: .public)") }
     }
@@ -159,6 +188,26 @@ extension AppDelegate: SettingsHost {
     }
 
     func openScreenRecordingSettings() {
+        // Asking once puts Clipt in the Screen Recording list to switch on.
+        capturer?.requestPermissionOnce()
         _ = NSWorkspace.shared.open(Self.screenRecordingPane)
+    }
+
+    /// macOS applies a new Screen Recording permission only to a fresh process.
+    func relaunch() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        configuration.arguments = Relaunch.arguments(replacing: ProcessInfo.processInfo.processIdentifier)
+        log.notice("Relaunching")
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            let failed = error != nil
+            Task { @MainActor in
+                if failed {
+                    Log.logger("app").error("Relaunch failed")
+                    return
+                }
+                NSApp.terminate(nil)
+            }
+        }
     }
 }

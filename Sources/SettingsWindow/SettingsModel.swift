@@ -105,8 +105,8 @@ public final class SettingsModel {
         update { $0.previewSeconds = seconds }
     }
 
-    public func setEscapeAction(_ action: EscapeAction) {
-        update { $0.escapeAction = action }
+    public func setDim(_ dim: Int) {
+        update { $0.dim = dim }
     }
 
     public func setShowMenuBarIcon(_ shown: Bool) {

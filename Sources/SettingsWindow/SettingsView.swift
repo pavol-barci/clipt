@@ -9,15 +9,7 @@ struct SettingsView: View {
         let model = model
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(Color(white: 0.12).opacity(0.9))
-                        .frame(width: 26, height: 26)
-                        .background(Circle().fill(Color(white: 0.92).opacity(0.85)))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
+                CloseButton(action: onClose)
                 Text("Clipt Settings")
                     .font(.system(size: 14, weight: .semibold))
                 Spacer()
@@ -77,12 +69,14 @@ struct SettingsView: View {
                 }
                 SettingsDivider()
                 SettingsRow {
-                    Text("Frost")
+                    Text("Intensity")
                 } trailing: {
-                    SettingsSlider(value: model.settings.frost, range: AppSettings.frostRange, suffix: "") { model.setFrost($0) }
+                    if model.settings.background == .dimmed {
+                        SettingsSlider(value: model.settings.dim, range: AppSettings.dimRange, suffix: "") { model.setDim($0) }
+                    } else {
+                        SettingsSlider(value: model.settings.frost, range: AppSettings.frostRange, suffix: "") { model.setFrost($0) }
+                    }
                 }
-                .disabled(model.settings.background == .dimmed)
-                .opacity(model.settings.background == .dimmed ? 0.4 : 1)
             }
 
             SettingsSection(title: "Preview") {
@@ -93,20 +87,6 @@ struct SettingsView: View {
                     }
                 } trailing: {
                     SettingsSlider(value: model.settings.previewSeconds, range: AppSettings.previewRange, suffix: " s") { model.setPreviewSeconds($0) }
-                }
-            }
-
-            SettingsSection(title: "Editor") {
-                SettingsRow {
-                    Text("Esc closes the window and")
-                } trailing: {
-                    Picker("", selection: Binding(get: { model.settings.escapeAction }, set: { model.setEscapeAction($0) })) {
-                        Text("Discards changes").tag(EscapeAction.discard)
-                        Text("Copies the edits").tag(EscapeAction.copy)
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .fixedSize()
                 }
             }
 
@@ -141,6 +121,36 @@ struct SettingsView: View {
         .frame(width: SettingsWindowController.width, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
         .environment(\.colorScheme, .dark)
+    }
+}
+
+struct CloseButton: View {
+    let action: @MainActor () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            CloseMark()
+                .stroke(Color(white: 0.12).opacity(0.9), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                .frame(width: 8, height: 8)
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(Color(white: 0.92).opacity(0.85)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The close button's ×, drawn from the frame's corners so it sits exactly in
+/// the middle of its circle; the SF Symbol is placed by its alignment rect and
+/// lands off centre.
+struct CloseMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        return path
     }
 }
 

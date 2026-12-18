@@ -43,8 +43,7 @@ is in the [README](README.md).
   if you cancel. If the file can't be written, an alert says so and the editor
   stays open with your marks. Share always sends PNG. Text you are still typing is included.
   × or ⌘W discards everything; the clipboard keeps the original capture.
-  Esc closes too and, by default, discards (a stored setting can make it copy
-  instead, in Settings). Drag the toolbar's empty area or
+  Esc closes too and discards. Drag the toolbar's empty area or
   the glass border to move the window. Closing returns you to the app you were
   in. While the editor is open, the shortcut brings it to the front instead of
   starting a new capture.
@@ -141,24 +140,29 @@ at once.
   Keyboard Shortcuts first.
 - **Launch at login:** on or off; if macOS asks for approval, **Open** goes to
   System Settings → Login Items.
-- **Selection:** Frosted or Dimmed background, and the frost amount 0–16.
+- **Selection:** Frosted or Dimmed background, and its intensity 0–10: how
+  much the frost blurs (10 blurs 3 pt) or how dark the dim is (5 is −0.7 EV,
+  10 is −1.4 EV). Each background keeps its own intensity.
 - **Preview:** how long the notch preview stays, 2–10 s.
-- **Editor:** what Esc does: discard changes or copy the edits.
 - **Menu bar:** show or hide the menu bar icon.
 - The footer shows the version and whether Screen Recording is allowed, with a
   button to System Settings when it isn't.
 - ×, Esc or ⌘W closes it.
 
-Defaults: ⇧⌘2, launch at login off, frosted, frost 4, preview 5 s, Esc
-discards, icon shown.
+Defaults: ⇧⌘2, launch at login off, frosted, frost 5, dim 5, preview 5 s,
+icon shown. Settings from before 1.1.6 carry over: the old 0–16 frost scales
+to 0–10 (3 or more becomes 10), and the old Esc setting is dropped.
 
 ### Permissions and entitlements
 
 - App Sandbox, hardened runtime, plus `files.user-selected.read-write` so Save
   can write the one file you choose. No other entitlements. Clipt writes files
   only where you choose in Save.
-- **Screen Recording**, asked by macOS the first time you capture (not at
-  launch). Clipt captures only when you press the shortcut or choose
+- **Screen Recording.** While it's off, Clipt opens a short guide at launch:
+  **Open System Settings** goes straight to Screen & System Audio Recording
+  (and adds Clipt to the list), you turn Clipt on, then choose **Quit &
+  Reopen** when macOS asks or **Relaunch Clipt** in the guide. The guide
+  closes by itself once access is on. Clipt captures only when you press the shortcut or choose
   **Capture**, only the display under the pointer, and never its own windows.
   If access is still off on a later capture, the notch island says "Clipt needs
   Screen Recording" with **Open Settings**; allow Clipt under Privacy & Security
@@ -247,7 +251,7 @@ scripts/make-dmg.sh
   2. opens Clipt from Applications. macOS blocks it once ("Apple could not
      verify…"): **Done**, then System Settings → Privacy & Security →
      **Open Anyway**, and open it again;
-  3. allows Screen Recording on the first capture.
+  3. follows Clipt's Screen Recording guide, which opens on that first launch.
 - **Cleans up after itself:** opened from Applications while its disk image
   is still mounted, Clipt offers **Clean Up**: it ejects the image and,
   after you select the `.dmg` once in a dialog (the sandbox needs that), moves
@@ -332,7 +336,8 @@ forks. The certificate only signs Clipt; it can't publish anything on its own.
   Clipt's Settings. **Capture** in the menu always
   works.
 - **"Clipt needs Screen Recording" even after allowing it:** macOS applies the
-  permission only after a restart of the app. Quit Clipt and open it again.
+  permission only after a restart of the app. Choose **Relaunch Clipt** in the
+  guide, or quit Clipt and open it again.
 - **No menu-bar icon:** the menu bar may be full; hide other icons or check that
   Clipt is running with `pgrep -x Clipt`.
 - **`swift test` fails with `plugin for module 'TestingMacros' not found`:** a

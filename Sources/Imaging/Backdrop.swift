@@ -5,25 +5,30 @@ import CoreImage
 public enum Backdrop {
     public static let frostExposure: Double = -0.45
     public static let frostSaturation: Double = 1.2
-    public static let dimExposure: Double = -0.7
+    /// Blur radius in points for each frost step: frost 10 blurs 3 pt.
+    public static let frostStep: Double = 0.3
+    /// Exposure drop for each dim step: dim 5 is −0.7 EV, dim 10 −1.4 EV.
+    public static let dimStep: Double = -0.14
 
-    public static func render(_ image: CGImage, background: SelectionBackground, frost: Int, pixelsPerPoint: CGFloat) -> CGImage? {
+    /// `strength` is the frost amount for a frosted background and the dim
+    /// amount for a dimmed one, both 0–10.
+    public static func render(_ image: CGImage, background: SelectionBackground, strength: Int, pixelsPerPoint: CGFloat) -> CGImage? {
         let space = image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
         let source = CIImage(cgImage: image)
         let result: CIImage
         switch background {
         case .frosted:
             var blurred = source
-            if frost > 0 {
+            if strength > 0 {
                 blurred = source.clampedToExtent()
-                    .applyingGaussianBlur(sigma: Double(CGFloat(frost) * pixelsPerPoint))
+                    .applyingGaussianBlur(sigma: Double(strength) * frostStep * Double(pixelsPerPoint))
                     .cropped(to: source.extent)
             }
             result = blurred
                 .applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: frostExposure])
                 .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: frostSaturation])
         case .dimmed:
-            result = source.applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: dimExposure])
+            result = source.applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: Double(strength) * dimStep])
         }
         let context = CIContext(options: [.outputColorSpace: space])
         return context.createCGImage(result, from: source.extent, format: .RGBA8, colorSpace: space)
