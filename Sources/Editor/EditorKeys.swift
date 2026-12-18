@@ -19,10 +19,6 @@ public enum EditorKeys {
         command == .escape || command == .close
     }
 
-    public static func resolveEscape(_ action: EscapeAction) -> EditorCommand {
-        action == .copy ? .copy : .close
-    }
-
     static let escapeKeyCode: UInt16 = 53
     static let tabKeyCode: UInt16 = 48
     static let copyKeyCode: UInt16 = 8

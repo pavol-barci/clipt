@@ -136,7 +136,7 @@ final class CaptureFlow {
             return
         }
         let current = settings().clamped()
-        let overlay = OverlayController(frame: frame, background: current.background, frost: current.frost) { [weak self] result in
+        let overlay = OverlayController(frame: frame, background: current.background, strength: current.background == .dimmed ? current.dim : current.frost) { [weak self] result in
             guard let self else { return }
             switch result {
             case .cancelled:
@@ -201,7 +201,6 @@ final class CaptureFlow {
             visibleFrame: visibleFrame,
             tools: tools,
             actions: EditorActions(copy: CopyAction(), share: ShareAction(), save: SaveAction()),
-            escapeAction: settings().escapeAction,
             preferences: editorSlot.load(EditorPreferences.self),
             onPreferencesChanged: { [editorSlot] preferences in
                 editorSlot.save(preferences)

@@ -79,25 +79,9 @@ public final class SettingsWindowController {
 
     private func makeWindow() -> SettingsPanel {
         let host = NSHostingView(rootView: SettingsView(model: model) { [weak self] in self?.close() })
-        host.sizingOptions = [.intrinsicContentSize]
-        let size = CGSize(width: Self.width, height: host.fittingSize.height)
-        let window = SettingsPanel(size: size)
+        let window = Self.glassPanel(hosting: host, width: Self.width)
         window.model = model
         window.onClose = { [weak self] in self?.close() }
-        let bounds = CGRect(origin: .zero, size: size)
-        let glass = NSGlassEffectView(frame: bounds)
-        glass.cornerRadius = 28
-        glass.autoresizingMask = [.width, .height]
-        host.frame = bounds
-        host.autoresizingMask = [.width, .height]
-        glass.contentView = host
-        let shape = NSView(frame: bounds)
-        shape.wantsLayer = true
-        shape.layer?.cornerRadius = 28
-        shape.layer?.cornerCurve = .continuous
-        shape.layer?.masksToBounds = true
-        shape.addSubview(glass)
-        window.contentView = shape
         self.host = host
         trackSize()
         keyObserver = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main) { [weak self] _ in
@@ -114,6 +98,27 @@ public final class SettingsWindowController {
                 }
             }
         }
+        return window
+    }
+
+    static func glassPanel<Content: View>(hosting host: NSHostingView<Content>, width: CGFloat) -> SettingsPanel {
+        host.sizingOptions = [.intrinsicContentSize]
+        let size = CGSize(width: width, height: host.fittingSize.height)
+        let window = SettingsPanel(size: size)
+        let bounds = CGRect(origin: .zero, size: size)
+        let glass = NSGlassEffectView(frame: bounds)
+        glass.cornerRadius = 28
+        glass.autoresizingMask = [.width, .height]
+        host.frame = bounds
+        host.autoresizingMask = [.width, .height]
+        glass.contentView = host
+        let shape = NSView(frame: bounds)
+        shape.wantsLayer = true
+        shape.layer?.cornerRadius = 28
+        shape.layer?.cornerCurve = .continuous
+        shape.layer?.masksToBounds = true
+        shape.addSubview(glass)
+        window.contentView = shape
         return window
     }
 

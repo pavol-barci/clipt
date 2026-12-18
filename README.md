@@ -21,7 +21,7 @@ share or save it.
 - **Copy text** straight off the screenshot with macOS Live Text; redacted
   text stays hidden.
 - **Your toolbar and settings:** move or hide any toolbar button, pick your shortcut,
-  frost or dim, preview time, launch at login.
+  frost or dim and how strong, preview time, launch at login.
 - **Private by design:** sandboxed, offline, nothing saved to disk, Screen
   Recording is the only permission.
 
@@ -45,7 +45,8 @@ scripts/make-cert.sh
 `make-cert.sh` creates a local signing certificate once, so Screen Recording
 stays allowed across rebuilds. Details in [DOCS.md](DOCS.md#build-from-source).
 
-On the first capture macOS asks for Screen Recording; allow it.
+On first launch Clipt opens a short guide for Screen Recording: a button
+to the right System Settings page and one to relaunch Clipt afterwards.
 
 ## Keys
 

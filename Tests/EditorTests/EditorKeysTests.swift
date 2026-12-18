@@ -29,11 +29,6 @@ import Testing
         #expect(!EditorKeys.menuTakesHoverColor(nil, menuOpen: true, fromEditorWindow: false))
     }
 
-    @Test func escapeFollowsTheSetting() {
-        #expect(EditorKeys.resolveEscape(.discard) == .close)
-        #expect(EditorKeys.resolveEscape(.copy) == .copy)
-    }
-
     @Test func closeNeverCopies() {
         #expect(EditorKeys.command(characters: "w", keyCode: 13, command: true, shift: false, option: false, control: false) != .copy)
     }

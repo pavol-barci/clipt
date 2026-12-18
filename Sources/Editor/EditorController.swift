@@ -19,7 +19,6 @@ public final class EditorController {
     private let canvas: CanvasView
     private let model: EditorModel
     private let runner: EditorActionRunner
-    private let escapeAction: EscapeAction
     private let onClose: @MainActor (EditorOutcome) -> Void
     private let onPreferencesChanged: @MainActor (EditorPreferences) -> Void
     private let colorPanel = ColorPanelBridge()
@@ -39,14 +38,12 @@ public final class EditorController {
         visibleFrame: CGRect,
         tools: ToolRegistry,
         actions: EditorActions,
-        escapeAction: EscapeAction,
         preferences: EditorPreferences,
         onPreferencesChanged: @escaping @MainActor (EditorPreferences) -> Void,
         onClose: @escaping @MainActor (EditorOutcome) -> Void
     ) {
         self.image = image
         self.runner = EditorActionRunner(actions: actions)
-        self.escapeAction = escapeAction
         self.onClose = onClose
         self.onPreferencesChanged = onPreferencesChanged
         let scale = pixelsPerPoint > 0 ? pixelsPerPoint : 1
@@ -237,7 +234,7 @@ public final class EditorController {
                 colorPanel.close()
                 return true
             }
-            return handle(EditorKeys.resolveEscape(escapeAction))
+            return handle(.close)
         case .selectTool(let key):
             guard let tool = model.tools.tool(forKey: key) else { return true }
             model.selectTool(tool.descriptor.id)

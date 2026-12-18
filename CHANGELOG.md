@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A Screen Recording guide opens at launch while access is off: **Open System
+  Settings** goes straight to the right page and adds Clipt to the list, and
+  **Relaunch Clipt** restarts it so the permission takes effect. It closes by
+  itself once access is on.
+- Dimmed selection has an intensity slider, 0–10; 5 is the old fixed dim.
+
+### Changed
+
+- Frost runs 0–10, where 10 is the old 3; the old 4–16 were never useful.
+  Saved frost scales over (3 or more becomes 10). Frost and Dim share one
+  **Intensity** row that follows the chosen background. Default 5 for both.
+- The × in the Settings window sits exactly in the middle of its circle.
+
+### Removed
+
+- The "Esc closes the window and…" setting: Esc in the editor always discards,
+  like × and ⌘W.
+
 ## [1.1.5] - 2026-12-17
 
 ### Changed

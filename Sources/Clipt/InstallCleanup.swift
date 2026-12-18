@@ -5,20 +5,22 @@ import UniformTypeIdentifiers
 @MainActor
 final class InstallCleanup {
     private let log = Log.logger("install")
+    private var then: @MainActor () -> Void = {}
 
-    func run() {
+    func run(then: @escaping @MainActor () -> Void = {}) {
+        self.then = then
         let bundlePath = Bundle.main.bundleURL.path
         if InstallCheck.isRunningFromImage(bundlePath: bundlePath) {
             schedule { $0.askToMove() }
             return
         }
         let home = Self.realHome()
-        guard InstallCheck.isInstalled(bundlePath: bundlePath, home: home) else { return }
+        guard InstallCheck.isInstalled(bundlePath: bundlePath, home: home) else { return then() }
         let named = Self.volumes()
-        guard named.contains(where: { $0.name == InstallCheck.volumeName }) else { return }
+        guard named.contains(where: { $0.name == InstallCheck.volumeName }) else { return then() }
         let images = Self.imagePaths()
         let volumes = named.map { MountedVolume(url: $0.url, name: $0.name, imageURL: images[$0.url.path]) }
-        guard case .cleanUp(let matching) = InstallCheck.action(bundlePath: bundlePath, home: home, volumes: volumes) else { return }
+        guard case .cleanUp(let matching) = InstallCheck.action(bundlePath: bundlePath, home: home, volumes: volumes) else { return then() }
         log.notice("Disk image found")
         schedule { $0.offerCleanUp(matching) }
     }
@@ -55,6 +57,7 @@ final class InstallCleanup {
         guard alert.runModal() == .alertFirstButtonReturn else {
             log.notice("Cleanup skipped")
             NSApp.hide(nil)
+            then()
             return
         }
         for image in present {
@@ -73,6 +76,7 @@ final class InstallCleanup {
             log.notice("Cleaned up")
         }
         NSApp.hide(nil)
+        then()
     }
 
     private func trash(_ image: URL) {
