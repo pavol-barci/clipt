@@ -5,13 +5,9 @@ import CoreImage
 public enum Backdrop {
     public static let frostExposure: Double = -0.45
     public static let frostSaturation: Double = 1.2
-    /// Blur radius in points for each frost step: frost 10 blurs 3 pt.
     public static let frostStep: Double = 0.3
-    /// Exposure drop for each dim step: dim 5 is −0.7 EV, dim 10 −1.4 EV.
     public static let dimStep: Double = -0.14
 
-    /// `strength` is the frost amount for a frosted background and the dim
-    /// amount for a dimmed one, both 0–10.
     public static func render(_ image: CGImage, background: SelectionBackground, strength: Int, pixelsPerPoint: CGFloat) -> CGImage? {
         let space = image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
         let source = CIImage(cgImage: image)

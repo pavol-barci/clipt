@@ -101,7 +101,6 @@ public final class SettingsWindowController {
         return window
     }
 
-    /// A borderless rounded Liquid Glass window sized to the SwiftUI content.
     static func glassPanel<Content: View>(hosting host: NSHostingView<Content>, width: CGFloat) -> SettingsPanel {
         host.sizingOptions = [.intrinsicContentSize]
         let size = CGSize(width: width, height: host.fittingSize.height)

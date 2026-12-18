@@ -25,8 +25,6 @@ public final class ScreenCaptureKitCapturer: ScreenCapturer {
         _ = CGRequestScreenCaptureAccess()
     }
 
-    /// Asks macOS once, like the first capture does, so that capture later
-    /// says Screen Recording is off instead of asking again.
     public func requestPermissionOnce() {
         guard permission != .granted, !defaults.bool(forKey: Self.requestedKey) else { return }
         defaults.set(true, forKey: Self.requestedKey)

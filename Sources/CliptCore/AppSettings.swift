@@ -40,8 +40,6 @@ public struct AppSettings: VersionedSettings {
 
     public static let defaultDim = 5
 
-    /// Frost before 1.1.6 ran 0–16 with one point of blur per step; 0–10 now
-    /// spans the old 0–3, so old values scale by 10/3 and stop at 10.
     public static func frost(fromOldScale old: Int) -> Int {
         min(max(Int((Double(old) * 10 / 3).rounded()), frostRange.lowerBound), frostRange.upperBound)
     }
@@ -67,8 +65,6 @@ public struct AppSettings: VersionedSettings {
     }
 }
 
-/// Schemas 1 and 2: frost on the old 0–16 scale; 2 added the menu bar icon and
-/// an Esc setting that is gone now.
 private struct OldSchema: Decodable {
     var shortcut: Shortcut
     var launchAtLogin: Bool

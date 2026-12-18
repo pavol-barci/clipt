@@ -140,9 +140,6 @@ struct CloseButton: View {
     }
 }
 
-/// The close button's ×, drawn from the frame's corners so it sits exactly in
-/// the middle of its circle; the SF Symbol is placed by its alignment rect and
-/// lands off centre.
 struct CloseMark: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()

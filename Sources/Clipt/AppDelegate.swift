@@ -24,13 +24,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var permissionGuide: PermissionGuideController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // After a relaunch, wait for the old copy to quit so its shortcut and
-        // menu bar icon are gone before this copy adds its own.
-        if let pid = Relaunch.previousPID(in: ProcessInfo.processInfo.arguments),
-           let previous = NSRunningApplication(processIdentifier: pid), !previous.isTerminated {
+        let me = ProcessInfo.processInfo.processIdentifier
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .filter { $0.processIdentifier != me && !$0.isTerminated }
+            .map(\.processIdentifier)
+        if !others.isEmpty {
+            log.notice("Waiting for \(others.count, privacy: .public) other copy to quit")
             Task { @MainActor [weak self] in
                 var waited = 0
-                while !previous.isTerminated, waited < 50 {
+                while others.contains(where: { NSRunningApplication(processIdentifier: $0)?.isTerminated == false }), waited < 50 {
                     try? await Task.sleep(for: .milliseconds(100))
                     waited += 1
                 }
@@ -188,16 +190,13 @@ extension AppDelegate: SettingsHost {
     }
 
     func openScreenRecordingSettings() {
-        // Asking once puts Clipt in the Screen Recording list to switch on.
         capturer?.requestPermissionOnce()
         _ = NSWorkspace.shared.open(Self.screenRecordingPane)
     }
 
-    /// macOS applies a new Screen Recording permission only to a fresh process.
     func relaunch() {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
-        configuration.arguments = Relaunch.arguments(replacing: ProcessInfo.processInfo.processIdentifier)
         log.notice("Relaunching")
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
             let failed = error != nil

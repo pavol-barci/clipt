@@ -7,8 +7,6 @@ final class InstallCleanup {
     private let log = Log.logger("install")
     private var then: @MainActor () -> Void = {}
 
-    /// `then` runs once Clipt is installed and any cleanup question is
-    /// answered; not when this copy quits to be moved to Applications.
     func run(then: @escaping @MainActor () -> Void = {}) {
         self.then = then
         let bundlePath = Bundle.main.bundleURL.path

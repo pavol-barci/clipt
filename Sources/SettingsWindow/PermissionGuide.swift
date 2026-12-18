@@ -2,9 +2,6 @@ import AppKit
 import CliptCore
 import SwiftUI
 
-/// Shown at launch while Screen Recording is off: walks through System
-/// Settings and relaunches Clipt, which macOS needs before the permission
-/// takes effect.
 @MainActor
 public final class PermissionGuideController {
     private let isAllowed: @MainActor () -> Bool
@@ -12,6 +9,7 @@ public final class PermissionGuideController {
     private let relaunch: @MainActor () -> Void
     private var window: SettingsPanel?
     private var timer: Timer?
+    private var activationObserver: (any NSObjectProtocol)?
     private let log = Log.logger("settings")
     public var othersOpen: @MainActor () -> Bool = { false }
 
@@ -37,7 +35,6 @@ public final class PermissionGuideController {
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        // Some macOS versions grant without a relaunch: close as soon as it's on.
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -68,6 +65,15 @@ public final class PermissionGuideController {
         )
         let window = SettingsWindowController.glassPanel(hosting: NSHostingView(rootView: view), width: PermissionGuideView.width)
         window.onClose = { [weak self] in self?.close() }
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak window] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            let isOther = app?.processIdentifier != ProcessInfo.processInfo.processIdentifier
+            MainActor.assumeIsolated {
+                if isOther {
+                    window?.level = .normal
+                }
+            }
+        }
         return window
     }
 }
