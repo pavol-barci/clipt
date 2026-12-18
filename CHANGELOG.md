@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-18
+
 ### Added
 
 - A Screen Recording guide opens at launch while access is off: **Open System
